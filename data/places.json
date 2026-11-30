@@ -793,5 +793,269 @@
     "region": "South",
     "lat": 32.3643,
     "lon": -88.7037
+  },
+  {
+    "id": "akron",
+    "name": "Akron",
+    "state": "Ohio",
+    "region": "Midwest",
+    "lat": 41.0814,
+    "lon": -81.519
+  },
+  {
+    "id": "athens-ga",
+    "name": "Athens",
+    "state": "Georgia",
+    "region": "South",
+    "lat": 33.9519,
+    "lon": -83.3576
+  },
+  {
+    "id": "bastrop-la",
+    "name": "Bastrop",
+    "state": "Louisiana",
+    "region": "South",
+    "lat": 32.7782,
+    "lon": -91.9115
+  },
+  {
+    "id": "bay-city",
+    "name": "Bay City",
+    "state": "Michigan",
+    "region": "Midwest",
+    "lat": 43.5945,
+    "lon": -83.8889
+  },
+  {
+    "id": "camden-ar",
+    "name": "Camden",
+    "state": "Arkansas",
+    "region": "South",
+    "lat": 33.5846,
+    "lon": -92.8343
+  },
+  {
+    "id": "canton-ms",
+    "name": "Canton",
+    "state": "Mississippi",
+    "region": "South",
+    "lat": 32.6126,
+    "lon": -90.0368
+  },
+  {
+    "id": "charleston-wv",
+    "name": "Charleston",
+    "state": "West Virginia",
+    "region": "South",
+    "lat": 38.3498,
+    "lon": -81.6326
+  },
+  {
+    "id": "eureka-nv",
+    "name": "Eureka",
+    "state": "Nevada",
+    "region": "West",
+    "lat": 39.5127,
+    "lon": -115.9606
+  },
+  {
+    "id": "farmerville",
+    "name": "Farmerville",
+    "state": "Louisiana",
+    "region": "South",
+    "lat": 32.7732,
+    "lon": -92.4057
+  },
+  {
+    "id": "hamilton-oh",
+    "name": "Hamilton",
+    "state": "Ohio",
+    "region": "Midwest",
+    "lat": 39.3995,
+    "lon": -84.5613
+  },
+  {
+    "id": "helena-ar",
+    "name": "Helena",
+    "state": "Arkansas",
+    "region": "South",
+    "lat": 34.5293,
+    "lon": -90.5918
+  },
+  {
+    "id": "huntsville-al",
+    "name": "Huntsville",
+    "state": "Alabama",
+    "region": "South",
+    "lat": 34.7304,
+    "lon": -86.5861
+  },
+  {
+    "id": "la-crosse",
+    "name": "La Crosse",
+    "state": "Wisconsin",
+    "region": "Midwest",
+    "lat": 43.8014,
+    "lon": -91.2396
+  },
+  {
+    "id": "lynchburg",
+    "name": "Lynchburg",
+    "state": "Virginia",
+    "region": "South",
+    "lat": 37.4138,
+    "lon": -79.1422
+  },
+  {
+    "id": "meadville",
+    "name": "Meadville",
+    "state": "Pennsylvania",
+    "region": "Northeast",
+    "lat": 41.6414,
+    "lon": -80.1514
+  },
+  {
+    "id": "natchitoches",
+    "name": "Natchitoches",
+    "state": "Louisiana",
+    "region": "South",
+    "lat": 31.7607,
+    "lon": -93.0863
+  },
+  {
+    "id": "oil-city",
+    "name": "Oil City",
+    "state": "Pennsylvania",
+    "region": "Northeast",
+    "lat": 41.4339,
+    "lon": -79.7065
+  },
+  {
+    "id": "owensboro",
+    "name": "Owensboro",
+    "state": "Kentucky",
+    "region": "South",
+    "lat": 37.7719,
+    "lon": -87.1112
+  },
+  {
+    "id": "peru-in",
+    "name": "Peru",
+    "state": "Indiana",
+    "region": "Midwest",
+    "lat": 40.7537,
+    "lon": -86.0689
+  },
+  {
+    "id": "pine-bluff",
+    "name": "Pine Bluff",
+    "state": "Arkansas",
+    "region": "South",
+    "lat": 34.2284,
+    "lon": -92.0032
+  },
+  {
+    "id": "piqua",
+    "name": "Piqua",
+    "state": "Ohio",
+    "region": "Midwest",
+    "lat": 40.1448,
+    "lon": -84.2424
+  },
+  {
+    "id": "port-gibson",
+    "name": "Port Gibson",
+    "state": "Mississippi",
+    "region": "South",
+    "lat": 31.961,
+    "lon": -90.9837
+  },
+  {
+    "id": "portsmouth-oh",
+    "name": "Portsmouth",
+    "state": "Ohio",
+    "region": "Midwest",
+    "lat": 38.7317,
+    "lon": -82.9977
+  },
+  {
+    "id": "pottsville",
+    "name": "Pottsville",
+    "state": "Pennsylvania",
+    "region": "Northeast",
+    "lat": 40.6856,
+    "lon": -76.1955
+  },
+  {
+    "id": "san-antonio",
+    "name": "San Antonio",
+    "state": "Texas",
+    "region": "South",
+    "lat": 29.4241,
+    "lon": -98.4936
+  },
+  {
+    "id": "springfield-oh",
+    "name": "Springfield",
+    "state": "Ohio",
+    "region": "Midwest",
+    "lat": 39.9242,
+    "lon": -83.8088
+  },
+  {
+    "id": "summit-ms",
+    "name": "Summit",
+    "state": "Mississippi",
+    "region": "South",
+    "lat": 31.2838,
+    "lon": -90.4687
+  },
+  {
+    "id": "uniontown-al",
+    "name": "Uniontown",
+    "state": "Alabama",
+    "region": "South",
+    "lat": 32.4496,
+    "lon": -87.5142
+  },
+  {
+    "id": "victoria-tx",
+    "name": "Victoria",
+    "state": "Texas",
+    "region": "South",
+    "lat": 28.8053,
+    "lon": -97.0036
+  },
+  {
+    "id": "vincennes",
+    "name": "Vincennes",
+    "state": "Indiana",
+    "region": "Midwest",
+    "lat": 38.6773,
+    "lon": -87.5286
+  },
+  {
+    "id": "wabash",
+    "name": "Wabash",
+    "state": "Indiana",
+    "region": "Midwest",
+    "lat": 40.7978,
+    "lon": -85.8205
+  },
+  {
+    "id": "youngstown",
+    "name": "Youngstown",
+    "state": "Ohio",
+    "region": "Midwest",
+    "lat": 41.0998,
+    "lon": -80.6495
+  },
+  {
+    "id": "zanesville",
+    "name": "Zanesville",
+    "state": "Ohio",
+    "region": "Midwest",
+    "lat": 39.9403,
+    "lon": -82.0132
   }
 ]

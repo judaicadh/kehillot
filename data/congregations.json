@@ -36,13 +36,17 @@
       "sarna-2004",
       "jick-1976",
       "bdai-box3-folder08",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "new-york-b-nai-jeshurun-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -73,13 +77,17 @@
     "sources": [
       "jick-1976",
       "bdai-box3-folder08",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "new-york-rodef-sholom-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -96,13 +104,17 @@
       "sarna-2004",
       "jick-1976",
       "bdai-box3-folder08",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "new-york-temple-emanu-el-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -119,13 +131,17 @@
     "sources": [
       "sarna-2004",
       "bdai-box3-folder08",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "new-york-shaaray-tefilla-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -164,13 +180,17 @@
     "sources": [
       "sarna-2004",
       "bdai-box3-folder09",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "philadelphia-rodef-shalom-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -184,13 +204,20 @@
     "orientation": "traditional",
     "sources": [
       "jick-1976",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "philadelphia-beth-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -205,13 +232,17 @@
     "note": "Adopted Reform in the 1850s; David Einhorn served here 1861–1866.",
     "sources": [
       "jick-1976",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "philadelphia-keneseth-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -228,13 +259,21 @@
       "sarna-2004",
       "jick-1976",
       "bdai-box3-folder05",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "charleston-beth-elohim-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -311,13 +350,20 @@
     "sources": [
       "isjl-encyclopedia",
       "bdai-box3-folder09",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "richmond-beth-ahaba-1880"
     ],
     "documentedYears": [
-      1878
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -413,13 +459,20 @@
     "note": "Incorporated by an Act of Congress in 1856.",
     "sources": [
       "korn-1951",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "washington-washington-hebrew-1880"
     ],
     "documentedYears": [
-      1878
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -435,13 +488,21 @@
     "sources": [
       "sarna-2004",
       "marcus-1991",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "cincinnati-b-nai-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -456,13 +517,21 @@
     "note": "German congregation; Isaac Mayer Wise's pulpit from 1854 until his death in 1900.",
     "sources": [
       "sarna-2004",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "cincinnati-b-nai-jeshurun-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -476,12 +545,17 @@
     "orientation": "reform",
     "sources": [
       "marcus-1991",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "surveyIds": [
       "cleveland-anshe-chesed-1880"
     ],
     "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
       1878
     ]
   },
@@ -496,13 +570,21 @@
     "orientation": "reform",
     "sources": [
       "marcus-1991",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "cleveland-tiferith-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -517,13 +599,21 @@
     "note": "First Jewish congregation in Michigan.",
     "sources": [
       "marcus-1991",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "detroit-beth-el-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -538,13 +628,21 @@
     "note": "First congregation in Chicago.",
     "sources": [
       "sarna-2004",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "chicago-anshe-m-arev-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -578,13 +676,17 @@
     "note": "First congregation west of the Mississippi.",
     "sources": [
       "marcus-1991",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "st-louis-united-hebrew-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -597,13 +699,21 @@
     "orientation": "reform",
     "sources": [
       "marcus-1991",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "indianapolis-hebrew-cong-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -618,13 +728,21 @@
     "note": "Successor to Shaaray Shamayim (c. 1847).",
     "sources": [
       "marcus-1991",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "pittsburgh-rodef-shalom-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -703,13 +821,15 @@
     "sources": [
       "marcus-1991",
       "bdai-box3-folder06",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "surveyIds": [
       "hartford-beth-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879
     ]
   },
   {
@@ -746,13 +866,17 @@
     "note": "Formed by Wise's supporters after his dismissal from Beth El in 1850.",
     "sources": [
       "sarna-2004",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "albany-anshe-emeth-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -765,13 +889,17 @@
     "orientation": "reform",
     "sources": [
       "marcus-1991",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "syracuse-society-of-concord-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -785,13 +913,17 @@
     "orientation": "reform",
     "sources": [
       "marcus-1991",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "rochester-berith-kodesh-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -827,13 +959,15 @@
     "sources": [
       "isjl-encyclopedia",
       "bdai-box3-folder07",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "surveyIds": [
       "new-orleans-shaaray-chesed-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879
     ]
   },
   {
@@ -870,13 +1004,17 @@
     "sources": [
       "isjl-encyclopedia",
       "bdai-box3-folder06",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "mobile-shaaray-shomayim-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -890,13 +1028,17 @@
     "sources": [
       "isjl-encyclopedia",
       "bdai-box3-folder06",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "montgomery-kahl-montgomery-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -911,13 +1053,21 @@
     "sources": [
       "isjl-encyclopedia",
       "bdai-box3-folder07",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "natchez-b-nai-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -930,14 +1080,22 @@
     "orientation": "reform",
     "sources": [
       "isjl-encyclopedia",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "memphis-children-of-israel-1880",
       "memphis-b-nai-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -952,13 +1110,21 @@
     "sources": [
       "isjl-encyclopedia",
       "bdai-box3-folder06",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "louisville-adath-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -973,13 +1139,20 @@
     "note": "Grew out of the Hebrew Benevolent Association (1855); first congregation in Texas.",
     "sources": [
       "isjl-encyclopedia",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "houston-beth-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -994,13 +1167,17 @@
     "note": "Largely Bavarian and German membership; Levi Strauss was an early member.",
     "sources": [
       "kahn-2002",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "san-francisco-emanu-el-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -1050,13 +1227,17 @@
     "sources": [
       "marcus-1991",
       "bdai-box3-folder09",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "portland-or-beth-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -1070,13 +1251,19 @@
     "note": "The 1872 return gives the founding year, a rented hall, and minister B. A. Bonnheim. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder05",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "surveyIds": [
       "atlanta-hebrew-benevolent-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879
     ]
   },
   {
@@ -1132,12 +1319,15 @@
     "note": "The 1861 return dates the organization to 5 April 1855. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder05",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "surveyIds": [
       "chicago-b-nai-sholom-1880"
     ],
     "documentedYears": [
+      1876,
+      1877,
       1878
     ]
   },
@@ -1153,13 +1343,21 @@
     "note": "The 1861 return gives 1851 as the year of organization. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder06",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "dayton-b-nai-jeshurun-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -1174,13 +1372,21 @@
     "note": "The 1861 return dates the organization to October 1848. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder06",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "fort-wayne-achdut-ve-sholom-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -1195,12 +1401,17 @@
     "note": "The 1872 return dates the organization to 1847. The congregation withdrew from the Board in May 1874. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder06",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "surveyIds": [
       "lafayette-in-shebeth-achim-1880"
     ],
     "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
       1878
     ]
   },
@@ -1236,13 +1447,19 @@
     "note": "The 1872 return says the congregation was reorganized in 1869; an earlier founding is implied but not dated. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder06",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "donaldsonville-bikur-cholim-1880"
     ],
     "documentedYears": [
-      1878
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -1334,13 +1551,19 @@
     "note": "The 1860 return dates the organization to Tishri 5617 (autumn 1856). Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder06",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "surveyIds": [
       "louisville-beth-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879
     ]
   },
   {
@@ -1371,7 +1594,13 @@
     "documented": 1872,
     "documentedYears": [
       1872,
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "rite": "unknown",
@@ -1379,7 +1608,9 @@
     "note": "Named in Board of Delegates survey evidence. Founding date and religious classification are not established by these returns. ",
     "sources": [
       "bdai-box3-folder05",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "cincinnati-shearith-israel-1880"
@@ -1581,13 +1812,17 @@
     "note": "The 1860 schedule dates the organization to 17 September 1848; 127 Columbia Street; 110 members. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder08",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "new-york-ahavath-chesed-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -1602,13 +1837,17 @@
     "note": "The 1861 schedule dates the organization to 8 August 1852; 33rd Street and 8th Avenue; 70 members. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder08",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "new-york-temple-beth-el-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -1623,14 +1862,18 @@
     "note": "The 1861 schedule gives 1859 as the year of organization, in Brooklyn's Eastern District; reader and teacher N. Gotthold. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder08",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "brooklyn-beth-elohim-1880",
       "brooklyn-beth-elohim-1880-2"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -1743,13 +1986,17 @@
     "note": "The 1860 schedule and 1872 return date the organization to March (22 March) 1857, Adar 5617; Franklin Street. Isaac Leeser was its hazan and preacher in 1860; Rev. George Jacobs its minister in 1872. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder09",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "philadelphia-beth-el-emeth-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -1777,13 +2024,17 @@
     "note": "The 1860 schedule dates the organization to 22 May 1855; eighteen members; hazan and shochet Lazarus Kantorowitz. Rite and orientation are not stated in the Board of Delegates return and have not yet been established from other sources.",
     "sources": [
       "bdai-box3-folder09",
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "surveyIds": [
       "providence-sons-of-israel-1880"
     ],
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ]
   },
   {
@@ -2263,11 +2514,18 @@
     "place": "rochester",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -2303,11 +2561,19 @@
     "place": "buffalo",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -2578,11 +2844,15 @@
     "place": "titusville",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1876,
+      1877,
+      1878,
+      1879
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -2618,11 +2888,14 @@
     "place": "scranton",
     "documented": 1878,
     "documentedYears": [
+      1875,
+      1876,
       1878
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -2870,11 +3143,15 @@
     "place": "petersburg-va",
     "documented": 1878,
     "documentedYears": [
+      1875,
+      1876,
+      1877,
       1878
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -2890,11 +3167,14 @@
     "place": "wheeling",
     "documented": 1878,
     "documentedYears": [
+      1875,
+      1876,
       1878
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -2910,11 +3190,15 @@
     "place": "wilmington-nc",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -2989,11 +3273,15 @@
     "place": "columbus-ga",
     "documented": 1878,
     "documentedYears": [
+      1874,
+      1875,
+      1876,
       1878
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3009,11 +3297,14 @@
     "place": "augusta-ga",
     "documented": 1878,
     "documentedYears": [
+      1874,
+      1875,
       1878
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3049,11 +3340,18 @@
     "place": "selma",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3069,11 +3367,19 @@
     "place": "vicksburg",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3089,11 +3395,18 @@
     "place": "meridian",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3109,11 +3422,16 @@
     "place": "shreveport",
     "documented": 1878,
     "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
       1878
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3129,11 +3447,17 @@
     "place": "alexandria-la",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3168,11 +3492,16 @@
     "place": "new-orleans",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3188,11 +3517,18 @@
     "place": "galveston",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3228,11 +3564,19 @@
     "place": "cincinnati",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3285,11 +3629,19 @@
     "place": "columbus-oh",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3305,11 +3657,19 @@
     "place": "evansville",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3325,11 +3685,13 @@
     "place": "chicago",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1878,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3365,11 +3727,15 @@
     "place": "peoria",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1876,
+      1877,
+      1878,
+      1879
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3385,11 +3751,19 @@
     "place": "peoria",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3405,11 +3779,13 @@
     "place": "springfield-il",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1878,
+      1879
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3425,11 +3801,15 @@
     "place": "paducah",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3445,11 +3825,19 @@
     "place": "nashville",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3504,11 +3892,15 @@
     "place": "kalamazoo",
     "documented": 1878,
     "documentedYears": [
+      1874,
+      1875,
+      1876,
       1878
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3524,11 +3916,19 @@
     "place": "grand-rapids",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3544,11 +3944,19 @@
     "place": "milwaukee",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3563,11 +3971,15 @@
     "place": "st-paul",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3583,11 +3995,15 @@
     "place": "davenport",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3603,11 +4019,19 @@
     "place": "keokuk",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3623,11 +4047,19 @@
     "place": "des-moines",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3643,11 +4075,16 @@
     "place": "st-louis",
     "documented": 1878,
     "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
       1878
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3663,11 +4100,17 @@
     "place": "st-louis",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3683,11 +4126,19 @@
     "place": "st-joseph-mo",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3703,11 +4154,19 @@
     "place": "kansas-city",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3723,11 +4182,16 @@
     "place": "little-rock",
     "documented": 1878,
     "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
       1878
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3880,11 +4344,15 @@
     "place": "omaha",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3900,11 +4368,15 @@
     "place": "denver",
     "documented": 1878,
     "documentedYears": [
-      1878
+      1878,
+      1879,
+      1880
     ],
     "certainty": "medium",
     "sources": [
-      "statistics-jews-us-1880"
+      "statistics-jews-us-1880",
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
     ],
     "rite": "unrecorded",
     "orientation": "unrecorded",
@@ -3913,5 +4385,770 @@
     "surveyIds": [
       "denver-emanu-el-1880"
     ]
+  },
+  {
+    "id": "quincy-bnai-sholem-uahc-record",
+    "name": "B'nai Sholem",
+    "place": "quincy",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 4 of the Union of American Hebrew Congregations, listed in its annual abstracts as “B'nai Sholem / Bnai Sholom” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "springfield-oh-ohev-zedukah-uahc-record",
+    "name": "Ohev Zedukah",
+    "place": "springfield-oh",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 6 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Ohev Zedukah” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "youngstown-rodef-sholem-uahc-record",
+    "name": "Rodef Sholem",
+    "place": "youngstown",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 8 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Rodef Sholem” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "camden-ar-beth-el-emeth-uahc-record",
+    "name": "Beth El Emeth",
+    "place": "camden-ar",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 15 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Beth El Emeth” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "owensboro-adath-israel-uahc-record",
+    "name": "Adath Israel",
+    "place": "owensboro",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 18 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Adath Israel” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "piqua-anshe-emeth-uahc-record",
+    "name": "Anshe Emeth",
+    "place": "piqua",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 22 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Anshe Emeth” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "nashville-benai-yeshurun-uahc-record",
+    "name": "Benai Yeshurun",
+    "place": "nashville",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation of the Union of American Hebrew Congregations, listed in its annual abstracts as “Benai Yeshurun / Bnai Yeshurun” (1874, 1875). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "charleston-wv-hebrew-educational-society-uahc-record",
+    "name": "Hebrew Educational Society",
+    "place": "charleston-wv",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 27 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Beneh Israel / Hebrew Educational Society” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "wabash-rodef-sholem-uahc-record",
+    "name": "Rodef Sholem",
+    "place": "wabash",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 30 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Rodef Sholem” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "zanesville-keneseth-israel-uahc-record",
+    "name": "Keneseth Israel",
+    "place": "zanesville",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 31 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Keneseth Israel” (1874, 1875, 1876, 1877, 1878, 1879). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "la-crosse-anshe-chesed-uahc-record",
+    "name": "Anshe Chesed",
+    "place": "la-crosse",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 33 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Anshe Chesed” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "meadville-meadville-hebrew-society-uahc-record",
+    "name": "Meadville Hebrew Society",
+    "place": "meadville",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 34 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Meadville Hebrew So'y / Meadville Hebrew Soc. / Meadville Hebrew Society” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "vincennes-bnai-israel-uahc-record",
+    "name": "Bnai Israel",
+    "place": "vincennes",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 36 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Bnai Israel” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "natchitoches-benai-israel-uahc-record",
+    "name": "Benai Israel",
+    "place": "natchitoches",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 38 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Benai Israel / Bnai Israel” (1874, 1875, 1876, 1877, 1878). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "peru-in-or-zion-uahc-record",
+    "name": "Or Zion",
+    "place": "peru-in",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 41 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Or Zion” (1874, 1875, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "hamilton-oh-benai-israel-uahc-record",
+    "name": "Benai Israel",
+    "place": "hamilton-oh",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 50 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Benai Israel” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "portsmouth-oh-bene-abraham-uahc-record",
+    "name": "Bene Abraham",
+    "place": "portsmouth-oh",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 51 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Bene Abraham” (1874, 1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "san-antonio-beth-el-uahc-record",
+    "name": "Beth El",
+    "place": "san-antonio",
+    "documented": 1874,
+    "documentedYears": [
+      1874,
+      1875,
+      1876,
+      1877,
+      1878
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 55 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Beth El” (1874, 1875, 1876, 1877, 1878). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "port-gibson-gemilas-chasodim-uahc-record",
+    "name": "Gemilas Chasodim",
+    "place": "port-gibson",
+    "documented": 1875,
+    "documentedYears": [
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 60 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Gemilas Chasodim” (1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "washington-mount-sinai-uahc-record",
+    "name": "Mount Sinai",
+    "place": "washington",
+    "documented": 1875,
+    "documentedYears": [
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 61 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Mount Sinai” (1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "akron-akron-hebrew-association-uahc-record",
+    "name": "Akron Hebrew Association",
+    "place": "akron",
+    "documented": 1875,
+    "documentedYears": [
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 63 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Akron Hebrew Ass'n / Akron Hebrew Asso'n / Akron Hebrew Association” (1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "knoxville-knoxville-hebrew-benevolent-uahc-record",
+    "name": "Knoxville Hebrew Benevolent",
+    "place": "knoxville",
+    "documented": 1875,
+    "documentedYears": [
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 66 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Beth El / Knoxville Heb. Benev. / Knoxville Hebrew / Knoxville Hebrew Benevolent” (1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "pine-bluff-anshe-emeth-uahc-record",
+    "name": "Anshe Emeth",
+    "place": "pine-bluff",
+    "documented": 1875,
+    "documentedYears": [
+      1875,
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 71 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Anshe Emeth” (1875, 1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "victoria-tx-victoria-hebrew-benevt-soc-uahc-record",
+    "name": "Victoria Hebrew Benev't Soc.",
+    "place": "victoria-tx",
+    "documented": 1876,
+    "documentedYears": [
+      1876,
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 73 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Victoria Heb. Ben. Soc. / Victoria Hebrew Benev't Soc.” (1876, 1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "farmerville-hebrew-benevolent-asson-uahc-record",
+    "name": "Hebrew Benevolent Asso'n",
+    "place": "farmerville",
+    "documented": 1876,
+    "documentedYears": [
+      1876,
+      1877,
+      1878,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 74 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Heb. Benev. Associa'n / Hebrew Benev. Ass'n / Hebrew Benevolent Asso'n” (1876, 1877, 1878, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "oil-city-progress-association-uahc-record",
+    "name": "Progress Association",
+    "place": "oil-city",
+    "documented": 1876,
+    "documentedYears": [
+      1876,
+      1877,
+      1878
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 76 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Progress Association” (1876, 1877, 1878). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "helena-ar-beth-el-uahc-record",
+    "name": "Beth El",
+    "place": "helena-ar",
+    "documented": 1876,
+    "documentedYears": [
+      1876,
+      1877,
+      1878,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 78 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Beth El” (1876, 1877, 1878, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "bay-city-anshi-chesed-uahc-record",
+    "name": "Anshi Chesed",
+    "place": "bay-city",
+    "documented": 1876,
+    "documentedYears": [
+      1876,
+      1877,
+      1878,
+      1879
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 79 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Anshi Chesed” (1876, 1877, 1878, 1879). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "pottsville-oheb-zedek-uahc-record",
+    "name": "Oheb Zedek",
+    "place": "pottsville",
+    "documented": 1876,
+    "documentedYears": [
+      1876,
+      1877,
+      1878,
+      1879
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 82 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Oheb Zedek” (1876, 1877, 1878, 1879). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "eureka-nv-first-hebrew-uahc-record",
+    "name": "First Hebrew",
+    "place": "eureka-nv",
+    "documented": 1877,
+    "documentedYears": [
+      1877
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 86 of the Union of American Hebrew Congregations, listed in its annual abstracts as “First Hebrew” (1877). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "summit-ms-ohaveh-sholom-uahc-record",
+    "name": "Ohaveh Sholom",
+    "place": "summit-ms",
+    "documented": 1877,
+    "documentedYears": [
+      1877
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 87 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Ohaveh Sholom” (1877). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "huntsville-al-bnai-sholem-uahc-record",
+    "name": "Bnai Sholem",
+    "place": "huntsville-al",
+    "documented": 1877,
+    "documentedYears": [
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 88 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Bnai Sholem” (1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "bastrop-la-bnai-sholem-uahc-record",
+    "name": "Bnai Sholem",
+    "place": "bastrop-la",
+    "documented": 1877,
+    "documentedYears": [
+      1877,
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 89 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Bnai Sholem” (1877, 1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "athens-ga-children-of-israel-uahc-record",
+    "name": "Children of Israel",
+    "place": "athens-ga",
+    "documented": 1878,
+    "documentedYears": [
+      1878,
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 90 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Children of Israel” (1878, 1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "lynchburg-shaara-tefilla-uahc-record",
+    "name": "Shaara Tefilla",
+    "place": "lynchburg",
+    "documented": 1879,
+    "documentedYears": [
+      1879,
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol1",
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 111 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Shaara Tefilla” (1879, 1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "canton-ms-benai-israel-uahc-record",
+    "name": "Benai Israel",
+    "place": "canton-ms",
+    "documented": 1880,
+    "documentedYears": [
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 120 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Benai Israel” (1880). Identity and transcription are provisional; no founding date is taken from these lists."
+  },
+  {
+    "id": "uniontown-al-bnai-israel-uahc-record",
+    "name": "Bnai Israel",
+    "place": "uniontown-al",
+    "documented": 1880,
+    "documentedYears": [
+      1880
+    ],
+    "certainty": "medium",
+    "sources": [
+      "uahc-proceedings-vol2"
+    ],
+    "rite": "unrecorded",
+    "orientation": "unrecorded",
+    "note": "Member congregation No. 121 of the Union of American Hebrew Congregations, listed in its annual abstracts as “Bnai Israel” (1880). Identity and transcription are provisional; no founding date is taken from these lists."
   }
 ]
