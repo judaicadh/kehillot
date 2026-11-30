@@ -2651,7 +2651,8 @@
     "place": "Philadelphia",
     "year": 1880,
     "url": "https://babel.hathitrust.org/cgi/pt?id=hvd.hnrqec&seq=5",
-    "note": "Primary source. Results of the survey blanks sent in 1876–1878 (figures for 1878): congregations and societies by place with year organized, members or seat holders, value of real estate and other property, children in religious school, teachers, remarks and estimated Jewish population. 278 congregations, 12,546 members, 230,257 Israelites counted (250,000 estimated). Harvard copy, HathiTrust hvd.hnrqec. Every table read from the scan; draft transcription. Full tables and CSVs are in Lists Explorer."
+    "note": "Primary source. Survey blanks sent in 1876–1878; figures for 1878. Printed totals are 278 congregations, 12,546 members and 230,257 Israelites, with 250,000 estimated in the preface. The supplied 71-page Harvard PDF (HathiTrust hvd.hnrqec) provides native-resolution scans of all 59 printed pages. Lists Explorer hosts upright scans, detailed tables, the full recapitulation, all 25 YMHA locations, appendix organizations and CSVs. The recapitulation body sums differ from its printed other-property and population totals; original values are retained with a discrepancy note. Draft transcription; independent proofreading pending.",
+    "transcriptionUrl": "https://judaicadh.github.io/listsexplorer/sources/statistics-jews-united-states-1880/#facsimiles"
   },
   {
     "id": "uahc-proceedings-vol1",

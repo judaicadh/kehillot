@@ -15,6 +15,7 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import vm from 'node:vm';
 import {buildNetwork} from './network.mjs';
+import { loadListsExplorer } from './lists-explorer.mjs';
 import { createHash } from 'node:crypto';
 // assets/js/symbols.js is a browser script; evaluate it in a sandbox so the build draws the same symbols as the maps.
 const SYM = await (async () => { const sb = { module: { exports: {} } }; vm.runInNewContext(await readFile(new URL('../assets/js/symbols.js', import.meta.url), 'utf8'), sb); return sb.module.exports; })();
@@ -281,6 +282,13 @@ if (errors.length) {
   console.error(`✗ ${errors.length} validation error(s):\n  ` + errors.join('\n  '));
   process.exit(1);
 }
+
+const listsExplorer = process.env.LISTS_EXPLORER_CHECKOUT
+  ? loadListsExplorer(process.env.LISTS_EXPLORER_CHECKOUT, index, wikidata,
+    await readJSON('data/lists-explorer-crosswalk.json'), [Y0, Y1])
+  : null;
+const externalLists = new Map(listsExplorer?.lists.map(list => [list.id, list]));
+const listsExplorerRecords = new Map(listsExplorer?.records.map(record => [record.type + '/' + record.id, record]));
 
 // ───────────────────────── derived relationships ─────────────────────────
 const by = (rows, key) => {
@@ -883,6 +891,38 @@ function locateUrl(rel, type, record) {
 }
 const SITE_FORM = { synagogue: 'add-site', school: 'add-site', 'matzah-bakery': 'add-site', lodging: 'add-site', 'kosher-restaurant': 'add-site', business: 'add-site', bookstore: 'add-site', cemetery: 'add-cemetery' };
 const contributedBy = (r) => (r.contributors?.length ? `<p class="contributed">Contributed by ${r.contributors.map((c) => `${c.github ? `<a href="https://github.com/${esc(c.github)}">` : ''}${esc(c.name || '@' + c.github)}${c.github ? '</a>' : ''}${c.orcid ? ` <a class="orcid" href="https://orcid.org/${esc(c.orcid)}" title="ORCID iD">iD</a>` : ''}`).join(', ')}.</p>` : '');
+const LIST_RELATIONS = {
+  publication: 'Published in this periodical',
+  'list-place': 'Place associated with the list',
+  organizer: 'Organizer',
+  'named-entry': 'Named in the list',
+  'entry-place': 'Place recorded for an entry',
+  intermediary: 'Intermediary',
+  'credited-role': 'Credited role',
+};
+
+function listsExplorerSection(type, id, rel) {
+  const match = listsExplorerRecords.get(type + '/' + id);
+  if (!match) return '';
+  const byList = new Map();
+  for (const item of match.evidence) {
+    const items = byList.get(item.listId) || [];
+    items.push(item);
+    byList.set(item.listId, items);
+  }
+  const rows = [...byList].map(([id, items]) => {
+    const list = externalLists.get(id);
+    const printed = items.filter(item => item.entry);
+    const relations = [...new Set(items.map(item => LIST_RELATIONS[item.relation]))].join(' · ');
+    return `<li><a href="${esc(list.url)}">${esc(list.title)}</a> <span class="muted">${esc(list.date)} · ${esc(relations)}</span>
+      ${printed.length ? `<details class="subs"><summary>${printed.length.toLocaleString('en-US')} linked observations</summary><ul>${printed.slice(0, 12).map(({ entry, relation }) => `<li><a href="${esc(entry.url)}">${esc(entry.nameAsPrinted || 'View source entry')}</a> <span class="muted">${esc([LIST_RELATIONS[relation], entry.role, entry.certainty].filter(Boolean).join(' · '))}</span></li>`).join('')}</ul>${printed.length > 12 ? `<p class="small"><a href="${rel}data/lists-explorer.json">Download all linked observations</a></p>` : ''}</details>` : ''}</li>`;
+  }).join('');
+  return `<section class="claim-evidence"><h2>Lists Explorer evidence</h2>
+    <p>Source: <a href="${esc(match.url)}">${esc(match.name)} in Lists Explorer</a>. Linked by ${match.method === 'wikidata' ? `shared Wikidata ID ${esc(match.wikidataId)}` : 'a reviewed crosswalk'}.</p>
+    ${rows ? `<ul>${rows}</ul>` : ''}
+    <p class="small"><a href="${rel}lists-explorer/">Browse linked lists and source details</a></p></section>`;
+}
+
 function citeBox(type, r) {
   const label = TYPE_INFO[type].label;
   return `<section class="cite" aria-labelledby="h-cite"><h2 id="h-cite">Cite this record</h2>
@@ -1074,6 +1114,7 @@ function entityBody(type, r, rel) {
   } else if (type === 'source') {
     const cites = citedBy.get(r.id) || [];
     main = `${surveys.some(sv=>sv.source===r.id)?`<p><a class="btn" href="${rel}surveys/collections/${r.id}/">Explore this Board collection →</a></p>`:''}<p class="lede">${citationText(r)}</p>${r.note ? `<p>${esc(r.note)}</p>` : ''}${r.url ? `<p><a href="${esc(r.url)}">${esc(r.url)}</a></p>` : ''}
+    ${r.transcriptionUrl ? `<p><a class="btn" href="${esc(r.transcriptionUrl)}">View source scans, statistical tables and CSVs →</a></p>` : ''}
     <section><h2>Cited by ${cites.length} record${cites.length === 1 ? '' : 's'}</h2>${ul(cites.map(({ type: t, r: x }) => `${link(rel, t, x.id, x.name)} <span class="muted">${TYPE_INFO[t].label}</span>`))}</section>`;
   }
   if(!['source','advertisement'].includes(type)){const notices=data.advertisement.filter(a=>(a.relatedRecord?.type===type && a.relatedRecord.id===r.id) || (type==='site' && a.knownSites?.includes(r.id)));if(notices.length)main+=`<details class="research-profile"><summary>Advertisement evidence · ${notices.length} records</summary><div>${ul(notices.map(a=>`${link(rel,'advertisement',a.id,a.name)} · ${esc(a.date || 'Date uncertain')}`))}</div></details>`;}
@@ -1096,7 +1137,7 @@ function entityBody(type, r, rel) {
   return `<div class="wrap">${crumbs}
   <article class="record record-${type}">
     <header class="record-head"><p class="kicker">${TYPE_INFO[type].label}</p><h1>${heading}</h1>${statuses.length?`<ul class="record-status">${statuses.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${recordActions}</header>
-    <div class="record-grid"><div class="record-main" id="source-details">${main}${evidenceSection(type,r,rel)}${gallery(rel, type === 'place' ? (mediaByPlace.get(r.id) || []) : (mediaByRecord.get(`${type}/${r.id}`) || []))}${citeBox(type, r)}</div>${aside ? `<aside class="record-aside">${aside}</aside>` : ''}</div>
+    <div class="record-grid"><div class="record-main" id="source-details">${main}${evidenceSection(type,r,rel)}${gallery(rel, type === 'place' ? (mediaByPlace.get(r.id) || []) : (mediaByRecord.get(`${type}/${r.id}`) || []))}${listsExplorerSection(type, r.id, rel)}${citeBox(type, r)}</div>${aside ? `<aside class="record-aside">${aside}</aside>` : ''}</div>
   </article></div>`;
 }
 
@@ -1113,6 +1154,34 @@ await rm(DIST, { recursive: true, force: true });
 await mkdir(DIST, { recursive: true });
 await cp(path.join(ROOT, 'assets'), path.join(DIST, 'assets'), { recursive: true });
 await out('.nojekyll', '');
+if (listsExplorer) {
+  const records = listsExplorer.records.map(record => ({
+    ...record, kehillotUrl: docUri(record.type, record.id),
+  }));
+  await out('data/lists-explorer.json', JSON.stringify({ ...listsExplorer, records }));
+  const recordsByList = new Map();
+  for (const record of records) {
+    for (const listId of new Set(record.evidence.map(item => item.listId))) {
+      const related = recordsByList.get(listId) || [];
+      related.push(record);
+      recordsByList.set(listId, related);
+    }
+  }
+  const source = listsExplorer.source;
+  await out('lists-explorer/index.html', layout({ rel: '../', title: 'Lists Explorer evidence',
+    canonical: BASE + 'lists-explorer/',
+    description: 'Explore historical lists linked to Kehillot places, people, institutions and periodicals.',
+    body: `<div class="wrap prose-wide"><header class="page-head"><h1>Lists Explorer evidence</h1>
+      <p class="lede">Historical lists from <a href="${esc(source.url)}">Lists Explorer</a> linked to Kehillot records, ${Y0}–${Y1}.</p></header>
+      <p><a href="${esc(source.revisionUrl)}">Lists Explorer revision ${esc(source.revision.slice(0, 12))}</a> · <a href="../data/lists-explorer.json" download>Download the crosswalk and linked observations (JSON)</a></p>
+      <p>Kehillot connects records through shared Wikidata IDs and reviewed mappings. List citations, printed names, and transcription status come from Lists Explorer. A list's place and an individual entry's recorded place describe different evidence.</p>
+      <h2>Linked source lists</h2><div class="table-wrap"><table class="files"><thead><tr><th scope="col">List</th><th scope="col">Date</th><th scope="col">Source and citation</th><th scope="col">Transcription status</th><th scope="col">Kehillot records</th></tr></thead>
+      <tbody>${listsExplorer.lists.map(list => `<tr><th scope="row"><a href="${esc(list.url)}">${esc(list.title)}</a></th><td>${esc(list.date)}</td>
+        <td><a href="${esc(list.source.url)}">${esc(list.source.title)}</a>${[list.citation, list.pages].filter(Boolean).map(detail => ' · ' + esc(detail)).join('')}</td><td>${esc(list.status)}</td>
+        <td>${recordsByList.get(list.id).map(record => link('../', record.type, record.id, nameOf(record.type, record.id))).join(' · ')}</td></tr>`).join('')}</tbody></table></div></div>`,
+  }));
+}
+
 await out('data/advertised-location-review.json',JSON.stringify(await readJSON('data/advertised-location-review.json'),null,2));
 await out('data/advertised-locations.json',JSON.stringify(data.advertisedLocation,null,2));
 await out('data/advertised-locations.geojson',JSON.stringify({type:'FeatureCollection',features:data.advertisedLocation.map(l=>({type:'Feature',id:uri('advertisedLocation',l.id),geometry:{type:'Point',coordinates:[l.lon,l.lat]},properties:{...l,uri:uri('advertisedLocation',l.id)}}))}));
@@ -1297,6 +1366,7 @@ await out('data/csv-metadata.json', JSON.stringify(csvw, null, 2));
   <details class="prose-wide r-about"><summary>Sources and methods</summary>
     <p>Each 19th-century Jewish periodical printed lists of subscribers and agents who had paid. These lists were transcribed, with subscribers' names, the date of the issue, and the place, reconciled to Wikidata, GeoNames and the Library of Congress. Kehillot maps them by place and links them to its own places through their Wikidata identifiers. Subscriptions without a recorded place are counted but not mapped.</p>
     <ul class="sources">${DATASETS.filter((d) => d.use === 'subscriptions').map((d) => `<li>${dsCitation(d)}. License: ${esc(d.license?.toUpperCase().replace(/-/g, ' ') || 'see record')}.</li>`).join('')}</ul>
+    ${listsExplorer ? `<p>Explore <a href="../lists-explorer/">linked evidence from Lists Explorer</a> for additional source citations and original list entries.</p>` : ''}
     <p class="small">Download the mapped counts: <a href="../data/subscriptions-by-place.csv">subscriptions-by-place.csv</a> (one row per periodical, place and year). Full subscriber lists are in the Zenodo deposits above.</p>
   </details>
 </div>
@@ -1368,6 +1438,7 @@ await out('vocab/index.jsonld', JSON.stringify(vocabDoc, null, 2));
 
 // DCAT + VoID catalog
 const DISTS = [
+  ...(listsExplorer ? [['lists-explorer.json', 'application/json', 'Lists Explorer crosswalk, linked observations and source revision']] : []),
   ['subscriptions-by-place.csv', 'text/csv', 'Periodical subscriptions by place and year, derived from the deposited subscriber lists (CSV)'],
   ['media.csv', 'text/csv', 'Linked pictures and documents, with holders, rights and the records they depict (CSV)'],
   ['kehillot.jsonld', 'application/ld+json', 'Full knowledge graph (JSON-LD)'],
@@ -1522,7 +1593,7 @@ await out('newspapers/index.html', layout({ rel: '../', title: 'Newspapers', can
     <article class="research-card"><h2><a href="../sources/occident/">Find an Occident article</a></h2><p>Search article titles from ten volume indexes, April 1843–March 1853, and follow links to the transcriptions.</p><p class="small">This is an index of titles, not a full-text search or the complete newspaper run.</p><a class="btn" href="../sources/occident/">Search article titles</a></article>
     <article class="research-card"><h2><a href="../subscribers/">Trace recorded subscriptions</a></h2><p>Compare subscriber locations by newspaper and year. Open a city to find the subscriber names recorded there.</p><p class="small">Subscriber lists document subscriptions, not who read a newspaper. A copy could have multiple readers, and repeated entries may refer to the same subscriber.</p><a class="btn" href="../subscribers/">Explore subscribers</a></article>
     <article class="research-card"><h2><a href="../database/#type=periodicals">Learn about a publication</a></h2><p>Browse the periodicals in the collection and follow links to their editors, places, and sources.</p><a class="btn" href="../database/#type=periodicals">Browse periodical records</a></article>
-  </div><section class="research-next"><h2>Follow the evidence further</h2><ul><li><a href="../database/#type=advertisements">Advertised places and institutions</a> — businesses, schools, and communal life documented in notices.</li><li><a href="../sources/occident/review/">Occident source coverage</a> — what has been reviewed and which research leads remain.</li><li><a href="../visualizations/#subs">Subscriptions over time</a> — compare the recorded subscriptions by year.</li><li><a href="../contribute/">Contribute a source or correction</a> — help expand and improve the collection.</li></ul></section></div>` }));
+  </div><section class="research-next"><h2>Follow the evidence further</h2><ul><li><a href="../database/#type=advertisements">Advertised places and institutions</a> — businesses, schools, and communal life documented in notices.</li><li><a href="../sources/occident/review/">Occident source coverage</a> — what has been reviewed and which research leads remain.</li>${listsExplorer ? `<li><a href="../lists-explorer/">Lists Explorer evidence</a></li>` : ''}<li><a href="../visualizations/#subs">Subscriptions over time</a> — compare the recorded subscriptions by year.</li><li><a href="../contribute/">Contribute a source or correction</a> — help expand and improve the collection.</li></ul></section></div>` }));
 
 // Shared city finder: built from curated places and address-level records, never geocoded guesses.
 function isSeparateLocality(p) { return !p.own && !data.place.some(c=>c.subscriberLocality === p.k); }
@@ -1675,6 +1746,7 @@ await out('datasets/index.html', layout({ rel: '../', title: 'Datasets', canonic
   <h1>Download data</h1>
   <p class="lede">All data is free to reuse under <a href="${cfg.license.url}" rel="license">${esc(cfg.license.name)}</a>. Version ${cfg.version}, built ${BUILD_DATE}: ${graph.length} entities, ${triples.length.toLocaleString('en-US')} triples.</p>
   <dl class="download-choices"><div><dt>Work in a spreadsheet</dt><dd><a href="#download-files">Choose a CSV table →</a><span>Separate tables for people, places, congregations, and other record types.</span></dd></div><div><dt>Use the map data</dt><dd><a href="../data/atlas.geojson" download>Download GeoJSON ↓</a><span>Geographic features for GIS and web maps.</span></dd></div><div><dt>Explore connections</dt><dd><a href="../network/">Open the interactive knowledge network →</a><span>Search records and follow their RDF relationships.</span></dd></div><div><dt>Use linked data</dt><dd><a href="../data/kehillot.jsonld" download>Download JSON-LD ↓</a><span>Permanent identifiers and relationships between records.</span></dd></div></dl>
+  ${listsExplorer ? `<p><a href="../lists-explorer/">Browse the linked Lists Explorer evidence</a></p>` : ''}
   <h2 id="download-files">All files and formats</h2><div class="table-wrap"><table class="files"><thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col">Media type</th><th scope="col">Size</th></tr></thead><tbody>${distRows.join('')}</tbody></table></div>
   <h2>Linked data</h2>
   <ul>
@@ -2107,6 +2179,7 @@ for (const placeId of CITY_IDS) {
   ${educationSection(placeId, rel)}
   ${cityAdvertisementSection(placeId,rel)}
   ${readersSection(rel, placeId, { names: true })}
+  ${listsExplorerSection('place', placeId, rel)}
   ${cityCollections(placeId,rel)}
   ${gallery(rel, pics, { heading: 'Pictures and documents', limit: 48 })}
   <div class="city-cols">

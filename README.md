@@ -141,6 +141,18 @@ The build then produces:
 - `data/subscriptions-by-place.csv`;
 - a `schema:Dataset` node for each deposit, with its DOI as identifier, linked from its periodical by `schema:subjectOf`.
 
+## Lists Explorer crosswalk
+
+Kehillot's **Lists Explorer evidence** page and linked place, person, institution, and periodical pages cite the public [Lists Explorer catalogue](https://github.com/judaicadh/listsexplorer). The crosswalk uses shared, unambiguous Wikidata IDs and reviewed mappings in `data/lists-explorer-crosswalk.json`. The linked lists overlap the atlas's 1840–1870 coverage. The crosswalk download includes the source commit, list and entry IDs, provenance links, transcription status, and the relationship to each Kehillot record. The subscriber charts continue to report the Zenodo deposits.
+
+The Pages workflow reads a single revision of Lists Explorer's `main` branch on each Kehillot deployment and checks hourly. Published editor changes enter that branch through the existing publishing flow. Run **Deploy to GitHub Pages** manually for an earlier refresh.
+
+For a local build with the crosswalk, point to a Lists Explorer Git checkout. The build reads its committed HEAD.
+
+```bash
+LISTS_EXPLORER_CHECKOUT=../listsexplorer npm run build
+```
+
 ## Contributions from others
 
 Anyone can prepare additions and corrections at `/contribute/` without a GitHub account. The contribution desk downloads a sourced suggestion locally until an HTTPS `contribute.endpoint` is configured in `site.config.json`; with an endpoint, it posts to a review inbox. Editors review these submissions manually. Existing GitHub issue forms remain available from the desk. The site links to the contribution desk from every record ("Suggest a correction"), from the city guides and empty maps, and from the About page. Editors review each suggestion; adding the `accepted` label runs `.github/workflows/suggestions.yml`, which:

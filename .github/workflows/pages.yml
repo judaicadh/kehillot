@@ -1,13 +1,12 @@
-# Build the static site and publish it to GitHub Pages on every push to main.
-# The build needs no network access: media and dataset metadata are read from the
-# committed caches (data/media-cache.json, data/readership/). Run `npm run media`
-# locally and commit the results to refresh them.
+# Build Kehillot and refresh its linked evidence from the public Lists Explorer catalogue.
 name: Deploy to GitHub Pages
 
 on:
   push:
     branches: [main]
   workflow_dispatch:
+  schedule:
+    - cron: '23 * * * *'
 
 permissions:
   contents: read
@@ -23,6 +22,14 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
+      - name: Check out the public Lists Explorer catalogue
+        uses: actions/checkout@v7
+        with:
+          repository: judaicadh/listsexplorer
+          ref: main
+          path: upstream-lists-explorer
+          sparse-checkout: data
+          persist-credentials: false
       - uses: actions/setup-node@v7
         with:
           node-version: 22
@@ -31,6 +38,7 @@ jobs:
       - name: Build site (validates data; fails on broken references)
         run: node scripts/build.mjs
         env:
+          LISTS_EXPLORER_CHECKOUT: upstream-lists-explorer
           BASE_URL: ${{ steps.pages.outputs.base_url }}/
       - uses: actions/upload-pages-artifact@v5
         with:

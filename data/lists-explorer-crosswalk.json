@@ -1,0 +1,6 @@
+[
+  { "type": "periodical", "id": "occident", "upstreamType": "source", "upstreamId": "occident" },
+  { "type": "periodical", "id": "weekly-gleaner", "upstreamType": "source", "upstreamId": "weekly-gleaner-san-francisco" },
+  { "type": "person", "id": "isaac-leeser", "upstreamType": "person", "upstreamId": "leeser-isaac" },
+  { "type": "institution", "id": "hebrew-sunday-school", "upstreamType": "organization", "upstreamId": "hebrew-sunday-school-society-philadelphia" }
+]

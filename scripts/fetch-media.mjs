@@ -10,6 +10,7 @@
 //   iiif          a IIIF Presentation manifest (v3 or v2): label, metadata, rights, attribution, image services
 //
 // Images are not downloaded: pages link to the holder's image server and credit it.
+import { parseCSV } from './csv.mjs';
 import { readFile, writeFile } from 'node:fs/promises';
 import { existsSync } from 'node:fs';
 
@@ -254,20 +255,4 @@ async function deriveReadership(meta, ds) {
   };
   await writeFile(new URL(`${periodical}.json`, outDir), JSON.stringify(out));
   console.log(`  ${periodical}: ${out.total} subscriptions, ${out.places.length} places, ${unlocated} without location, ${conflicts.length} QID conflict(s)`);
-}
-
-// RFC 4180 CSV parser (quoted fields may contain commas, quotes and newlines).
-function parseCSV(text) {
-  const rows = []; let row = [], f = '', q = false;
-  for (let i = 0; i < text.length; i++) {
-    const c = text[i];
-    if (q) {
-      if (c === '"') { if (text[i + 1] === '"') { f += '"'; i++; } else q = false; } else f += c;
-    } else if (c === '"') q = true;
-    else if (c === ',') { row.push(f); f = ''; }
-    else if (c === '\n') { row.push(f.replace(/\r$/, '')); rows.push(row); row = []; f = ''; }
-    else f += c;
-  }
-  if (f || row.length) { row.push(f); rows.push(row); }
-  return rows;
 }
