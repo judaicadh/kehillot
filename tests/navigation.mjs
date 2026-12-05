@@ -62,3 +62,11 @@ for (const page of ['index.html','sources/index.html','research-tools/index.html
  await checkLinks(page,await read(page));
 }
 console.log('Verified the research destinations, global search, and resource directory links.');
+
+const people = await read('people/index.html');
+assert.doesNotMatch(people, /<nav class="section-nav wrap" aria-label="People"/);
+assert.match(people, /<form [^>]*action="\.\.\/database\/"/);
+assert.match(people, /name="type" value="people"/);
+assert.match(people, /id="subscriber-profiles"/);
+await checkLinks('people/index.html', people);
+console.log('Verified the People search entry and retained browsing links.');

@@ -768,8 +768,8 @@ const NAV = [
   { href: 'cities/', label: 'Communities', sections: ['cities/'], links: [
     ['cities/', 'Community guides'], ['maps/all/', 'Map communities and records'], ['subscribers/', 'Subscriber localities'],
   ] },
-  { href: 'people/', label: 'People', sections: ['people/'], links: [
-    ['people/', 'People directory'], ['database/#type=people', 'Search person profiles'], ['database/#type=clergy', 'Clergy'], ['people/#subscriber-profiles', 'Browse subscription evidence'],
+  { href: 'people/', label: 'People', sections: ['people/'], secondary: false, links: [
+    ['database/#type=clergy', 'Clergy records'], ['people/#subscriber-profiles', 'People by newspaper'],
   ] },
   { href: 'institutions/', label: 'Institutions', sections: ['institutions/'], links: [
     ['institutions/#congregations', 'Congregations'], ['people/', 'People and clergy'], ['maps/education/', 'Education'], ['maps/societies/', 'Societies'],
@@ -856,7 +856,7 @@ ${jsonld ? `<script type="application/ld+json">\n${jsonForScript(jsonld)}\n</scr
     </ul></nav>
   </div>
 </header>
-${section?.links.length ? `<nav class="section-nav wrap" aria-label="${esc(section.label)}"><span class="section-nav-label">${esc(section.label)}</span>${section.links.map(([href, label]) => `<a href="${rel}${href}"${pagePath === href ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>` : ''}
+${section?.links.length && section.secondary !== false ? `<nav class="section-nav wrap" aria-label="${esc(section.label)}"><span class="section-nav-label">${esc(section.label)}</span>${section.links.map(([href, label]) => `<a href="${rel}${href}"${pagePath === href ? ' aria-current="page"' : ''}>${esc(label)}</a>`).join('')}</nav>` : ''}
 <main id="main" tabindex="-1">
 ${body}
 </main>
@@ -1381,12 +1381,21 @@ await out('institutions/index.html', layout({rel:'../', title:'Institutions', ca
   <section id="other-institutions"><h2>Other institutions</h2>${directoryRows('institution', data.institution)}</section>
   <p><a href="../datasets/#download-files">Download congregation and institution data</a></p></div>`}));
 await out('people/index.html', layout({rel:'../', title:'People', canonical:`${BASE}people/`, current:'people/',
-  body:`<div class="wrap"><header class="page-head"><h1>People</h1><p>Explore source-cited person records and individual entries from historical subscriber lists.</p></header>
-  <nav aria-label="People directories"><a href="#person-records">Person records</a> · <a href="#subscriber-profiles">Subscriber profiles</a></nav>
-  <p><a class="btn" href="../database/#type=people">Search all person profiles</a></p><section id="person-records"><h2>Person records</h2>${directoryRows('person', data.person)}</section>
-  <section id="subscriber-profiles"><h2>Subscriber profiles</h2><p>These person profiles begin with subscriber-list evidence. A name can appear in several entries.</p>
-  ${ul(Object.keys(READERS).map(paper => `<a href="subscribers/${paper}/">${esc(nameOf('periodical',paper))}</a>`))}
-  <p><a href="../data/subscriber-profiles.jsonld" download>Download subscriber evidence (JSON-LD)</a></p></section></div>`}));
+  body:`<div class="wrap"><header class="page-head"><h1>People</h1><p>Find a person by name, place, occupation, or newspaper.</p></header>
+  <form class="home-search" role="search" aria-label="Find a person" action="../database/">
+    <input type="hidden" name="type" value="people">
+    <label for="people-query">Search people</label>
+    <div><input id="people-query" type="search" name="q" placeholder="Name, place, occupation, or newspaper"><button class="btn" type="submit">Search</button></div>
+  </form>
+  <p>Search covers both biographies and people documented in subscriber lists.</p>
+  <p><a href="../database/#type=clergy">Find clergy by title or place</a></p>
+  <details class="research-profile" id="person-records"><summary>Browse curated biographies A–Z</summary>
+    ${directoryRows('person', data.person)}</details>
+  <section id="subscriber-profiles"><h2>Browse people by newspaper</h2>
+    <p>Open a newspaper to browse the people recorded in its subscriber lists. A person profile may contain a single subscription.</p>
+    ${ul(Object.keys(READERS).map(paper => `<a href="subscribers/${paper}/">${esc(nameOf('periodical',paper))}</a>`))}
+    <p><a href="../datasets/subscriptions/">Get the subscription data</a></p></section></div>`}));
+
 
 for (const [paper, readershipData] of Object.entries(READERS)) {
   const paperName = nameOf('periodical',paper);

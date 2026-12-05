@@ -202,10 +202,10 @@
 
   var S = { type: 'all', q: '', f: {}, sort: null, dir: 1 };
   function readHash() {
-    var h = new URLSearchParams(location.hash.slice(1));
-    S.type = TYPES[h.get('type')] ? h.get('type') : 'all';
+    var h = new URLSearchParams(location.hash ? location.hash.slice(1) : location.search);
+    var type = h.get('type');
+    S.type = Object.hasOwn(TYPES, type) ? type : 'all';
     S.q = h.get('q') || '';
-    if (!location.hash) S.q = new URLSearchParams(location.search).get('q') || '';
     S.sort = h.get('sort'); S.dir = h.get('dir') === 'desc' ? -1 : 1;
     S.f = {};
     Object.keys(TYPES[S.type].facets).forEach(function (k) { if (h.get(k)) S.f[k] = h.get(k); });
