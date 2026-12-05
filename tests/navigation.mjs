@@ -57,8 +57,8 @@ console.log('Verified subscriber localities, unresolved references, and survey-t
 const home = await read('index.html');
 const primary = home.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
 assert.deepEqual([...primary.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map(match => match[1]),
- ['Home', 'Communities', 'People', 'Institutions', 'Maps', 'Sources', 'Research tools', 'Search', 'All resources']);
+ ['Home', 'Communities', 'People', 'Institutions', 'Maps', 'Sources', 'Research tools', 'Data', 'Search', 'All resources']);
 for (const page of ['index.html','sources/index.html','research-tools/index.html','resources/index.html']) {
  await checkLinks(page,await read(page));
 }
-console.log('Verified the six research destinations, global search, and resource directory links.');
+console.log('Verified the research destinations, global search, and resource directory links.');

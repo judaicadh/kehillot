@@ -605,6 +605,8 @@ const CONTEXT = {
   license: { '@id': 'schema:license', '@type': '@id' },
   creditText: 'schema:creditText',
   identifier: 'schema:identifier',
+  isBasedOn: { '@id':'schema:isBasedOn', '@type':'@id' },
+  text: 'schema:text',
   about: { '@id': 'schema:about', '@type': '@id', '@container': '@set' },
   isPartOf: { '@id': 'schema:isPartOf', '@type': '@id' },
   contentLocation: 'schema:contentLocation',
@@ -779,8 +781,11 @@ const NAV = [
     ['surveys/', 'Board and UAHC collections'], ['newspapers/', 'Newspapers and subscriptions'],
     ['sources/occident/', 'Occident article index'], ['collections/', 'Pictures and archives'], ['database/#type=sources', 'Bibliography'],
   ] },
-  { href: 'research-tools/', label: 'Research tools', sections: ['research-tools/', 'visualizations/', 'datasets/'], links: [
+  { href: 'research-tools/', label: 'Research tools', sections: ['research-tools/', 'visualizations/'], links: [
     ['visualizations/', 'Charts and comparisons'], ['network/', 'Knowledge network'], ['datasets/', 'Open data'], ['vocab/', 'Vocabulary'],
+  ] },
+  { href: 'datasets/', label: 'Data', sections: ['datasets/'], links: [
+    ['datasets/', 'Dataset catalog'], ['datasets/#download-files', 'All downloads'], ['datasets/#data-documentation', 'Data documentation'],
   ] },
 ];
 const RESOURCE_GROUPS = [...NAV.filter(item => item.links.length), {href:'resources/',label:'Project resources',links:[
@@ -986,7 +991,7 @@ function citeBox(type, r) {
   <p class="cite-text">“${esc(type === 'source' ? r.title : r.name).replace(/&amp;/g, '&amp;')}.” ${label} record in <cite>${esc(cfg.title)}: ${esc(cfg.subtitle)}</cite>, version ${cfg.version}. <span class="uri">${esc(uri(type, r.id))}</span> (accessed ${BUILD_DATE}).</p>
   ${contributedBy(r)}
   ${['site', 'cemetery', 'place'].includes(type) ? `<p><a class="suggest" href="${locateUrl('../'.repeat(docPath(type,r.id).split('/').filter(Boolean).length), type, r)}">Help locate this place ↗</a> <span class="small muted">Propose a point with a source and location precision.</span></p>` : ''}
-  <p class="data-links"><a class="suggest" href="${esc(suggestUrl('correction', { record: docUri(type, r.id), title: `[Correction] ${type === 'source' ? r.title : r.name}` }))}">Suggest a correction</a> · Machine-readable: <a href="index.jsonld" type="application/ld+json">JSON-LD</a>${wd(type, r.id) ? ` · Same as <a href="https://www.wikidata.org/wiki/${wikidata[type][r.id]}">Wikidata ${wikidata[type][r.id]}</a>` : ''}</p></section>`;
+  <p class="data-links"><a class="suggest" href="${esc(suggestUrl('correction', { record: docUri(type, r.id), title: `[Correction] ${type === 'source' ? r.title : r.name}` }))}">Suggest a correction</a> · Machine-readable: <a href="index.jsonld" type="application/ld+json" download>JSON-LD profile</a>${type === 'person' ? ` · <a href="related.jsonld" download>Related records and evidence</a>` : ''}${wd(type, r.id) ? ` · Same as <a href="https://www.wikidata.org/wiki/${wikidata[type][r.id]}">Wikidata ${wikidata[type][r.id]}</a>` : ''}</p></section>`;
 }
 function evidenceSection(type, r, rel) {
   const fields = [['documentedYears','Documented years'],['documented','Documented in sources'],['founded','Founded'],['established','Established'],['built','Built or acquired'],['opened','Opened'],['closed','Closed'],['ceased','Ceased'],['dissolved','Dissolved'],['date','Date']].filter(([f])=>r[f] != null);
@@ -1023,6 +1028,66 @@ function advertisementHistory(r) {
   if(r.attestations.length<2)return '';
   return `<section><h2>Addresses over time</h2><p class="small">Each row is a source mention, not a continuous period of operation. Contact addresses may differ from the advertised premises.</p><div class="table-wrap"><table><thead><tr><th>Dated mention</th><th>Address as read</th><th>Contact as read</th><th>Evidence</th></tr></thead><tbody>${r.attestations.map((a,i)=>`<tr><td>${esc(a.date || 'Uncertain')}</td><td>${esc(a.addressAsRead || 'Not supplied')}</td><td>${esc(a.contactAsRead || 'Not supplied')}</td><td><a href="#mention-${i+1}">Notice ${i+1}</a></td></tr>`).join('')}</tbody></table></div></section>`;
 }
+function personSections(r, rel) {
+  const section = (id, label, body) => ({id, label, body});
+  const eventRows = eventsByPerson.get(r.id) || [];
+  const timeline = [
+    ...(r.born ? [[String(r.born), 'Born']] : []),
+    ...(r.died ? [[String(r.died), 'Died']] : []),
+    ...eventRows.map(e => [String(e.date), link(rel, 'event', e.id, e.name)]),
+    ...r.roles.flatMap(role => {
+      const date = role.documented || role.start;
+      if (!date) return [];
+      const type = typeOfOrg(role.org);
+      const target = link(rel,type,role.org,nameOf(type,role.org));
+      if (role.survey) return [[String(date), `<a href="#${roleFragment(r.id,role)}">${esc(role.role)} documented</a> · ${target}`]];
+      const label = `${esc(role.role)} · ${target}`;
+      return [[String(date), label + (role.end ? ` · through ${esc(role.end)}` : '')]];
+    }),
+  ].sort(([a],[b]) => a.localeCompare(b));
+  const roles = list => ul(list.map(role => {
+    const type = typeOfOrg(role.org), anchor = role.survey ? roleFragment(r.id, role) : null;
+    return `${anchor ? `<a id="${anchor}" href="#${anchor}" aria-label="Permanent link to ${esc(role.role)} observation">${esc(role.role)}</a>` : esc(role.role)},
+      ${link(rel,type,role.org,nameOf(type,role.org))}${roleEvidence(rel,role)}
+      ${role.nameAsWritten ? `<span class="small">Recorded as “${esc(role.nameAsWritten)}”.</span>` : ''}
+      ${role.start ? `<span class="muted">${span(role.start,role.end)}</span>` : ''}`;
+  }));
+  const publications = r.roles.filter(role => typeOfOrg(role.org) === 'periodical');
+  const institutions = r.roles.filter(role => typeOfOrg(role.org) !== 'periodical');
+  const pictures = mediaByRecord.get(`person/${r.id}`) || [];
+  const sections = [
+    section('overview', 'Overview', `${r.description ? `<p class="lede">${esc(r.description)}</p>` : ''}
+      ${dl([['Lived', r.born || r.died ? lifespan(r) : ''], ['Clergy', clergyTitles(r).map(t => badge('clergyTitle',t)).join(' ')],
+        ['Birthplace',esc(r.birthPlace)], ['Occupation',esc(r.occupation.join(', '))], ['Certainty',r.certainty ? badge('certainty',r.certainty) : '']])}`),
+    timeline.length && section('timeline', 'Timeline', ul(timeline.map(([date,label]) => `<strong>${esc(date)}</strong> · ${label}`))),
+    r.places.length && section('places', 'Places', ul(r.places.map(id => `<a href="${rel}city/${id}/">${esc(placeLabel(id))}</a> · ${link(rel,'place',id,'Place record')}`))),
+    institutions.length && section('institutions', 'Institutions', roles(institutions)),
+    publications.length && section('publications', 'Publications', roles(publications)),
+    (eventRows.length || pictures.length) && section('connections', 'Connections',
+      `${eventList(rel,eventRows)}${gallery(rel,pictures)}`),
+  ].filter(item => item && item.body.trim());
+  const sourceList = sourcesSection(rel,r.sources);
+  const anchors = [...sections, ...(sourceList ? [{id:'h-sources',label:'Sources'}] : []), {id:'h-cite',label:'Data and citation'}];
+  return `<nav class="section-nav" aria-label="Person profile sections">${anchors.map(({id,label}) => `<a href="#${id}">${label}</a>`).join('')}</nav>
+    ${sections.map(({id,label,body}) => `<section class="person-section" id="${id}"><h2>${label}</h2>${body}</section>`).join('')}${sourceList}`;
+}
+
+function personGraph(r) {
+  const roles = r.roles;
+  const relatedSurveys = new Set(roles.map(role => role.survey).filter(Boolean));
+  const sources = new Set([...r.sources, ...roles.map(role => role.source).filter(Boolean)]);
+  const records = [
+    node('person',r),
+    ...r.places.map(id => node('place',index.place.get(id))),
+    ...roles.map(role => node(typeOfOrg(role.org),orgLike(role.org))),
+    ...(eventsByPerson.get(r.id) || []).map(event => node('event',event)),
+    ...surveys.filter(sv => relatedSurveys.has(sv.id)).map(surveyNode),
+    ...[...sources].map(id => node('source',index.source.get(id))),
+    ...(mediaByRecord.get(`person/${r.id}`) || []).map(mediaNode),
+  ];
+  return { '@context':CONTEXT, '@graph':[...new Map(records.map(record => [record['@id'],record])).values()] };
+}
+
 function entityBody(type, r, rel) {
   const parent = { person: ['people/', 'People'], place: ['cities/', 'Communities'], congregation: ['institutions/', 'Institutions'], institution: ['institutions/', 'Institutions'] }[type]
     || [`browse/#${type}`, TYPE_INFO[type].plural];
@@ -1126,13 +1191,7 @@ function entityBody(type, r, rel) {
     ${sourcesSection(rel, r.sources)}`;
     aside = minimap([locPt('site', r, rel)]);
   } else if (type === 'person') {
-    const evs = eventsByPerson.get(r.id) || [];
-    main = `<p class="lede">${esc(r.description)}</p>
-    ${facts([['Lived', lifespan(r)], ['Clergy', clergyTitles(r).map((t) => badge('clergyTitle', t)).join(' ')], ['Born', esc(r.birthPlace)], ['Occupation', esc(r.occupation.join(', '))],
-      ['Places', r.places.map((p) => link(rel, 'place', p, placeLabel(p))).join(' · ')], ['Certainty', r.certainty ? badge('certainty', r.certainty) : '']])}
-    ${r.roles.length ? `<section><h2>Affiliations</h2>${ul(r.roles.map(x => `${x.survey ? `<a id="${roleFragment(r.id,x)}" href="#${roleFragment(r.id,x)}" aria-label="Permanent link to ${esc(x.role)} observation">${esc(x.role)}</a>` : esc(x.role)}, ${link(rel,typeOfOrg(x.org),x.org,nameOf(typeOfOrg(x.org),x.org))}${roleEvidence(rel,x)}${x.nameAsWritten ? ` <span class="small">Recorded as “${esc(x.nameAsWritten)}”.</span>` : ''}${x.start ? ` <span class="muted">${span(x.start,x.end)}</span>` : ''}`))}</section>` : ''}
-    ${eventList(rel, evs)}
-    ${sourcesSection(rel, r.sources)}`;
+    main = personSections(r, rel);
     aside = minimap(r.places.map(ptFor));
   } else if (type === 'event') {
     const site = r.site ? index.site.get(r.site) : null;
@@ -1197,8 +1256,8 @@ function entityBody(type, r, rel) {
   const heading = esc(type === 'source' ? r.title : r.name);
   return `<div class="wrap">${crumbs}
   <article class="record record-${type}">
-    <header class="record-head"><p class="kicker">${TYPE_INFO[type].label}</p><h1>${heading}</h1>${statuses.length?`<ul class="record-status">${statuses.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${recordActions}</header>
-    <div class="record-grid"><div class="record-main" id="source-details">${main}${evidenceSection(type,r,rel)}${gallery(rel, type === 'place' ? (mediaByPlace.get(r.id) || []) : (mediaByRecord.get(`${type}/${r.id}`) || []))}${listsExplorerSection(type, r.id, rel)}${citeBox(type, r)}</div>${aside ? `<aside class="record-aside">${aside}</aside>` : ''}</div>
+    <header class="record-head"><p class="kicker">${TYPE_INFO[type].label}</p><h1 id="this">${heading}</h1>${type === 'person' ? `<p class="small"><a href="#this">Permanent identifier</a>${wd(type,r.id) ? ` · <a href="${esc(wd(type,r.id))}">Wikidata</a>` : ''}</p>` : ''}${statuses.length?`<ul class="record-status">${statuses.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${recordActions}</header>
+    <div class="record-grid"><div class="record-main" id="source-details">${main}${evidenceSection(type,r,rel)}${type === 'person' ? '' : gallery(rel, type === 'place' ? (mediaByPlace.get(r.id) || []) : (mediaByRecord.get(`${type}/${r.id}`) || []))}${listsExplorerSection(type, r.id, rel)}${citeBox(type, r)}</div>${aside ? `<aside class="record-aside">${aside}</aside>` : ''}</div>
   </article></div>`;
 }
 
@@ -1282,6 +1341,7 @@ for (const [type, rows] of Object.entries(data)) {
     const doc = { '@context': `${BASE}context.jsonld`, ...n };
     const inline = { '@context': CONTEXT, ...n };
     await out(`${docPath(type, r.id)}index.jsonld`, JSON.stringify(doc, null, 2));
+    if (type === 'person') await out(`${docPath(type,r.id)}related.jsonld`, JSON.stringify(personGraph(r)));
     await out(`${docPath(type, r.id)}index.html`, layout({
       rel, title: type === 'source' ? r.title : r.name, description: SUMMARY[type](r).slice(0, 300), canonical: docUri(type, r.id),
       alternate: 'index.jsonld', jsonld: inline, body: entityBody(type, r, rel),
@@ -1468,6 +1528,17 @@ await out('data/csv-metadata.json', JSON.stringify(csvw, null, 2));
   const allYears = papers.flatMap((p) => READERS[p].years);
   const yMin = Math.min(...allYears), yMax = Math.max(...allYears);
   // compact place table for the map: one row per place, counts per paper per year
+  const columns = ['source_uuid','name','entry_type','periodical_uri','year','locality_key','community_url','deposit_doi','person_uri'];
+  const rows = papers.flatMap(paper => {
+    const locations = new Map(READ_PLACES.filter(place => place.keys[paper]).map(place => [place.keys[paper],place]));
+    return READERS[paper].subs.map(row => {
+      const [name,key,year,kind,id] = row;
+      const place = locations.get(key);
+      return [id,name,kind,uri('periodical',paper),year,key,place ? `${BASE}city/${place.cityId}/` : '',
+        datasetFor(paper)?.doiUrl,isNamedIndividual(row) ? BASE+subscriberPath(paper,id)+'#this' : ''];
+    });
+  });
+  await out('data/subscriber-entries.csv',[columns.join(','),...rows.map(row => row.map(csvCell).join(','))].join('\r\n')+'\r\n');
   const mapData = { range: [yMin, yMax], papers: papers.map((p) => ({ id: p, name: nameOf('periodical', p), doi: datasetFor(p)?.doiUrl, total: READERS[p].total, years: READERS[p].years, place: index.place.get(index.periodical.get(p).place).name })), places: READ_PLACES };
   await out('data/readership-places.json', JSON.stringify(mapData));
   for (const p of papers) await out(`data/readership/${p}.json`, JSON.stringify(READERS[p]));
@@ -1592,7 +1663,28 @@ const evidenceLD={'@context':'https://schema.org','@graph':Object.entries(claimE
   return Object.entries(fields).map(([field,entries])=>({'@id':`${docUri(type,id)}#claim-${field}`,'@type':'Claim',text:`${record.name}: ${field} = ${field==='location' ? `${record.lat}, ${record.lon}` : record[field]}`,about:{'@id':uri(type,id)},citation:entries.map(e=>({'@type':'CreativeWork',name:e.locator,isPartOf:{'@id':uri('source',e.source)},url:index.source.get(e.source).url,description:e.note}))}));
 })};
 await out('data/evidence.jsonld',JSON.stringify(evidenceLD,null,2));
+const subscriberNodes = subscriberGraph.map(person => ({
+  ...person, '@type':'schema:Person',
+  subjectOf:{...person.subjectOf, '@type':'schema:CreativeWork'},
+}));
+const claimNodes = evidenceLD['@graph'].map(claim => ({
+  ...claim, '@type':'schema:Claim',
+  citation:claim.citation.map(citation => ({...strip(citation),'@type':'schema:CreativeWork'})),
+}));
+const subscriberLocalities = READ_PLACES.filter(place => !place.own).map(place => strip({
+  '@id':`${BASE}city/${place.cityId}/#locality`, '@type':'schema:Place', name:place.name,
+  sameAs:place.qid ? `https://www.wikidata.org/entity/${place.qid}` : undefined,
+  geo:{'@type':'schema:GeoCoordinates',latitude:String(place.lat),longitude:String(place.lon)},
+}));
+const extraGraph = [...subscriberNodes,...subscriberLocalities,...claimNodes];
+await out('data/complete-graph.jsonld', JSON.stringify({'@context':CONTEXT,'@graph':[...graph,...extraGraph]}));
+const extraTriples = [];
+for (const node of extraGraph) toTriples(node, extraTriples);
+await out('data/complete-graph.nt', triples.concat(extraTriples).join('\n')+'\n');
 const DISTS = [
+  ['complete-graph.jsonld', 'application/ld+json', 'Integrated entity graph, subscriber evidence and claim citations'],
+  ['complete-graph.nt', 'application/n-triples', 'Integrated RDF graph including provisional people and source assertions'],
+  ['subscriber-entries.csv', 'text/csv', 'Individual and institutional subscription entries with source UUIDs and deposit DOIs'],
   ['survey-transcriptions.json', 'application/json', 'Survey transcriptions, source references and reported figures'],
   ['evidence.jsonld', 'application/ld+json', 'Claim-level citations and source locators'],
   ['evidence.json', 'application/json', 'Claim-level evidence for curated records'],
@@ -1600,8 +1692,8 @@ const DISTS = [
   ...(listsExplorer ? [['lists-explorer.json', 'application/json', 'Lists Explorer crosswalk, linked observations and source revision']] : []),
   ['subscriptions-by-place.csv', 'text/csv', 'Periodical subscriptions by place and year, derived from the deposited subscriber lists (CSV)'],
   ['media.csv', 'text/csv', 'Linked pictures and documents, with holders, rights and the records they depict (CSV)'],
-  ['kehillot.jsonld', 'application/ld+json', 'Full knowledge graph (JSON-LD)'],
-  ['kehillot.nt', 'application/n-triples', 'Full knowledge graph (N-Triples)'],
+  ['kehillot.jsonld', 'application/ld+json', 'Curated knowledge graph (JSON-LD)'],
+  ['kehillot.nt', 'application/n-triples', 'Curated knowledge graph (N-Triples)'],
   ['atlas.geojson', 'application/geo+json', 'Mapped records (GeoJSON)'],
   ['places.lpf.json', 'application/ld+json', 'Gazetteer in Linked Places Format (for World Historical Gazetteer)'],
   ['advertisement-import.json','application/json','Advertisement import scope, review status and unresolved source quality'],
@@ -1653,11 +1745,26 @@ const catalog = {
   'schema:distribution': DISTS.map(([f, mt]) => ({ '@type': 'schema:DataDownload', 'schema:contentUrl': { '@id': `${BASE}data/${f}` }, 'schema:encodingFormat': mt })),
 };
 const datasetGroups = [
-  { id:'historical-records', title:'Historical records and relationships', coverage:`1840–${ATLAS_END} focus, with earlier foundations and later evidence`,
-    count:`${graph.length.toLocaleString('en-US')} entities in the curated graph`,
+  { id:'people', title:'People', coverage:'Nineteenth-century Jewish life',
+    count:`${data.person.length.toLocaleString('en-US')} curated people and ${subscriberGraph.length.toLocaleString('en-US')} provisional profiles`,
+    method:'Biographical records, documented affiliations, and people named in subscriber lists.',
+    limits:'Provisional people reflect source entries. Identity across entries requires review before records are merged.',
+    files:['people.csv','subscriber-profiles.jsonld','complete-graph.jsonld'], related:'people/' },
+  { id:'relationships', title:'Historical relationships', coverage:'Nineteenth century, with earlier and later evidence where available',
+    count:`${data.person.reduce((total,p) => total+p.roles.length,0).toLocaleString('en-US')} recorded affiliations`,
+    method:'Documented ties between people and organizations, with source locators and original name readings when available.',
+    limits:'Documentation dates refer to observations. Adopted tenure dates are provided in distinct fields when established.',
+    files:['roles.csv','evidence.jsonld','complete-graph.nt'], related:'network/' },
+  { id:'institutions', title:'Congregations and institutions', coverage:`1840–${ATLAS_END} focus`,
+    count:`${data.congregation.length+data.institution.length} congregations and institutions`,
+    method:'Curated organizations, affiliated people, and evidence of activity.',
+    limits:'Founding dates and dates of documented activity are separate. Source coverage varies geographically.',
+    files:['congregations.csv','institutions.csv','roles.csv','complete-graph.jsonld'], related:'institutions/' },
+  { id:'historical-records', title:'Complete knowledge graph', coverage:`1840–${ATLAS_END} focus, with earlier foundations and later evidence`,
+    count:`${graph.length.toLocaleString('en-US')} curated entities plus provisional profiles and source evidence`,
     method:'Curated biographies, congregations, institutions, places, events, publications and sources. Date certainty and source citations are recorded on the individual profiles.',
     limits:'Coverage varies by locality and source. The atlas is a documented sample of communal life.',
-    files:['kehillot.jsonld','kehillot.nt','csv-metadata.json','people.csv','congregations.csv','institutions.csv','places.csv','roles.csv','sources.csv'],
+    files:['complete-graph.jsonld','complete-graph.nt','kehillot.jsonld','kehillot.nt','csv-metadata.json','people.csv','congregations.csv','institutions.csv','places.csv','roles.csv','sources.csv'],
     related:'browse/' },
   { id:'board-evidence', title:'Board and UAHC source evidence', coverage:'1860–1880',
     count:`${surveys.length.toLocaleString('en-US')} source records`,
@@ -1669,17 +1776,18 @@ const datasetGroups = [
     count:`${READ_TOTAL.toLocaleString('en-US')} source entries and ${subscriberGraph.length.toLocaleString('en-US')} provisional person profiles`,
     method:'Transcription records derived from the cited Zenodo deposits. Profile identifiers retain the original row UUID and each observation cites its deposit.',
     limits:'Counts concern recorded subscriptions. Recurring names may represent the same individual and require identity review.',
-    files:['subscriber-profiles.jsonld','subscriptions-by-place.csv'], related:'subscribers/' },
+    files:['subscriber-entries.csv','subscriber-profiles.jsonld','subscriptions-by-place.csv'], related:'subscribers/' },
   { id:'geography', title:'Historical geography', coverage:`1840–${ATLAS_END} focus`,
     count:`${data.place.length} curated localities`, method:'Gazetteer and mapped historical features with coordinate precision and source links.',
     limits:'Coordinates may represent a city center or an approximate address. Consult precision and evidence fields before using a feature for street-level analysis.',
-    files:['atlas.geojson','places.lpf.json','advertised-locations.geojson'], related:'maps/' },
+    files:['places.csv','atlas.geojson','places.lpf.json','advertised-locations.geojson'], related:'maps/' },
   { id:'collections', title:'Pictures and archival materials', coverage:'Nineteenth-century materials and later documentation',
     count:`${MEDIA.length} linked items`, method:'Item-level descriptions and links to the holdings, images and available IIIF manifests.',
     limits:'Item-level rights govern the linked images and documents. The Kehillot data license covers the curated metadata.',
     files:['media.csv'], related:'collections/' },
 ];
-const datasetLinks = ul(datasetGroups.map(group => `<a href="${group.id}/">${esc(group.title)}</a> · ${esc(group.count)}`));
+const datasetLinks = `<div id="profile-filter" hidden><label for="profile-search">Find a dataset</label> <input id="profile-search" type="search"><p id="profile-count" role="status"></p></div>
+  <ul id="profile-entries" class="resource-list">${datasetGroups.map(group => `<li><h3><a href="${group.id}/">${esc(group.title)}</a></h3><p>${esc(group.method)}</p><p class="small">${esc(group.coverage)} · ${esc(group.count)}</p></li>`).join('')}</ul>`;
 for (const group of datasetGroups) {
   resourceItems.set(`datasets/${group.id}/`, {title:group.title+' data', description:group.method, coverage:group.coverage});
   const page = `${BASE}datasets/${group.id}/`;
@@ -1979,7 +2087,7 @@ for (const [f, mt, title] of DISTS) distRows.push(`<tr><td><a href="../data/${f}
 
 await out('datasets/index.html', layout({ rel: '../', title: 'Datasets', canonical: `${BASE}datasets/`, current: 'datasets/',
   description: 'Download the Kehillot data as JSON-LD, N-Triples, CSV with CSVW metadata, GeoJSON and Linked Places Format.',
-  jsonld: catalog,
+  jsonld: catalog, scripts:['assets/js/profile-directory.js'],
   body: `<div class="wrap prose-wide data-portal">
   <h1>Open data</h1>
   <p class="lede">Kehillot’s curated data is licensed under <a href="${cfg.license.url}" rel="license">${esc(cfg.license.name)}</a>. Version ${cfg.version}, built ${BUILD_DATE}: ${graph.length} entities, ${triples.length.toLocaleString('en-US')} triples.</p>
@@ -1994,6 +2102,9 @@ await out('datasets/index.html', layout({ rel: '../', title: 'Datasets', canonic
   <h2 id="download-files">All files and formats</h2>
   <p>For a reproducible citation, save the files you used with the <a href="../data/export-manifest.json" download>export manifest</a> and cite the dataset version and the file’s SHA-256 checksum. This build’s export fingerprint is <code class="export-fingerprint">${exportFingerprint}</code>.</p>
   <p>The subscriber export includes provisional person profiles and their subscription evidence. Each profile uses its publication and source UUID for a persistent identifier. The subscription cites the deposit DOI and links the recorded locality when available. Repeated names remain separate pending identity review. Cite the deposit as well as the Kehillot profile when reusing these records.</p><div class="table-wrap"><table class="files"><thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col">Media type</th><th scope="col">Size</th></tr></thead><tbody>${distRows.join('')}</tbody></table></div>
+  <h2 id="data-documentation">Data documentation</h2>
+  <p><a href="../data/csv-metadata.json">CSVW data dictionary</a> · <a href="../vocab/">Vocabulary and schema</a> · <a href="../context.jsonld">JSON-LD context</a> · <a href="../about/#cite">Licensing and citation</a></p>
+  <p>Retrieve the listed data files directly over HTTPS. Use <a href="../data/complete-graph.nt" download>the integrated RDF dump</a> in a local SPARQL engine.</p>
   <h2>Linked data</h2>
   <ul>
     <li><strong>URIs.</strong> Each entity has a hash URI, e.g. <code>${esc(uri('congregation', 'emanu-el-ny'))}</code>. The part before <code>#this</code> is the page that describes it; <code>#this</code> names the congregation itself, following the <a href="https://www.w3.org/TR/cooluris/">Cool URIs for the Semantic Web</a> hash pattern, which works on any static host.</li>
