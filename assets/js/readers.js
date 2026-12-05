@@ -57,7 +57,9 @@
       '<p class="pop-more"><button type="button" class="linkish" data-subs="' + esc(pl.k) + '">List the subscribers</button>' + ' · <a href="' + root + 'city/' + pl.cityId + '/">City guide →</a>' + '</p>';
   }
 
+  var selection;
   function render() {
+    if ($('#subscriber-map-selection').hidden) window.KehillotExport.bind('subscriber-map-selection', () => selection);
     var s = state();
     $('#r-from-out').textContent = s.from; $('#r-to-out').textContent = s.to;
     $('#r-range').textContent = s.from === s.to ? s.from : s.from + '–' + s.to;
@@ -76,6 +78,12 @@
       if (any) { placesN++; if (pl.country && !/United States/.test(pl.country)) abroad++; }
     });
     marks.sort(function (a, b) { return b.n - a.n; });
+    var base = document.body.dataset.dataset.split('datasets/#dataset')[0];
+    selection = {filters: s, records: marks.map(({pl, p, n}) => ({
+      community: base + 'city/' + pl.cityId + '/', periodical: base + 'periodical/' + p + '/#this',
+      locality: pl.name, subscriptions: n, localityKey: pl.k,
+    })), sources: D.papers.filter(p => s.papers.includes(p.id)),
+      scope: 'Counts of mapped subscription entries, including undated counts only at full date range.'};
     // Area-true circles, scaled so the largest single value is about 30px in radius.
     var maxN = marks.length ? marks[0].n : 1;
     marks.forEach(function (m) {

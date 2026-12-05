@@ -297,3 +297,32 @@ source-filtered maps, and the review/download workflow.
 
 Run `node tests/navigation.mjs` after building to validate navigation destinations,
 collection links, and default evidence-layer separation.
+
+### Research navigation and exports
+
+The People directory links curated biographies and source-entry profiles by newspaper.
+A subscriber profile uses the newspaper key and the source `Subscription_UUID`
+as its route. Each profile cites its deposit DOI and links the recorded locality
+when available. The subscriber export uses Schema.org Person profiles with separate
+subscription evidence. These profiles are provisional pending identity review,
+including when names recur in the source lists. Corrections use the contribution desk. Reviewed authority
+matches on curated records continue to come from `data/wikidata.json`.
+
+The Communities directory uses the existing city guides and the Institutions
+directory indexes existing congregation and organization records. Existing
+record paths, maps, source collections, research tools, and downloads remain
+available. The catalogue includes the subscriber evidence graph and a manifest
+with SHA-256 checksums for the listed downloads. Keep the manifest with any
+files used in research. The manifest identifies the export but does not archive
+earlier builds.
+
+Run `npm run build` followed by `npm run serve` to preview the site locally with
+the production canonical identifiers intact.
+
+The homepage search accepts names, places, institutions, and source titles.
+Its People results include both curated and provisional profiles. Download
+buttons on the atlas, topic maps, community maps, subscriber map, survey
+directory, record search, and charts use each view’s selected records. The
+data portal provides dataset-level landing pages and complete downloads.
+Survey-backed roles have addressable anchors on person pages and retain
+the documented date, source locator, and original name reading in JSON-LD.

@@ -68,6 +68,13 @@
   }
 
   function render() {
+    // Bind once, using a snapshot of the exact marker selection.
+    if ($('#map-selection').hidden) window.KehillotExport.bind('map-selection', function () {
+      const filters = {...state(), record: selectedRecord || null};
+      const base = document.body.dataset.dataset.split('datasets/#dataset')[0];
+      return {filters, records: D.items.filter(it => visible(it, filters)).map(it => ({...it, recordUrl: new URL(it.href, base).href})),
+        rightsNote: 'Linked images retain their holders’ terms.'};
+    });
     var s = state();
     $('#fm-record-context').hidden=!selectedRecord;
     $('#fm-from-out').textContent = s.from; $('#fm-to-out').textContent = s.to;

@@ -53,3 +53,12 @@ const mentions=JSON.parse(await readFile('data/community-mentions.json','utf8'))
 for(const mention of mentions.filter(m=>m.guide))assert((await read(`city/${mention.guide}/index.html`)).includes(`surveys/${mention.survey}/`));
 assert(guides.indexOf('id="all-places"')<guides.indexOf('class="city-cards"'));
 console.log('Verified subscriber localities, unresolved references, and survey-to-guide links.');
+
+const home = await read('index.html');
+const primary = home.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
+assert.deepEqual([...primary.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map(match => match[1]),
+ ['Home', 'Communities', 'People', 'Institutions', 'Maps', 'Sources', 'Research tools', 'Search', 'All resources']);
+for (const page of ['index.html','sources/index.html','research-tools/index.html','resources/index.html']) {
+ await checkLinks(page,await read(page));
+}
+console.log('Verified the six research destinations, global search, and resource directory links.');

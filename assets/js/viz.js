@@ -16,6 +16,14 @@
   document.addEventListener('focusin', function (e) { var el = e.target.closest('[data-tip]'); if (el) { var r = el.getBoundingClientRect(); showTip(el, r.right, r.top); } });
   document.addEventListener('focusout', function (e) { var el = e.target.closest('[data-tip]'); if (el) hideTip(el); });
 
+  document.querySelectorAll('.chart-data button[id^="chart-"]').forEach(button => {
+    window.KehillotExport.bind(button.id, () => {
+      const table = button.closest('details').querySelector('table');
+      return {table: table.caption.textContent, columns: [...table.tHead.rows[0].cells].map(cell => cell.textContent),
+        rows: [...table.tBodies[0].rows].map(row => [...row.cells].map(cell => cell.textContent))};
+    });
+  });
+
   // ── network ──
   var svgEl = document.getElementById('net');
   if (!svgEl || !window.d3) return;

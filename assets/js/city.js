@@ -127,7 +127,9 @@
   });
 
   // ── filters and year ──
+  var selection;
   function render() {
+    if ($('#city-map-selection').hidden) window.KehillotExport.bind('city-map-selection', () => selection);
     var showAll=allDates && allDates.checked;
     var y = !showAll && yearInput ? +yearInput.value : Infinity;
     if (yearOut) yearOut.textContent = isFinite(y) ? y : 'All dates';
@@ -135,6 +137,7 @@
     $('.explorer-controls summary').textContent=(isFinite(y)?'Map year '+y:'All recorded dates') + ' · filters';
     var groups = $$('input[name=group]:checked').map(function (i) { return i.value; });
     var shown = 0;
+    const records = [];
     entries.forEach(function (li) {
       var d = li.dataset;
       var inGroup = groups.indexOf(d.group) > -1 || d.advertised==='1' && groups.indexOf('Advertised places & services') > -1;
@@ -149,8 +152,15 @@
       if (visible && !map.hasLayer(m)) m.addTo(map);
       if (!visible && map.hasLayer(m)) map.removeLayer(m);
       if (visible) { shown++; m.setOpacity(gone ? 0.45 : 1); }
+      if (visible) records.push({
+        uri: d.entityUri, name: li.querySelector('.entry-name').textContent, type: d.type,
+        longitude: Number(d.lon), latitude: Number(d.lat), precision: d.precision,
+        closedBySelectedYear: Boolean(gone), documentedYears: noticeYears,
+      });
     });
     var showPics = groups.indexOf('Pictures') > -1;
+    selection = {filters: {year: Number.isFinite(y) ? y : null, groups}, records,
+      scope: 'Mapped historical sites. Photographs are available from the guide and media catalogue.'};
     if (showPics && !map.hasLayer(photoLayer)) photoLayer.addTo(map);
     if (!showPics && map.hasLayer(photoLayer)) map.removeLayer(photoLayer);
     var total = entries.filter(function (li) { return !li.hidden; }).length;

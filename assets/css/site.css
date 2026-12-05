@@ -1319,3 +1319,15 @@ input[type=search],textarea { font-family:var(--sans); border:1px solid var(--ru
 .record-status li { padding:.3rem .65rem; border:1px solid var(--line, #d8cdbd); border-radius:.25rem; font-size:.85rem; background:var(--paper, #faf7f0); }
 .board-collections { margin:2rem 0; }
 .board-collections li { margin:.5rem 0; }
+
+.export-fingerprint { overflow-wrap:anywhere; }
+.persistent-id, .data-portal li code { overflow-wrap:anywhere; }
+.data-portal pre { overflow:auto; }
+
+.home-search label { display:block; margin-bottom:.4rem; }
+.home-search > div { display:flex; flex-wrap:wrap; gap:.5rem; }
+.home-search input { flex:1 1 14rem; min-width:0; max-width:100%; }
+.home-evidence { margin-bottom:1.5rem; }
+.resource-list { list-style:none; padding:0; }
+.resource-list > li { padding:1rem 0; border-bottom:1px solid var(--rule); }
+.resource-list h2, .resource-list p { margin:0 0 .3rem; }

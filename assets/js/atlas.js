@@ -124,8 +124,15 @@
     return out;
   }
 
+  var selection;
   function render() {
+    if ($('#atlas-selection').hidden) window.KehillotExport.bind('atlas-selection', () => selection);
     var s = state(), y = s.year;
+    var records = new Map();
+    function keep(type, record, status) {
+      const uri = D.baseUrl + type + '/' + record.id + '/#this';
+      records.set(uri, {...record, type, uri, status});
+    }
     yearOut.textContent = y;
     layers.town.clearLayers(); layers.local.clearLayers();
     markersByPlace = {};
@@ -140,6 +147,12 @@
       var ps = showP ? D.periodicals.filter(function (o) { return o.place === p.id && runs(o, y); }) : [];
       var es = showE ? D.events.filter(function (e) { return (e.place === p.id || (e.alsoAt || []).indexOf(p.id) > -1) && Number(String(e.date).slice(0, 4)) <= y; }) : [];
       var local = localFor(p.id, y, s);
+      cs.forEach(record => keep('congregation', record, 'active'));
+      ds.forEach(record => keep('congregation', record, 'dormant'));
+      is.forEach(record => keep('institution', record));
+      ps.forEach(record => keep('periodical', record));
+      es.forEach(record => keep('event', record));
+      if (isStreet()) local.forEach(({type, r}) => keep(type, r));
 
       if (isStreet()) local.forEach(function (it) {
         var x = it.r, faded = it.type === 'site' && (x.occupants || []).length && !x.occupants.some(function (o) { return (!o.from || o.from <= y) && (!o.to || o.to > y); });
@@ -163,6 +176,7 @@
       rows.push({ p: p, c: cs.length, d: ds.length, local: local.length });
     });
 
+    selection = {filters: {...s, streetSitesShown: isStreet()}, records: [...records.values()]};
     rows.sort(function (a, b) { return a.p.name.localeCompare(b.p.name); });
     $('#place-list').innerHTML = rows.map(function (r) {
       return '<li><button type="button" data-place="' + r.p.id + '"><span class="gaz-name">' + esc(r.p.name) + '<span class="gaz-state">, ' + esc(r.p.state) + '</span></span><span class="gaz-lead" aria-hidden="true"></span><span class="gaz-n">' + (r.c || (r.d ? '○' : '–')) + '</span></button>' +

@@ -36,11 +36,11 @@
       sort: 'founded'
     },
     people: {
-      rows: function () { return D.people; },
-      text: function (r) { return [r.name, r.description, r.birthPlace, r.occupation.join(' '), r.places.map(placeName).join(' ')].join(' '); },
+      rows: function () { return D.people.concat(D.subscriberPeople || []); },
+      text: function (r) { return [r.name, r.description, r.birthPlace, r.locality, r.paper, r.year, r.occupation.join(' '), r.places.map(placeName).join(' ')].join(' '); },
       facets: {
         occupation: { label: 'Occupation', get: function (r) { return r.occupation; } },
-        place: { label: 'Place', get: function (r) { return r.places.map(placeName); } },
+        place: { label: 'Place', get: function (r) { return r.locality ? [r.locality] : r.places.map(placeName); } },
         org: { label: 'Affiliated with', get: function (r) { return r.roles.map(function (x) { return orgLabel(x.org) + (O[x.org] && O[x.org].place ? ' (' + P[O[x.org].place].name + ')' : ''); }); } }
       },
       cols: [
@@ -48,9 +48,9 @@
         { key: 'born', label: 'Born', val: function (r) { return r.born || ''; }, num: true },
         { key: 'died', label: 'Died', val: function (r) { return r.died || ''; }, num: true },
         { key: 'birthPlace', label: 'Birthplace', val: function (r) { return r.birthPlace || ''; } },
-        { key: 'occupation', label: 'Occupation', val: function (r) { return r.occupation.join(', '); } },
-        { key: 'roles', label: 'Affiliations', html: function (r) { return r.roles.map(function (x) { return esc(x.role) + ', ' + a(orgType(x.org), x.org, orgLabel(x.org)) + (x.start ? ' <span class="muted">' + x.start + '–' + (x.end || '') + '</span>' : ''); }).join('<br>'); },
-          val: function (r) { return r.roles.map(function (x) { return x.role + ', ' + orgLabel(x.org) + (x.start ? ' (' + x.start + '–' + (x.end || '') + ')' : ''); }).join('; '); }, cls: 'desc' }
+        { key: 'occupation', label: 'Occupation', val: function (r) { return r.provisional ? 'Provisional · subscription evidence' : r.occupation.join(', '); } },
+        { key: 'roles', label: 'Affiliations', html: function (r) { return r.provisional ? esc([r.paper,r.locality,r.year].filter(Boolean).join(' · ')) : r.roles.map(function (x) { return esc(x.role) + ', ' + a(orgType(x.org), x.org, orgLabel(x.org)) + (x.start ? ' <span class="muted">' + x.start + '–' + (x.end || '') + '</span>' : ''); }).join('<br>'); },
+          val: function (r) { return r.provisional ? [r.paper,r.locality,r.year].filter(Boolean).join(' · ') : r.roles.map(function (x) { return x.role + ', ' + orgLabel(x.org) + (x.start ? ' (' + x.start + '–' + (x.end || '') + ')' : ''); }).join('; '); }, cls: 'desc' }
       ],
       sort: 'born'
     },
@@ -177,7 +177,7 @@
 
   var PATHS = {advertisements:'advertisement',congregations:'congregation',people:'person',clergy:'person',institutions:'institution',events:'event',places:'place',cemeteries:'cemetery',sites:'site',periodicals:'periodical',sources:'source',media:'media'};
   var LABELS = {advertisements:'Advertisement research record',congregations:'Congregation',people:'Person',institutions:'Institution',events:'Event',places:'Place',cemeteries:'Cemetery',sites:'Site',periodicals:'Periodical',sources:'Source',media:'Picture / document'};
-  function recordPlace(r) {if(r._kind==='advertisements')return r.placeAsRead;return r._kind==='places' ? r.name+', '+r.state : r.place ? placeName(r.place) : (r.places||[]).map(placeName).join('; ');}
+  function recordPlace(r) {if(r._kind==='advertisements')return r.placeAsRead;if(r.locality)return r.locality;return r._kind==='places' ? r.name+', '+r.state : r.place ? placeName(r.place) : (r.places||[]).map(placeName).join('; ');}
   function recordDate(r) {return r.date || (r.founded || (r.documented ? 'Documented '+r.documented : '')) || r.established || r.built || r.opened || r.year || (r.born || r.died ? (r.born||'?')+'–'+(r.died||'?') : '');}
   TYPES.sources = {
     rows:function(){return D.sources.map(function(r){return Object.assign({name:r.title},r);});},text:function(r){return [r.title,r.author,r.year,r.note].join(' ');},
@@ -195,9 +195,9 @@
     cols:[{key:'name',label:'Advertisement / lead',val:function(r){return r.name;},html:function(r){return a('advertisement',r.id,r.name);}},{key:'adKind',label:'Type',val:function(r){return r.adKind;}},{key:'place',label:'Place as read',val:function(r){return r.placeAsRead;}},{key:'date',label:'Dated mention',val:function(r){return r.date || 'Uncertain';}},{key:'addressAsRead',label:'Address as read',val:function(r){return r.addressAsRead || 'Not supplied';}},{key:'verificationStatus',label:'Review status',val:function(r){return 'Needs scan check';}}],sort:'name'
   };
   TYPES.all = {
-    rows:function(){return Object.keys(LABELS).filter(function(kind){return kind!=='sources';}).flatMap(function(kind){return TYPES[kind].rows().map(function(r){return Object.assign({},r,{_kind:kind});});});},
+    rows:function(){return Object.keys(LABELS).flatMap(function(kind){return TYPES[kind].rows().map(function(r){return Object.assign({},r,{_kind:kind});});});},
     text:function(r){return TYPES[r._kind].text(r);},facets:{place:{label:'Place',get:recordPlace}},
-    cols:[{key:'name',label:'Record',val:function(r){return r.name||r.title;},html:function(r){return a(PATHS[r._kind],r.id,r.name||r.title);}},{key:'kind',label:'Type',val:function(r){return LABELS[r._kind];}},{key:'place',label:'Place',val:recordPlace},{key:'date',label:'Date',val:recordDate}],sort:'name'
+    cols:[{key:'name',label:'Record',val:function(r){return r.name||r.title;},html:function(r){return a(PATHS[r._kind],r.id,r.name||r.title);}},{key:'kind',label:'Type',val:function(r){return r.provisional ? 'Person · provisional' : LABELS[r._kind];}},{key:'place',label:'Place',val:recordPlace},{key:'date',label:'Date',val:recordDate}],sort:'name'
   };
 
   var S = { type: 'all', q: '', f: {}, sort: null, dir: 1 };
@@ -205,6 +205,7 @@
     var h = new URLSearchParams(location.hash.slice(1));
     S.type = TYPES[h.get('type')] ? h.get('type') : 'all';
     S.q = h.get('q') || '';
+    if (!location.hash) S.q = new URLSearchParams(location.search).get('q') || '';
     S.sort = h.get('sort'); S.dir = h.get('dir') === 'desc' ? -1 : 1;
     S.f = {};
     Object.keys(TYPES[S.type].facets).forEach(function (k) { if (h.get(k)) S.f[k] = h.get(k); });
@@ -247,17 +248,20 @@
     }).join('');
   }
 
-  function renderTable() {
+  var pageSize = 100, shown = pageSize;
+  function renderTable(expand) {
+    if (expand !== true) shown = pageSize;
     var T = TYPES[S.type], rows = filtered(), sortKey = S.sort || T.sort;
     var head = '<thead><tr>' + T.cols.map(function (c) {
       var sorted = c.key === sortKey;
       return '<th scope="col" aria-sort="' + (sorted ? (S.dir > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-sort="' + c.key + '">' + esc(c.label) + (sorted ? (S.dir > 0 ? ' ▲' : ' ▼') : '') + '</button></th>';
     }).join('') + '</tr></thead>';
-    var body = '<tbody>' + rows.map(function (r) {
+    var body = '<tbody>' + rows.slice(0, shown).map(function (r) {
       return '<tr>' + T.cols.map(function (c) { return '<td' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + (c.html ? c.html(r) : esc(c.val(r))) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody>';
+    $('#db-more').hidden = rows.length <= shown;
     $('#db-table').innerHTML = '<caption class="visually-hidden">' + esc(S.type) + ' matching the current filters</caption>' + head + body;
-    $('#db-count').textContent = rows.length + ' of ' + T.rows().length + ' ' + (S.type==='all' ? 'records' : S.type) + (S.q || Object.keys(S.f).some(function (k) { return S.f[k]; }) ? ' match' : '');
+    $('#db-count').textContent = rows.length + ' of ' + T.rows().length + ' ' + (S.type==='all' ? 'records' : S.type) + (S.q || Object.keys(S.f).some(function (k) { return S.f[k]; }) ? ' match' : '') + (rows.length > shown ? ' · showing ' + shown : '');
   }
 
   function renderTabs() {$('#record-type').value=S.type;}
@@ -288,7 +292,17 @@
     renderTable(); writeHash();
     var again = document.querySelector('button[data-sort="' + b.dataset.sort + '"]'); if (again) again.focus();
   });
+  $('#db-more').addEventListener('click', function () { shown += pageSize; renderTable(true); });
   $('#export').addEventListener('click', exportCsv);
+  window.KehillotExport.bind('record-search', function () {
+    const records = filtered().map(function (record) {
+      const type = PATHS[record._kind || S.type];
+      return {...record, uri: D.baseUrl + type + '/' + record.id + '/#this',
+        sourceUris: (record.sources || []).map(id => D.baseUrl + 'source/' + id + '/#this')};
+    });
+    return {filters: S, records};
+  });
+  document.getElementById('record-search').disabled = true;
   $('#db-reset').addEventListener('click',function(){S.f={};renderFacets();renderTable();writeHash();});
   $('#record-type').addEventListener('change',function(event){clearTimeout(debounce);S={type:event.target.value,q:$('#q').value,f:{},sort:null,dir:1};renderAll();});
   window.addEventListener('hashchange', function () { readHash(); renderAll(); });
@@ -298,6 +312,6 @@
     [['congregations', 'congregation'], ['institutions', 'institution'], ['periodicals', 'periodical']].forEach(function (t) {
       d[t[0]].forEach(function (o) { O[o.id] = { name: o.name, type: t[1], place: o.place }; });
     });
-    readHash(); renderAll();$('#record-type').disabled=false;$('#q').disabled=false;$('#export').disabled=false;
+    readHash(); renderAll();$('#record-type').disabled=false;$('#q').disabled=false;$('#export').disabled=false;document.getElementById('record-search').disabled=false;
   }).catch(function () { $('#db-count').textContent = 'The records could not be loaded. Reload this page or use Browse every record.'; });
 })();

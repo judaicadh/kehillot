@@ -7,6 +7,21 @@
   const controls = Object.fromEntries(['query','year','form','place','collection'].map(key=>[key,document.getElementById('survey-'+key)]));
   const pager = document.getElementById('survey-pagination'), size=24;
   let page=1;
+  let selectedIds = new Set();
+  window.KehillotExport.bind('survey-selection', () => ({
+    filters: Object.fromEntries(Object.entries(controls).map(([key, input]) => [key, input.value])),
+    records: transcriptions.filter(record => selectedIds.has(record.id)),
+  }));
+  const button = document.getElementById('survey-selection');
+  button.disabled = true;
+  let transcriptions;
+  fetch('../data/survey-transcriptions.json').then(response => {
+    if (!response.ok) throw new Error('Transcripts unavailable');
+    return response.json();
+  }).then(records => {
+    transcriptions = records;
+    button.disabled = false;
+  }).catch(() => { button.textContent = 'Filtered download unavailable'; });
   const fold = s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
   function readURL() {
     const params=new URLSearchParams(location.search);
@@ -18,6 +33,7 @@
     const matches=cards.filter(card=>['year','form','place','collection'].every(key=>!controls[key].value || card.dataset[key]===controls[key].value) && words.every(word=>fold(card.dataset.search).includes(word)));
     const pages=Math.max(1,Math.ceil(matches.length/size)); page=Math.min(page,pages);
     const visible=new Set(matches.map(card=>card.dataset.survey));
+    selectedIds = visible;
     cards.forEach(card=>{card.hidden=true;});
     matches.slice((page-1)*size,page*size).forEach(card=>{card.hidden=false;});
     rows.forEach(row=>{row.hidden=!visible.has(row.dataset.surveyRow);});
