@@ -1578,6 +1578,7 @@ await out('data/csv-metadata.json', JSON.stringify(csvw, null, 2));
     </details>
     <section class="r-detail" aria-live="polite" aria-labelledby="r-detail-h">
       <h2 id="r-detail-h">Subscribers</h2>
+      <p>${exportButton('subscriber-list-selection', 'Download this subscriber list (JSON)')} <a href="../data/subscriber-entries.csv" download>Download all subscription entries (CSV)</a></p>
       <div id="r-detail"><p class="gaz-note">Choose a place on the map or in the list.</p></div>
     </section>
   </div>

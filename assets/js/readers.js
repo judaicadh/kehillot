@@ -112,11 +112,22 @@
     if (names[paper]) return Promise.resolve(names[paper]);
     return fetch(root + 'data/readership/' + paper + '.json').then(function (r) { return r.json(); }).then(function (j) { names[paper] = j; return j; });
   }
+  const detailExport = $('#subscriber-list-selection');
+  let detailRequest = 0, detailSelection;
+  window.KehillotExport.bind(detailExport.id, () => detailSelection);
+  detailExport.disabled = true;
+
+  function profileRoute(paper, row) {
+    return row[3] === 'I' && (row[0] || '').trim() && /^[0-9a-f-]{36}$/i.test(row[4])
+      ? 'person/subscriber-' + paper + '-' + row[4] + '/' : null;
+  }
   function showSubscribers(k, quiet) {
     var pl = byKey(k); if (!pl) return;
     selectedKey = pl.k;
     try { var params = new URLSearchParams(location.hash.slice(1)); params.set('place', pl.k); history.replaceState(null, '', '#' + params.toString()); } catch (e) { /* file preview */ }
     var s = state();
+    const request = ++detailRequest;
+    detailExport.disabled = true;
     var box = $('#r-detail');
     if (!quiet) box.innerHTML = '<p class="gaz-note">Loading…</p>';
     Promise.all(s.papers.filter(function (p) { return pl.keys[p]; }).map(function (p) {
@@ -127,13 +138,29 @@
         return { p: p, rows: rows };
       });
     })).then(function (groups) {
+      if (request !== detailRequest) return;
+      const base = document.body.dataset.dataset.split('datasets/#dataset')[0];
+      detailSelection = {filters: {...s, locality:pl.k}, community:base+'city/'+pl.cityId+'/',
+        records:groups.flatMap(({p,rows}) => rows.map(row => {
+          const route = profileRoute(p,row);
+          const [name,localityKey,year,type,sourceUuid] = row;
+          return {name,localityKey,year,type,sourceUuid,periodical:base+'periodical/'+p+'/#this',
+            depositDoi:D.papers.find(paper => paper.id === p)?.doi,
+            ...(route ? {person:base+route+'#this'} : {})};
+        }))};
+      detailExport.disabled = false;
       groups = groups.filter(function (g) { return g.rows.length; });
       box.innerHTML = '<h3 class="r-place">' + (pl.own ? '<a href="' + root + 'place/' + pl.own + '/">' + esc(placeLabel(pl)) + '</a>' : esc(placeLabel(pl))) + '</h3>' +
         (pl.qid ? '<p class="gaz-note"><a href="https://www.wikidata.org/wiki/' + esc(pl.qid) + '">Wikidata ' + esc(pl.qid) + '</a>' + ' · <a href="' + root + 'city/' + pl.cityId + '/">City guide</a>' + '</p>' : '') +
         (groups.length ? groups.map(function (g) {
           return '<h4><span class="paper-swatch" style="background:' + css(TINT[g.p]) + '"></span><i>' + esc(paperName(g.p)) + '</i> <span class="muted">' + g.rows.length + '</span></h4><ol class="subs-list">' +
-            g.rows.map(function (x) { return '<li>' + esc(x[0] || 'Unnamed') + ' <span class="muted">' + (x[2] || 'undated') + (TYPE[x[3]] ? ' · ' + TYPE[x[3]] : '') + '</span></li>'; }).join('') + '</ol>';
+            g.rows.map(function (x) {
+              const route = profileRoute(g.p,x);
+              const name = esc(x[0] || 'Unnamed');
+              return '<li>' + (route ? '<a href="' + root + route + '">' + name + '</a>' : name) + ' <span class="muted">' + (x[2] || 'undated') + (TYPE[x[3]] ? ' · ' + TYPE[x[3]] : '') + '</span></li>'; }).join('') + '</ol>';
         }).join('') : '<p class="gaz-note">No subscriptions for the papers and years chosen.</p>');
+    }).catch(function () {
+      if (request === detailRequest) box.innerHTML = '<p class="gaz-note">The subscriber entries could not be loaded.</p>';
     });
   }
 

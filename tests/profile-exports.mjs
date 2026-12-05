@@ -65,3 +65,22 @@ for (const role of roles) {
 const [profile, hash] = roles[0]['@id'].slice(base.length).split('#');
 assert((await readFile(`dist/${profile}index.html`, 'utf8')).includes(`id="${hash}"`));
 console.log(`Verified catalogue landing pages, the unified person search index and ${roles.length} citable role observations.`);
+
+const integrated = (await json('dist/data/complete-graph.jsonld'))['@graph'];
+const integratedIds = new Set(integrated.map(node => node['@id']));
+assert.equal(integratedIds.size, integrated.length);
+for (const person of graph) {
+  assert(integratedIds.has(person['@id']));
+  if (person.subjectOf.spatialCoverage) assert(integratedIds.has(person.subjectOf.spatialCoverage['@id']));
+}
+const rdf = await readFile('dist/data/complete-graph.nt','utf8');
+assert(rdf.includes('<' + graph[0].subjectOf['@id'] + '> <https://schema.org/isBasedOn>'));
+const leeser = await readFile('dist/person/isaac-leeser/index.html','utf8');
+for (const id of ['this','timeline','places','institutions','publications','h-sources','h-cite']) {
+  assert(leeser.includes(`id="${id}"`), `Missing Leeser section ${id}`);
+}
+const related = (await json('dist/person/isaac-leeser/related.jsonld'))['@graph'];
+assert(related.some(node => node['@id'] === base + 'periodical/occident/#this'));
+assert(related.some(node => node['@id'] === base + 'place/philadelphia/#this'));
+assert(related.some(node => node['@id'] === base + 'source/sussman-1995/#this'));
+console.log('Verified the integrated graph and the Isaac Leeser profile and evidence download.');

@@ -326,3 +326,12 @@ directory, record search, and charts use each view’s selected records. The
 data portal provides dataset-level landing pages and complete downloads.
 Survey-backed roles have addressable anchors on person pages and retain
 the documented date, source locator, and original name reading in JSON-LD.
+
+The Data navigation leads to a searchable dataset catalogue. The integrated
+JSON-LD and RDF downloads include curated records, subscriber evidence, and
+claim citations. The earlier graph downloads keep their curated scope. Curated
+person profiles link to a related-records JSON-LD bundle with known places,
+affiliations, events, source records, and evidence. The subscriber map exports
+the individual rows in the selected locality and period alongside its count
+export. These files are served as static HTTPS resources and the RDF can be
+loaded into a local SPARQL engine.
