@@ -37,7 +37,9 @@ jobs:
         run: node scripts/build.mjs
 
       - name: Convert the suggestion into a record
-        run: node scripts/issue-to-record.mjs
+        run: |
+          node scripts/issue-to-record.mjs
+          npm run identifiers
 
       - name: Validate with the full build
         id: validate
