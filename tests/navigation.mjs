@@ -57,7 +57,7 @@ console.log('Verified subscriber localities, unresolved references, and survey-t
 const home = await read('index.html');
 const primary = home.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
 assert.deepEqual([...primary.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map(match => match[1]),
- ['Home', 'Communities', 'People', 'Institutions', 'Maps', 'Sources', 'Research tools', 'Data', 'Search', 'All resources']);
+ ['Home', 'Communities', 'People', 'Institutions', 'Maps', 'Sources', 'Research tools', 'Open data', 'Search', 'All resources']);
 for (const page of ['index.html','sources/index.html','research-tools/index.html','resources/index.html']) {
  await checkLinks(page,await read(page));
 }
@@ -70,3 +70,12 @@ assert.match(people, /name="type" value="people"/);
 assert.match(people, /id="subscriber-profiles"/);
 await checkLinks('people/index.html', people);
 console.log('Verified the People search entry and retained browsing links.');
+
+assert.match(home,/Begin your research/);
+assert.match(home,/Available historical materials/);
+assert.match(home,/Open data for your own research/);
+assert.match(home,/Complete site directory/);
+const guide=await read('city/philadelphia/index.html');
+assert.match(guide,/id="community-evidence"/);
+assert.match(guide,/Community research shortcuts/);
+assert.match(guide,/Download guide data/);
