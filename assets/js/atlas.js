@@ -24,6 +24,11 @@
 
   var layers = { town: L.layerGroup().addTo(map), local: L.layerGroup().addTo(map) };
   var yearInput = $('#year'), yearOut = $('#year-out'), playBtn = $('#play');
+  var yearNumber = $('#atlas-year'), previousYear = $('#atlas-year-prev'), nextYear = $('#atlas-year-next');
+  var minYear = Number(yearInput.min), maxYear = Number(yearInput.max);
+  var resetLayers = $('#atlas-reset-layers');
+  var layerInputs = [...document.querySelectorAll('input[name=layer], input[name=rite]')];
+  var filterGroups = [['layers', 'layer'], ['rites', 'rite']];
   var cityNav;
   var D, placeIndex = {}, markersByPlace = {}, timer = null, orgName = {};
 
@@ -91,7 +96,7 @@
     if (nLocal || (D.cityGuides || []).indexOf(p.id) > -1) {
       h += '<p class="pop-more">';
       if (nLocal) h += '<button type="button" class="linkish" data-inside="' + p.id + '">Show ' + plural(nLocal, 'site') + ' on this map</button>';
-      if ((D.cityGuides || []).indexOf(p.id) > -1) h += (nLocal ? ' · ' : '') + '<a href="' + root + 'city/' + p.id + '/">City guide →</a>';
+      if ((D.cityGuides || []).indexOf(p.id) > -1) h += (nLocal ? ' · ' : '') + '<a href="' + href('place', p.id) + '">City guide →</a>';
       h += '</p>';
     }
     return h;
@@ -126,7 +131,7 @@
 
   var selection;
   function render() {
-    if ($('#atlas-selection').hidden) window.KehillotExport.bind('atlas-selection', () => selection);
+    if (!D) return;
     var s = state(), y = s.year;
     var records = new Map();
     function keep(type, record, status) {
@@ -134,6 +139,9 @@
       records.set(uri, {...record, type, uri, status});
     }
     yearOut.textContent = y;
+    yearNumber.value = y;
+    previousYear.disabled = y === minYear;
+    nextYear.disabled = y === maxYear;
     layers.town.clearLayers(); layers.local.clearLayers();
     markersByPlace = {};
     var rows = [], totalC = 0, places = 0, totalLocal = 0;
@@ -185,7 +193,20 @@
     var sum = word(totalC).replace(/^./, function (ch) { return ch.toUpperCase(); }) + ' congregation' + (totalC === 1 ? '' : 's') + ' in ' + word(places) + ' town' + (places === 1 ? '' : 's') + (places === 1 ? '' : ' and cities') + '.';
     if (isStreet()) sum += ' Synagogues and cemeteries are shown at their addresses.';
     $('#atlas-summary').textContent = sum;
-    try { var params = new URLSearchParams(location.hash.slice(1)); params.set('year', y); history.replaceState(null, '', '#' + params.toString()); } catch (e) { /* ignore */ }
+    $('#atlas-street-layer-status').textContent = isStreet()
+      ? 'Buildings and cemeteries are shown at recorded locations.'
+      : 'Zoom into a city to see these sites.';
+    resetLayers.disabled = !layerInputs.some(input => input.checked !== input.defaultChecked);
+    var params = new URLSearchParams(location.hash.slice(1));
+    params.set('year', y);
+    filterGroups.forEach(([key, name]) => {
+      if (layerInputs.some(input => input.name === name && input.checked !== input.defaultChecked)) {
+        params.set(key, s[key].join(','));
+      } else {
+        params.delete(key);
+      }
+    });
+    history.replaceState(null, '', '#' + params.toString());
   }
 
   function goInside(placeId) {
@@ -197,18 +218,56 @@
   map.on('zoomend', function () { syncBase(); render(); });
 
   function stop() { clearInterval(timer); timer = null; playBtn.textContent = 'Play'; playBtn.setAttribute('aria-pressed', 'false'); }
+  function setYear(value) {
+    if (!Number.isInteger(value)) return;
+    yearInput.value = Math.max(minYear, Math.min(maxYear, value));
+    render();
+  }
+  function chooseYear(value) {
+    stop();
+    setYear(value);
+  }
+  function restoreFilters() {
+    var params = new URLSearchParams(location.hash.slice(1));
+    filterGroups.forEach(([key, name]) => {
+      var selected = params.get(key)?.split(',');
+      layerInputs.filter(input => input.name === name).forEach(input => {
+        input.checked = selected ? selected.includes(input.value) : input.defaultChecked;
+      });
+    });
+    var year = params.get('year');
+    if (/^\d{4}$/.test(year || '')) yearInput.value = Math.max(minYear, Math.min(maxYear, Number(year)));
+  }
   playBtn.addEventListener('click', function () {
     if (timer) return stop();
-    if (Number(yearInput.value) >= Number(yearInput.max)) yearInput.value = yearInput.min;
+    if (Number(yearInput.value) === maxYear) setYear(minYear);
     playBtn.textContent = 'Pause'; playBtn.setAttribute('aria-pressed', 'true');
     timer = setInterval(function () {
       var v = Number(yearInput.value) + 1;
-      if (v > Number(yearInput.max)) return stop();
-      yearInput.value = v; render();
+      setYear(v);
+      if (v >= maxYear) stop();
     }, reduceMotion ? 1200 : 550);
   });
   yearInput.addEventListener('input', function () { stop(); render(); });
-  document.querySelectorAll('input[name=layer], input[name=rite]').forEach(function (i) { i.addEventListener('change', render); });
+  previousYear.addEventListener('click', function () { chooseYear(Number(yearInput.value) - 1); });
+  nextYear.addEventListener('click', function () { chooseYear(Number(yearInput.value) + 1); });
+  function enterYear() {
+    chooseYear(Number.isInteger(yearNumber.valueAsNumber) ? yearNumber.valueAsNumber : Number(yearInput.value));
+  }
+  yearNumber.addEventListener('change', enterYear);
+  yearNumber.addEventListener('keydown', function (event) {
+    if (event.key === 'Enter') enterYear();
+  });
+  $('#atlas-report-year').addEventListener('click', function (event) {
+    if (!D || event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    chooseYear(1878);
+  });
+  layerInputs.forEach(function (input) { input.addEventListener('change', render); });
+  resetLayers.addEventListener('click', function () {
+    layerInputs.forEach(input => { input.checked = input.defaultChecked; });
+    render();
+  });
   document.addEventListener('click', function (e) {
     var inside = e.target.closest('[data-inside]');
     if (inside) { goInside(inside.dataset.inside); return; }
@@ -216,15 +275,22 @@
     goInside(b.dataset.place);
   });
 
-  fetch(root + 'data/site.json').then(function (r) { return r.json(); }).then(function (d) {
+  fetch(root + 'data/site.json').then(function (r) {
+    if (!r.ok) throw new Error('Atlas data unavailable');
+    return r.json();
+  }).then(function (d) {
     D = d;
     D.places.forEach(function (p) { placeIndex[p.id] = p; });
     D.congregations.forEach(function (c) { orgName[c.id] = { name: c.name, type: 'congregation' }; });
     D.institutions.forEach(function (c) { orgName[c.id] = { name: c.name, type: 'institution' }; });
     D.periodicals.forEach(function (c) { orgName[c.id] = { name: c.name, type: 'periodical' }; });
-    var m = /year=(\d{4})/.exec(location.hash);
-    window.addEventListener('hashchange',function(){var match=/year=(\d{4})/.exec(location.hash);if(match){yearInput.value=Math.min(Math.max(Number(match[1]),Number(yearInput.min)),Number(yearInput.max));render();}});
-    if (m) yearInput.value = Math.min(Math.max(Number(m[1]), Number(yearInput.min)), Number(yearInput.max));
+    window.addEventListener('hashchange', function () {
+      if (!new URLSearchParams(location.hash.slice(1)).has('year')) return;
+      stop();
+      restoreFilters();
+      render();
+    });
+    restoreFilters();
     map.fitBounds(L.latLngBounds(D.places.map(function (p) { return [p.lat, p.lon]; })), { animate: false, paddingTopLeft: [30, 30], paddingBottomRight: [110, 30] });
     syncBase();
     render();
@@ -233,7 +299,9 @@
       national: function () { map.fitBounds(L.latLngBounds(D.places.map(function (p) { return [p.lat, p.lon]; })), { padding: [30, 30], animate: false }); }
     });
     cityNav.restore();
+    [yearInput, yearNumber, playBtn].forEach(function (control) { control.disabled = false; });
+    window.KehillotExport.bind('atlas-selection', () => selection);
   }).catch(function () {
-    $('#atlas-summary').textContent = 'The data could not be loaded. Serve the site over HTTP (see README).';
+    $('#atlas-summary').textContent = 'The atlas data could not be loaded. Reload the page to try again.';
   });
 })();

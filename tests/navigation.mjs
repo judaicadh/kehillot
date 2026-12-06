@@ -88,8 +88,20 @@ for(const hub of ['cities','people','institutions','maps','sources','research-to
 }
 const resources=await read('resources/index.html');
 assert.match(resources,/id="resource-group"/);
-for(const id of ['clergy','cemeteries','businesses','bookstores','education','board-sources'])assert(resources.includes('../maps/'+id+'/'),'Missing map from resources: '+id);
+for(const id of ['clergy','cemeteries','businesses','bookstores','education','board-sources']) {
+  assert.match(resources, new RegExp(`<li data-resource-group="Maps">(?:(?!</li>).)*href="../maps/${id}/"`), `Missing map in Maps resources: ${id}`);
+}
 const institutions=await read('institutions/index.html');
 assert.match(institutions,/name="type" value="institutions"/);
 assert.match(institutions,/<summary>Browse all congregations A–Z<\/summary>/);
 console.log('Verified consistent research hubs, directory discovery and search shortcuts.');
+
+const atlas = await read('atlas/index.html');
+for (const id of ['atlas-year', 'atlas-year-prev', 'atlas-year-next', 'play', 'year']) {
+  assert.match(atlas, new RegExp(`id="${id}"[^>]* disabled`), `${id} must wait for atlas data`);
+}
+assert.match(atlas, /href="#year=1878" id="atlas-report-year"/);
+const fair = await read('datasets/fair/index.html');
+await checkLinks('datasets/fair/index.html', fair);
+assert.match(fair, /A2 · Metadata after withdrawal/);
+assert.match(fair, /R1\.2 · Provenance and reproducible citation/);
