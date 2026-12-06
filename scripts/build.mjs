@@ -1369,6 +1369,7 @@ for (const [type, rows] of Object.entries(data)) {
 // Identity across entries requires editorial review.
 const subscriberGraph = [];
 const subscriberSearch = [];
+const provisionalIdentifierRows = [];
 const directoryRows = (type, records) => ul([...records].sort((a,b) => a.name.localeCompare(b.name))
   .map(r => `${link('../', type, r.id, r.name)}${r.place ? ` · ${link('../', 'place', r.place, placeLabel(r.place))}` : ''}`));
 await out('sources/index.html', layout({rel:'../', title:'Sources', canonical:`${BASE}sources/`, current:'sources/',
@@ -1432,7 +1433,10 @@ for (const [paper, readershipData] of Object.entries(READERS)) {
       description:'Individual named in a subscriber-list entry. Identity across source entries has not been established.',
       ...(placeUri ? {spatialCoverage:{'@id':placeUri}} : {}),
       ...(year ? {temporalCoverage:String(year)} : {}) };
-    const person = {'@id':page+'#this', '@type':'Person', name,
+    const permanentRoute = `id/person/subscriber-${paper}-${id}/`;
+    const permanent = ID_BASE + permanentRoute;
+    provisionalIdentifierRows.push({type:'person',slug:route.split('/')[1],identifier:`subscriber-${paper}-${id}`,uri:permanent,legacyUri:ID_BASE+route+'#this',profile:ID_BASE+route,status:'provisional',label:name});
+    const person = {'@id':page+'#this', '@type':'Person', name, identifier:permanent,
       description:'Provisional person profile based on one subscriber-list entry.',
       mainEntityOfPage:{'@id':page}, subjectOf:subscription};
     const ld = {'@context':'https://schema.org', ...person};
@@ -1441,13 +1445,16 @@ for (const [paper, readershipData] of Object.entries(READERS)) {
       locality: place?.name, year, paper: paperName, doi: deposit.doiUrl, sourceRow: id,
       occupation: [], roles: [], provisional: true});
     await out(route+'index.jsonld', JSON.stringify(ld,null,2));
+    const permanentLD = {...ld,'@id':permanent,mainEntityOfPage:{'@id':ID_BASE+route},sameAs:ID_BASE+route+'#this'};
+    await out(permanentRoute+'index.jsonld',JSON.stringify(permanentLD,null,2));
+    await out(permanentRoute+'index.html',layout({rel:'../../../',title:name,canonical:permanent,description:'Provisional source-based person identifier.',alternate:'index.jsonld',jsonld:permanentLD,current:'people/',body:`<article class="wrap prose-wide"><h1>${esc(name)}</h1><p>Provisional identity anchored to one subscriber-list entry; identity across entries has not been established.</p><p><a class="btn" href="../../../${route}">Open historical profile</a> · <a href="index.jsonld" download>Download JSON-LD</a></p><p>Source row: <code>${esc(id)}</code></p></article>` }));
     await out(route+'index.html', layout({rel, title:name, canonical:page, current:'people/', alternate:'index.jsonld', jsonld:ld,
       body:`<article class="wrap prose-wide"><nav class="crumbs" aria-label="Breadcrumb"><a href="${rel}people/">People</a> / <a href="${rel}people/subscribers/${paper}/">${esc(paperName)} subscribers</a></nav>
       <header class="record-head"><p class="kicker">Person · Provisional</p><h1 id="this">${esc(name)}</h1><p>This profile is based on one subscriber-list entry. The identity across entries has yet to be established.</p></header>
       <nav class="record-actions" aria-label="Record navigation"><a href="#subscription">Subscriptions</a> · <a href="#source-citation">Original sources</a> · <a href="${rel}contribute/?${esc(new URLSearchParams({type:'correction',record:page,title:name}))}">Suggest a correction</a></nav>
       <section id="subscription"><h2>Subscriptions</h2>
       <dl><dt>Publication</dt><dd>${link(rel,'periodical',paper,paperName)}</dd><dt>Recorded year</dt><dd>${esc(year || 'Undated')}</dd><dt>Recorded locality</dt><dd>${place ? `<a href="${rel}city/${place.cityId}/">${esc([place.name, place.state || place.country].filter(Boolean).join(', '))}</a>` : esc(key || 'Unrecorded')}</dd></dl></section>
-      <section id="source-citation"><h2>Source and citation</h2><p>${dsCitation(deposit)}</p><p>Source row <code>${esc(id)}</code></p><p>Permanent identifier <a href="#this" class="persistent-id">${esc(page)}#this</a></p>
+      <section id="source-citation"><h2>Source and citation</h2><p>${dsCitation(deposit)}</p><p>Source row <code>${esc(id)}</code></p><p>Persistent identifier <a href="${rel}${permanentRoute}">${esc(permanent)}</a> · <a href="#this">Legacy identifier</a></p>
       <p><a href="index.jsonld" download>Download this profile (JSON-LD)</a> · <a href="${rel}datasets/">Open data portal</a> · <a href="${rel}contribute/?${esc(new URLSearchParams({type:'correction',record:page,title:name}))}">Suggest a correction</a></p></section></article>`}));
   }
   await out(`people/subscribers/${paper}/index.html`, layout({rel:'../../../', title:`${paperName} subscriber profiles`, canonical:`${BASE}people/subscribers/${paper}/`, current:'people/', scripts:['assets/js/profile-directory.js'],
@@ -1459,6 +1466,7 @@ await out('data/subscriber-profiles.jsonld', JSON.stringify({'@context':'https:/
 
 // Published identifier crosswalk: canonical namespace is independent of local preview.
 const identifierRows = Object.entries(registry.entities).flatMap(([type, entries]) => Object.entries(entries).map(([slug, entry]) => ({type, slug, identifier:entry.id, uri:opaqueUri(type,slug), legacyUri:ID_BASE+docPath(type,slug)+'#this', profile:ID_BASE+docPath(type,slug), status:entry.status, label:index[type]?.get(slug)?.name || index[type]?.get(slug)?.title || slug})));
+identifierRows.push(...provisionalIdentifierRows);
 await out('data/identifier-registry.csv', ['type,slug,identifier,uri,legacyUri,profile,status,label',...identifierRows.map(r=>[r.type,r.slug,r.identifier,r.uri,r.legacyUri,r.profile,r.status,r.label].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','))].join('\r\n')+'\r\n');
 await out('data/identifier-registry.jsonld', JSON.stringify({'@context':{'schema':'https://schema.org/','owl':'http://www.w3.org/2002/07/owl#','sameAs':{'@id':'owl:sameAs','@type':'@id'},'name':'schema:name','identifier':'schema:identifier','url':{'@id':'schema:url','@type':'@id'}},'@graph':identifierRows.map(r=>({'@id':r.uri,sameAs:r.legacyUri,name:r.label,identifier:r.identifier,url:r.profile}))},null,2));
 // ───────────────────────── dataset files ─────────────────────────
@@ -2133,7 +2141,7 @@ await out('datasets/index.html', layout({ rel: '../', title: 'Datasets', canonic
   <h2 id="download-files">All files and formats</h2>
   <p>For a reproducible citation, save the files you used with the <a href="../data/export-manifest.json" download>export manifest</a> and cite the dataset version and the file’s SHA-256 checksum. This build’s export fingerprint is <code class="export-fingerprint">${exportFingerprint}</code>.</p>
   <p>The subscriber export includes provisional person profiles and their subscription evidence. Each profile uses its publication and source UUID for a persistent identifier. The subscription cites the deposit DOI and links the recorded locality when available. Repeated names remain separate pending identity review. Cite the deposit as well as the Kehillot profile when reusing these records.</p><div class="table-wrap"><table class="files"><thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col">Media type</th><th scope="col">Size</th></tr></thead><tbody>${distRows.join('')}</tbody></table></div>
-  <h2 id="data-documentation">Data documentation</h2><p><a href="../data/identifier-registry.csv" download>Persistent identifier registry (CSV)</a> · <a href="../data/identifier-registry.jsonld" download>Identifier equivalences (JSON-LD)</a>. Curated records have opaque identifiers in addition to their existing hash URIs. Existing graph identifiers remain unchanged for compatibility.</p>
+  <h2 id="data-documentation">Data documentation</h2><p><a href="../data/identifier-registry.csv" download>Persistent identifier registry (CSV)</a> · <a href="../data/identifier-registry.jsonld" download>Identifier equivalences (JSON-LD)</a>. Curated records have opaque identifiers; provisional subscriber profiles use the publication and source UUID. Both retain their existing hash URIs. Existing graph identifiers remain unchanged for compatibility.</p>
   <p><a href="../data/csv-metadata.json">CSVW data dictionary</a> · <a href="../vocab/">Vocabulary and schema</a> · <a href="../context.jsonld">JSON-LD context</a> · <a href="../about/#cite">Licensing and citation</a></p>
   <p>Retrieve the listed data files directly over HTTPS. Use <a href="../data/complete-graph.nt" download>the integrated RDF dump</a> in a local SPARQL engine.</p>
   <h2>Linked data</h2>
