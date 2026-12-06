@@ -809,8 +809,8 @@ const RESOURCE_GROUPS = [...NAV.filter(item => item.links.length), {href:'resour
 ]}];
 const resourceItems = new Map();
 for (const {href, label, links} of RESOURCE_GROUPS) {
-  if (href !== 'resources/') resourceItems.set(href, {title:label});
-  for (const [url,title] of links) if (!resourceItems.has(url)) resourceItems.set(url,{title});
+  if (href !== 'resources/') resourceItems.set(href, {title:label,group:label});
+  for (const [url,title] of links) if (!resourceItems.has(url)) resourceItems.set(url,{title,group:label});
 }
 const resourceDetails = {
   'database/': ['Search people, places, institutions, sources, and related records.', 'Nineteenth-century Jewish life, primarily in the United States'],
@@ -2816,6 +2816,7 @@ await out('cities/index.html', layout({ rel: '../', title: 'City guides', canoni
 
   // Maps index
   const card = (href, symbol, title, blurb, count) => `<li><a class="map-card${count === 0 ? ' is-empty' : ''}" href="${href}"><span class="map-card-sym">${SYM.svg(symbol, { size: 34 })}</span><span class="map-card-body"><strong>${esc(title)}</strong><span>${esc(blurb)}</span><span class="small muted">${count === null ? '' : count ? `${count.toLocaleString('en-US')} on the map` : 'None recorded yet'}</span></span></a></li>`;
+  for (const F of FEATURES) if (!resourceItems.has(`maps/${F.id}/`)) resourceItems.set(`maps/${F.id}/`,{title:F.label+' map',description:F.blurb,group:'Maps'});
   await out('maps/index.html', layout({ rel: '../', title: 'Maps', canonical: `${BASE}maps/`, current: 'maps/',
     description: 'Maps of Jewish America, 1840–1870: a comprehensive map, one map for each kind of feature, the congregations atlas and the map of newspaper subscribers.',
     body: `<div class="wrap"><h1>Maps</h1>
@@ -3025,11 +3026,11 @@ for (const [href, [description, coverage]] of Object.entries(resourceDetails)) {
   Object.assign(resourceItems.get(href), {description, coverage});
 }
 await out('resources/index.html', layout({rel:'../', title:'All resources', canonical:`${BASE}resources/`, scripts:['assets/js/profile-directory.js'],
-  body:`<div class="wrap"><header class="page-head"><h1>All resources</h1><p>Find research tools, datasets, maps, and historical sources.</p></header>
+  body:`<div class="wrap"><header class="page-head"><h1>All resources</h1><p>Find research tools, datasets, maps, and historical sources. Search across the directory or choose a research area.</p></header>
   <div id="profile-filter" hidden><label for="profile-search">Filter resources by title, subject, or coverage</label>
-  <input id="profile-search" type="search"><p id="profile-count" role="status"></p></div>
+  <input id="profile-search" type="search" placeholder="For example: clergy, newspapers, education"><label for="resource-group">Research area</label><select id="resource-group"><option value="">All research areas</option>${[...new Set([...resourceItems.values()].map(item=>item.group || 'Other resources'))].sort().map(group=>`<option>${esc(group)}</option>`).join('')}</select><p id="profile-count" role="status"></p></div>
   <ul id="profile-entries" class="resource-list">${[...resourceItems].sort(([,a],[,b]) => a.title.localeCompare(b.title)).map(([href,item]) =>
-    `<li><h2><a href="../${esc(href)}">${esc(item.title)}</a></h2>${item.description ? `<p>${esc(item.description)}</p>` : ''}${item.coverage ? `<p class="small">${esc(item.coverage)}</p>` : ''}</li>`).join('')}</ul></div>`}));
+    `<li data-resource-group="${esc(item.group || 'Other resources')}"><p class="small muted">${esc(item.group || 'Other resources')}</p><h2><a href="../${esc(href)}">${esc(item.title)}</a></h2>${item.description ? `<p>${esc(item.description)}</p>` : ''}${item.coverage ? `<p class="small">${esc(item.coverage)}</p>` : ''}</li>`).join('')}</ul></div>`}));
 const htmlPages = written.filter((f) => f.endsWith('index.html'));
 await out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${htmlPages
   .map((f) => `  <url><loc>${BASE}${f.replace(/index\.html$/, '')}</loc><lastmod>${BUILD_DATE}</lastmod></url>`).join('\n')}\n</urlset>\n`);
