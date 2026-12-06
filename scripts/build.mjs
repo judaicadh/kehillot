@@ -785,7 +785,7 @@ const NAV = [
     ['institutions/#congregations', 'Congregations'], ['people/', 'People and clergy'], ['maps/education/', 'Education'], ['maps/societies/', 'Societies'],
   ] },
   { href: 'maps/', label: 'Maps', sections: ['maps/'], links: [
-    ['maps/', 'Map directory'], ['maps/all/', 'All records map'], ['atlas/', 'Congregations over time'], ['subscribers/', 'Subscriber map'],
+    ['maps/all/', 'All records map'], ['atlas/', 'Congregations over time'], ['subscribers/', 'Subscriber map'],
   ] },
   { href: 'sources/', label: 'Sources', sections: ['sources/', 'surveys/', 'newspapers/', 'subscribers/'], links: [
     ['surveys/', 'Board and UAHC collections'], ['newspapers/', 'Newspapers and subscriptions'],
@@ -794,7 +794,7 @@ const NAV = [
   { href: 'research-tools/', label: 'Research tools', sections: ['research-tools/', 'visualizations/'], links: [
     ['visualizations/', 'Charts and comparisons'], ['network/', 'Knowledge network'], ['datasets/', 'Open data'], ['vocab/', 'Vocabulary'],
   ] },
-  { href: 'datasets/', label: 'Data', sections: ['datasets/'], links: [
+  { href: 'datasets/', label: 'Open data', sections: ['datasets/'], links: [
     ['datasets/', 'Dataset catalog'], ['datasets/#download-files', 'All downloads'], ['datasets/#data-documentation', 'Data documentation'],
   ] },
 ];
@@ -872,7 +872,7 @@ ${body}
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <nav class="footer-directory" aria-label="Site directory">${RESOURCE_GROUPS.map(item => `<div><h2><a href="${rel}${item.href}">${esc(item.label)}</a></h2><ul>${item.links.map(([href, label]) => `<li><a href="${rel}${href}">${esc(label)}</a></li>`).join('')}</ul></div>`).join('')}</nav>
+    <details class="footer-resource-directory"><summary>Complete site directory</summary><nav class="footer-directory" aria-label="Site directory">${RESOURCE_GROUPS.map(item => `<div><h2><a href="${rel}${item.href}">${esc(item.label)}</a></h2><ul>${item.links.map(([href, label]) => `<li><a href="${rel}${href}">${esc(label)}</a></li>`).join('')}</ul></div>`).join('')}</nav></details>
     <p><strong>${esc(cfg.title)}</strong> v${esc(cfg.version)} · Data released under <a href="${cfg.license.url}" rel="license">${esc(cfg.license.name)}</a> · Built ${BUILD_DATE}</p>
     <p><a href="${rel}resources/">All resources</a> · <a href="${rel}contribute/">Contribute</a> · <a href="${rel}contributors/">Contributors</a> · <a href="${rel}sources/occident/review/">Source coverage</a> · <a href="${rel}browse/">Browse all records</a> · <a href="${rel}datasets/">Download the data</a> · <a href="${rel}vocab/">Vocabulary</a> · <a href="${rel}about/#cite">How to cite</a></p>
   </div>
@@ -1401,7 +1401,7 @@ await out('people/index.html', layout({rel:'../', title:'People', canonical:`${B
     <label for="people-query">Search people</label>
     <div><input id="people-query" type="search" name="q" placeholder="Name, place, occupation, or newspaper"><button class="btn" type="submit">Search</button></div>
   </form>
-  <p>Search covers both biographies and people documented in subscriber lists.</p>
+  <p>Search covers both biographies and people documented in subscriber lists. Provisional profiles preserve each source entry separately until an identity is reviewed.</p><p><a href="../data/people.csv" download>Download curated people (CSV)</a> · <a href="../data/subscriber-profiles.jsonld" download>Download subscriber profiles (JSON-LD)</a></p>
   <p><a href="../database/#type=clergy">Find clergy by title or place</a></p>
   <details class="research-profile" id="person-records"><summary>Browse curated biographies A–Z</summary>
     ${directoryRows('person', data.person)}</details>
@@ -2516,6 +2516,7 @@ for (const placeId of CITY_IDS) {
   <header class="city-head">
     <p class="kicker">City guide · ${esc(p.state)}</p>
     <h1>${esc(p.name)}</h1>
+    <nav class="record-actions" aria-label="Community research shortcuts"><a href="#community-evidence">People and institutions</a><a href="#journey">City journey</a><a href="index.jsonld" download>Download guide data</a><a href="${rel}${idPath('place',placeId)}">Persistent identifier</a></nav>
     ${surveysByPlace.get(placeId)?.length ? `<p><a class="btn btn-ghost" href="#h-surveys">Board of Delegates collections (${surveysByPlace.get(placeId).length})</a></p>` : ''}
     <p class="city-counts">${[...groups.filter((g) => counts[g]).map((g) => `${counts[g]} ${counts[g] === 1 ? g===AD_GROUP ? 'advertised address' : SYM.label(SYM.GROUPS.find((x) => x[0] === g)[1][0]).toLowerCase() : g.toLowerCase()}`), pics.length && `${pics.length} picture${pics.length === 1 ? '' : 's'} and documents`].filter(Boolean).join(' · ')}</p>
     <details class="city-background"><summary>About this city &amp; sources</summary>
@@ -2562,15 +2563,12 @@ for (const placeId of CITY_IDS) {
   <p class="map-context">Modern streets · historical locations. Hover over a marker for its name.</p>
   <script type="application/json" id="city-data">${JSON.stringify(cityData).replace(/</g, '\\u003c')}</script>
   ${(surveysByPlace.get(placeId) || []).length ? `<section class="city-surveys" aria-labelledby="h-surveys"><p class="kicker">Primary sources</p><h2 id="h-surveys">Board of Delegates collections</h2><p>${surveysByPlace.get(placeId).length} source records from ${esc(p.name)}, including manuscript returns and published statistics. Follow reports of membership, finances, and schools. Evidence dates and publication dates are shown separately; later sources extend beyond the atlas’s main period.</p><div class="research-grid">${surveysByPlace.get(placeId).map(sv=>`<article class="research-card" id="survey-${esc(sv.id)}"><p class="kicker">${surveyDateLabel(sv)}</p><h3><a href="${rel}surveys/${sv.id}/">${esc(surveyName(sv))}</a></h3><p>${esc(sv.formLabel)}</p><a class="btn btn-ghost" href="${rel}surveys/${sv.id}/">Read source record</a></article>`).join('')}</div><p><a href="${rel}surveys/">Find and compare all survey returns</a> · <a href="${rel}surveys/#survey-downloads">Download survey data</a></p></section>` : ''}
-  <details class="city-research-sections"><summary>People, subscribers, pictures &amp; city history</summary>
-  ${placeReferences(rel,placeId)}${congregationMoves(placeId, rel)}
-  ${clergySection(placeId, rel)}
-  ${educationSection(placeId, rel)}
-  ${cityAdvertisementSection(placeId,rel)}
-  ${readersSection(rel, placeId, { names: true })}
-  ${listsExplorerSection('place', placeId, rel)}
-  ${cityCollections(placeId,rel)}
-  ${gallery(rel, pics, { heading: 'Pictures and documents', limit: 48 })}
+  <section class="city-research-sections" id="community-evidence"><h2>Explore community evidence</h2><p>Follow documented people, institutions, and sources; dates refer to the evidence shown.</p>
+  <details><summary>Historical places and congregation movements</summary>${placeReferences(rel,placeId)}${congregationMoves(placeId, rel)}</details>
+  <details><summary>Clergy and education</summary>${clergySection(placeId, rel)}${educationSection(placeId, rel)}</details>
+  <details><summary>Businesses and advertised places</summary>${cityAdvertisementSection(placeId,rel)}</details>
+  <details><summary>Newspaper subscriptions</summary>${readersSection(rel, placeId, { names: true })}</details>
+  <details><summary>Historical lists, pictures and documents</summary>${listsExplorerSection('place', placeId, rel)}${cityCollections(placeId,rel)}${gallery(rel, pics, { heading: 'Pictures and documents', limit: 48 })}</details>
   <div class="city-cols">
     ${cityTimeline(placeId, rel)}
     <div>
@@ -2578,7 +2576,7 @@ for (const placeId of CITY_IDS) {
       ${ps.length ? `<section><h2>People</h2>${ul(ps.map((x) => `${link(rel, 'person', x.id, x.name)} <span class="muted">${lifespan(x)}</span>`))}</section>` : ''}
     </div>
   </div>
-</details>
+</section>
 </div>`;
   const cityPage = `${BASE}city/${placeId}/`;
   const journeyId = `${cityPage}#journey`;
