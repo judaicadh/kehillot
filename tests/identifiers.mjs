@@ -18,6 +18,7 @@ for(const [type,entries] of Object.entries(registry.entities)){
   const match=byId.get(uri);
   assert(match,'Missing identifier crosswalk '+uri);
   const old=base+(paths[type]||type)+'/'+slug+'/#this';
+  if(['retired','merged','split'].includes(entry.status)){ assert.equal(match.sameAs,undefined); await stat('dist/'+route+'index.html'); await stat('dist/'+(paths[type]||type)+'/'+slug+'/index.html'); assert(entry.note); continue; }
   assert.equal(match.sameAs,old);
   await stat('dist/'+route+'index.html');
   const ld=await json('dist/'+route+'index.jsonld');
@@ -28,3 +29,6 @@ for(const [type,entries] of Object.entries(registry.entities)){
 assert(manifest.files.some(f=>f.file==='identifier-registry.csv'));
 assert(manifest.files.some(f=>f.file==='identifier-registry.jsonld'));
 console.log('Verified '+byId.size+' persistent identifier mappings and their representations.');
+
+const provisional=(await json('dist/data/subscriber-profiles.jsonld'))['@graph'];
+for(const person of provisional){ const uri=person.identifier; assert(uri.startsWith(base+'id/person/subscriber-')); const match=byId.get(uri); assert(match); const route=uri.slice(base.length); const ld=await json('dist/'+route+'index.jsonld'); assert.equal(ld['@id'],uri); assert.equal(ld.sameAs,match.sameAs); }
