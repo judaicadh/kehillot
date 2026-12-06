@@ -352,7 +352,8 @@ for (const [type, rows] of Object.entries(data)) {
   const allocated = registry.entities[type] || {};
   const ids = Object.values(allocated).map(entry => entry.id);
   if (new Set(ids).size !== ids.length || ids.some(id => !/^\d{6,}$/.test(id))) throw new Error(`Invalid persistent identifier registry: ${type}`);
-  for (const row of rows) if (!allocated[row.id]) throw new Error(`Allocate a permanent identifier for ${type}/${row.id} before building`);
+  for (const row of rows) if (!allocated[row.id] || !['active','provisional'].includes(allocated[row.id].status)) throw new Error(`Allocate or review a permanent identifier for ${type}/${row.id} before building`);
+  for (const [slug, entry] of Object.entries(allocated)) if (!rows.some(row=>row.id===slug) && !['retired','merged','split'].includes(entry.status)) throw new Error(`Missing record requires a documented retirement: ${type}/${slug}`);
 }
 const wd = (type, id) => (wikidata[type]?.[id] ? `http://www.wikidata.org/entity/${wikidata[type][id]}` : null);
 
@@ -795,7 +796,7 @@ const NAV = [
     ['visualizations/', 'Charts and comparisons'], ['network/', 'Knowledge network'], ['datasets/', 'Open data'], ['vocab/', 'Vocabulary'],
   ] },
   { href: 'datasets/', label: 'Open data', sections: ['datasets/'], links: [
-    ['datasets/', 'Dataset catalog'], ['datasets/#download-files', 'All downloads'], ['datasets/#data-documentation', 'Data documentation'],
+    ['datasets/', 'Dataset catalog'], ['datasets/#download-files', 'All downloads'], ['datasets/#data-documentation', 'Data documentation'], ['identifiers/', 'Persistent identifier policy'],
   ] },
 ];
 const RESOURCE_GROUPS = [...NAV.filter(item => item.links.length), {href:'resources/',label:'Project resources',links:[
@@ -1465,10 +1466,19 @@ for (const [paper, readershipData] of Object.entries(READERS)) {
 await out('data/subscriber-profiles.jsonld', JSON.stringify({'@context':'https://schema.org','@graph':subscriberGraph},null,2));
 
 // Published identifier crosswalk: canonical namespace is independent of local preview.
-const identifierRows = Object.entries(registry.entities).flatMap(([type, entries]) => Object.entries(entries).map(([slug, entry]) => ({type, slug, identifier:entry.id, uri:opaqueUri(type,slug), legacyUri:ID_BASE+docPath(type,slug)+'#this', profile:ID_BASE+docPath(type,slug), status:entry.status, label:index[type]?.get(slug)?.name || index[type]?.get(slug)?.title || slug})));
+const identifierRows = Object.entries(registry.entities).flatMap(([type, entries]) => Object.entries(entries).map(([slug, entry]) => ({type, slug, identifier:entry.id, uri:opaqueUri(type,slug), legacyUri:ID_BASE+docPath(type,slug)+'#this', profile:ID_BASE+docPath(type,slug), status:entry.status, replacement:entry.replacement || '', note:entry.note || '', label:index[type]?.get(slug)?.name || index[type]?.get(slug)?.title || entry.label || slug})));
 identifierRows.push(...provisionalIdentifierRows);
-await out('data/identifier-registry.csv', ['type,slug,identifier,uri,legacyUri,profile,status,label',...identifierRows.map(r=>[r.type,r.slug,r.identifier,r.uri,r.legacyUri,r.profile,r.status,r.label].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','))].join('\r\n')+'\r\n');
-await out('data/identifier-registry.jsonld', JSON.stringify({'@context':{'schema':'https://schema.org/','owl':'http://www.w3.org/2002/07/owl#','sameAs':{'@id':'owl:sameAs','@type':'@id'},'name':'schema:name','identifier':'schema:identifier','url':{'@id':'schema:url','@type':'@id'}},'@graph':identifierRows.map(r=>({'@id':r.uri,sameAs:r.legacyUri,name:r.label,identifier:r.identifier,url:r.profile}))},null,2));
+for (const row of identifierRows.filter(r=>['retired','merged','split'].includes(r.status))) {
+  const route = idPath(row.type,row.slug);
+  if (!row.note) throw new Error(`Retired identifier needs a note: ${row.uri}`);
+  const ld={'@context':'https://schema.org','@id':row.uri,name:row.label,description:`${row.status}: ${row.note}`};
+  await out(route+'index.jsonld',JSON.stringify(ld,null,2));
+  const body=`<article class="wrap prose-wide"><h1>${esc(row.label)}</h1><p>Identifier status: ${esc(row.status)}.</p><p>${esc(row.note)}</p>${row.replacement?`<p>Replacement: <a href="${esc(row.replacement)}">${esc(row.replacement)}</a></p>`:''}<p><a href="index.jsonld">JSON-LD</a></p></article>`;
+  await out(route+'index.html',layout({rel:'../../../',title:row.label,canonical:row.uri,description:'Retired Kehillot identifier.',alternate:'index.jsonld',jsonld:ld,body}));
+  await out(docPath(row.type,row.slug)+'index.html',layout({rel:'../../',title:row.label,canonical:row.profile,description:'Archived Kehillot record identifier.',body:`<article class="wrap prose-wide"><h1 id="this">${esc(row.label)}</h1><p>This record is no longer active. <a href="../../${route}">See identifier history</a>.</p></article>`}));
+}
+await out('data/identifier-registry.csv', ['type,slug,identifier,uri,legacyUri,profile,status,label,replacement,note',...identifierRows.map(r=>[r.type,r.slug,r.identifier,r.uri,r.legacyUri,r.profile,r.status,r.label,r.replacement,r.note].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','))].join('\r\n')+'\r\n');
+await out('data/identifier-registry.jsonld', JSON.stringify({'@context':{'schema':'https://schema.org/','owl':'http://www.w3.org/2002/07/owl#','sameAs':{'@id':'owl:sameAs','@type':'@id'},'name':'schema:name','identifier':'schema:identifier','url':{'@id':'schema:url','@type':'@id'}},'@graph':identifierRows.map(r=>({'@id':r.uri,...(['active','provisional'].includes(r.status)?{sameAs:r.legacyUri,url:r.profile}:{}),name:r.label,identifier:r.identifier}))},null,2));
 // ───────────────────────── dataset files ─────────────────────────
 const fullGraph = { '@context': CONTEXT, '@graph': graph };
 await out('data/kehillot.jsonld', JSON.stringify(fullGraph, null, 2));
@@ -2141,7 +2151,7 @@ await out('datasets/index.html', layout({ rel: '../', title: 'Datasets', canonic
   <h2 id="download-files">All files and formats</h2>
   <p>For a reproducible citation, save the files you used with the <a href="../data/export-manifest.json" download>export manifest</a> and cite the dataset version and the file’s SHA-256 checksum. This build’s export fingerprint is <code class="export-fingerprint">${exportFingerprint}</code>.</p>
   <p>The subscriber export includes provisional person profiles and their subscription evidence. Each profile uses its publication and source UUID for a persistent identifier. The subscription cites the deposit DOI and links the recorded locality when available. Repeated names remain separate pending identity review. Cite the deposit as well as the Kehillot profile when reusing these records.</p><div class="table-wrap"><table class="files"><thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col">Media type</th><th scope="col">Size</th></tr></thead><tbody>${distRows.join('')}</tbody></table></div>
-  <h2 id="data-documentation">Data documentation</h2><p><a href="../data/identifier-registry.csv" download>Persistent identifier registry (CSV)</a> · <a href="../data/identifier-registry.jsonld" download>Identifier equivalences (JSON-LD)</a>. Curated records have opaque identifiers; provisional subscriber profiles use the publication and source UUID. Both retain their existing hash URIs. Existing graph identifiers remain unchanged for compatibility.</p>
+  <h2 id="data-documentation">Data documentation</h2><p><a href="../identifiers/">Persistent identifier policy and lifecycle</a> · <a href="../about/#cite">Citing and reusing data</a></p><p><a href="../data/identifier-registry.csv" download>Persistent identifier registry (CSV)</a> · <a href="../data/identifier-registry.jsonld" download>Identifier equivalences (JSON-LD)</a>. Curated records have opaque identifiers; provisional subscriber profiles use the publication and source UUID. Both retain their existing hash URIs. Existing graph identifiers remain unchanged for compatibility.</p>
   <p><a href="../data/csv-metadata.json">CSVW data dictionary</a> · <a href="../vocab/">Vocabulary and schema</a> · <a href="../context.jsonld">JSON-LD context</a> · <a href="../about/#cite">Licensing and citation</a></p>
   <p>Retrieve the listed data files directly over HTTPS. Use <a href="../data/complete-graph.nt" download>the integrated RDF dump</a> in a local SPARQL engine.</p>
   <h2>Linked data</h2>
@@ -3006,6 +3016,7 @@ await out('cities/index.html', layout({ rel: '../', title: 'City guides', canoni
   <p><a class="btn" href="../about/#contribute">How to contribute</a></p></div>` }));
 }
 
+await out('identifiers/index.html',layout({rel:'../',title:'Persistent identifiers',canonical:`${BASE}identifiers/`,current:'datasets/',description:'Identifier allocation, historical identity and URI preservation in Kehillot.',body:`<article class="wrap prose-wide"><h1>Persistent identifiers</h1><p>Kehillot distinguishes the historical entity, the human-readable profile and its machine-readable representation. Existing hash identifiers are retained as legacy references. New opaque identifiers are allocated once, never renumbered or reused. Subscriber identifiers are anchored to the publication and source UUID; they describe provisional identities, not reconciled people.</p><h2>Changes to records</h2><p>Correct labels in place. Do not infer identity from a shared name. When records are merged, split or retired, retain the old registry entry, record the reason and a reviewed replacement where applicable. Split records must not be asserted equivalent to every successor. The retired identifier continues to resolve to a status page.</p><h2>Use the registry</h2><p><a href="../data/identifier-registry.csv" download>CSV crosswalk</a> · <a href="../data/identifier-registry.jsonld" download>JSON-LD equivalences</a> · <a href="../contribute/">Propose an identity correction</a></p><p>To add curated records, run <code>npm run identifiers</code> before committing their data. Review the registry diff and run <code>npm run build</code> and <code>npm run test:research</code>.</p></article>`}));
 await out('robots.txt', `User-agent: *\nAllow: /\nSitemap: ${BASE}sitemap.xml\n`);
 for (const [href, [description, coverage]] of Object.entries(resourceDetails)) {
   Object.assign(resourceItems.get(href), {description, coverage});
