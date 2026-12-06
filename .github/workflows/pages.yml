@@ -40,6 +40,8 @@ jobs:
         env:
           LISTS_EXPLORER_CHECKOUT: upstream-lists-explorer
           BASE_URL: ${{ steps.pages.outputs.base_url }}/
+      - name: Validate research navigation, profiles and persistent identifiers
+        run: npm run test:research
       - uses: actions/upload-pages-artifact@v5
         with:
           path: dist
