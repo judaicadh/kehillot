@@ -79,3 +79,17 @@ const guide=await read('city/philadelphia/index.html');
 assert.match(guide,/id="community-evidence"/);
 assert.match(guide,/Community research shortcuts/);
 assert.match(guide,/Download guide data/);
+
+for(const hub of ['cities','people','institutions','maps','sources','research-tools','datasets']){
+ const page=hub+'/index.html', markup=await read(page);
+ assert.match(markup,/class="header-search"/);
+ assert.doesNotMatch(markup,/<nav class="section-nav wrap"/,hub+' repeats the primary navigation');
+ await checkLinks(page,markup);
+}
+const resources=await read('resources/index.html');
+assert.match(resources,/id="resource-group"/);
+for(const id of ['clergy','cemeteries','businesses','bookstores','education','board-sources'])assert(resources.includes('../maps/'+id+'/'),'Missing map from resources: '+id);
+const institutions=await read('institutions/index.html');
+assert.match(institutions,/name="type" value="institutions"/);
+assert.match(institutions,/<summary>Browse all congregations A–Z<\/summary>/);
+console.log('Verified consistent research hubs, directory discovery and search shortcuts.');
