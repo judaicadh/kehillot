@@ -14,6 +14,8 @@
     "dev": "BASE_URL=http://localhost:8765/ node scripts/build.mjs && node scripts/serve.mjs 8765",
     "reconcile": "node scripts/reconcile.mjs",
     "media": "node scripts/fetch-media.mjs",
-    "forms": "node scripts/forms.mjs"
+    "forms": "node scripts/forms.mjs",
+    "identifiers": "node scripts/allocate-identifiers.mjs",
+    "test:research": "node tests/navigation.mjs && node tests/profile-exports.mjs && node tests/identifiers.mjs"
   }
 }
