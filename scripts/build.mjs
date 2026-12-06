@@ -1884,7 +1884,7 @@ await out('index.html', layout({ rel: '', title: '', canonical: BASE, current: '
   body: `<section class="hero"><div class="wrap hero-inner">
     <div class="hero-copy"><p class="kicker"><span class="kicker-line"></span> Jewish communal life · ${Y0}–${Y1}</p>
     <h1>Jewish America.<br><em>1840–1870.</em></h1>
-    <p class="hero-subtitle">A research atlas of people, places, and institutions.</p>
+    <p class="hero-subtitle">An open research environment for American Jewish history.</p>
     <p class="lede">Explore congregations, people, institutions, businesses, and newspapers across the United States. Each record links back to its historical sources.</p>
     <form class="home-search" role="search" action="database/"><label for="home-query">Search the collection</label><div><input id="home-query" type="search" name="q" placeholder="Name, place, institution or source"><button class="btn" type="submit">Search</button></div></form>
     <p>Start with <a href="city/philadelphia/">Philadelphia</a> · <a href="city/sacramento/">Sacramento</a> · <a href="city/cincinnati/">Cincinnati</a></p>
@@ -1892,22 +1892,23 @@ await out('index.html', layout({ rel: '', title: '', canonical: BASE, current: '
     <figure class="hero-plate"><div class="plate-heading"><span>KEHILLOT / LOCATIONS</span><span>1840–1870</span></div>${homeMap()}<figcaption><span>Recorded cities</span><a href="atlas/">View congregations over time</a></figcaption></figure>
   </div></section>
   <section class="wrap home-tools" aria-labelledby="explore-heading">
-    <h2 id="explore-heading">Explore the collection</h2>
+    <h2 id="explore-heading">Begin your research</h2>
     <div class="research-grid">
-      <article class="research-card"><h3><a href="cities/">Communities</a></h3><p>Investigate a place through its people, institutions, streets, and historical images.</p></article>
-      <article class="research-card"><h3><a href="people/">People</a></h3><p>Find person profiles and follow affiliations, places, and subscriptions back to their sources.</p></article>
-      <article class="research-card"><h3><a href="institutions/">Institutions</a></h3><p>Explore congregations, clergy, schools, and societies.</p></article>
-      <article class="research-card"><h3><a href="maps/">Maps</a></h3><p>Follow changes over time and trace records from the country to the street.</p></article>
-      <article class="research-card"><h3><a href="sources/">Sources</a></h3><p>Read transcriptions, search newspaper indexes, and find archival materials.</p></article>
-      <article class="research-card"><h3><a href="research-tools/">Research tools</a></h3><p>Compare reported figures, explore networks, and download research data.</p></article>
+      <article class="research-card"><h3><a href="cities/">Explore a community</a></h3><p>Investigate a place through its people, institutions, streets, and historical images.</p></article>
+      <article class="research-card"><h3><a href="people/">Find a historical person</a></h3><p>Find person profiles and follow affiliations, places, and subscriptions back to their sources.</p></article>
+      <article class="research-card"><h3><a href="institutions/">Trace institutions</a></h3><p>Explore congregations, clergy, schools, and societies.</p></article>
+      <article class="research-card"><h3><a href="maps/">Explore historical geography</a></h3><p>Follow changes over time and trace records from the country to the street.</p></article>
+      <article class="research-card"><h3><a href="sources/">Investigate primary sources</a></h3><p>Read transcriptions, search newspaper indexes, and find archival materials.</p></article>
+      <article class="research-card"><h3><a href="research-tools/">Compare and analyze</a></h3><p>Compare reported figures, explore networks, and download research data.</p></article>
     </div>
   </section>
   <section class="wrap home-evidence" aria-labelledby="home-evidence-heading">
-    <h2 id="home-evidence-heading">Historical sources</h2>
+    <h2 id="home-evidence-heading">Available historical materials</h2>
     <ul><li><a href="surveys/">Board and UAHC collections</a> · historical reports on congregations, education, and community life</li>
     <li><a href="subscribers/">Newspaper subscriber lists</a> · documented subscriptions and their geography</li>
-    <li><a href="surveys/#survey-compare">Compare communities</a> · compare the figures reported in the source records</li></ul>
+    <li><a href="sources/occident/">The Occident article index</a> · find article titles and links to published transcriptions</li><li><a href="collections/">Pictures and archives</a> · explore linked historical images and documents</li></ul><p><a href="sources/">Browse all sources</a> · <a href="resources/">All research resources</a></p>
   </section>
+  <section class="wrap home-tools" aria-labelledby="home-data-heading"><h2 id="home-data-heading">Open data for your own research</h2><p>Download structured historical data, explore the linked-data vocabulary, and consult the documentation and licensing for reuse.</p><p><a class="btn" href="datasets/">Explore open data</a> · <a href="datasets/#download-files">Download files</a> · <a href="vocab/">Linked-data vocabulary</a></p></section>
   <div class="wrap">
     <details class="collection-totals"><summary>${counts.congregation} congregations · ${counts.person} people · ${READ_TOTAL.toLocaleString('en-US')} subscriptions. View collection totals</summary><ul class="stats" aria-label="Dataset contents">
       <li><a href="browse/#congregation"><strong>${counts.congregation}</strong> congregations</a></li>
