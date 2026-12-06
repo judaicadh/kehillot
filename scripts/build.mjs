@@ -27,6 +27,8 @@ const readJSON = async (p) => JSON.parse(await readFile(path.join(ROOT, p), 'utf
 const cfg = await readJSON('site.config.json');
 const BASE = (process.env.BASE_URL || cfg.baseUrl).replace(/\/?$/, '/');
 const BUILD_DATE = new Date().toISOString().slice(0, 10);
+const sourceRevision = /^[0-9a-f]{40}$/.test(process.env.GITHUB_SHA || '')
+  ? process.env.GITHUB_SHA : undefined;
 const [Y0, Y1] = cfg.yearRange;
 const ATLAS_END = 1880; // Includes 1878 observations published in 1880; core period remains unchanged.
 
@@ -796,7 +798,7 @@ const NAV = [
     ['surveys/#survey-compare', 'Compare historical reports'], ['visualizations/', 'Charts and timelines'], ['network/', 'Knowledge network'],
   ] },
   { href: 'datasets/', label: 'Open data', sections: ['datasets/'], links: [
-    ['datasets/#download-files', 'All downloads'], ['datasets/#data-documentation', 'Data documentation'], ['vocab/', 'Vocabulary'], ['identifiers/', 'Persistent identifier policy'],
+    ['datasets/#download-files', 'All downloads'], ['datasets/#data-documentation', 'Data documentation'], ['datasets/fair/', 'FAIR assessment'], ['vocab/', 'Vocabulary'], ['identifiers/', 'Persistent identifier policy'],
   ] },
 ];
 const RESOURCE_GROUPS = [...NAV.filter(item => item.links.length), {href:'resources/',label:'Project resources',links:[
@@ -831,6 +833,7 @@ const resourceDetails = {
 };
 const exportButton = (id, label) => `<button type="button" id="${id}" class="btn btn-small btn-ghost" hidden>${label}</button>`;
 const viewExport = 'assets/js/research-export.js';
+const projectContact = 'https://www.library.upenn.edu/kislak/judaicadh/about-us';
 function layout({ rel, title, description, canonical, body, jsonld, scripts = [], styles = [], current = '', alternate }) {
   if (scripts.includes('assets/vendor/leaflet/leaflet.js')) scripts = scripts.flatMap(s => s === 'assets/vendor/leaflet/leaflet.js' ? [s, 'assets/js/terrain.js'] : [s]);
   const section = NAV.find(item => item.sections.includes(current) && (current || canonical === BASE));
@@ -857,7 +860,7 @@ ${alternate ? `<link rel="alternate" type="application/ld+json" href="${esc(alte
 ${styles.map((s) => `<link rel="stylesheet" href="${rel}${s}">`).join('\n')}
 ${jsonld ? `<script type="application/ld+json">\n${jsonForScript(jsonld)}\n</script>` : ''}
 </head>
-<body data-root="${rel}" data-section="${esc(current)}" data-version="${esc(cfg.version)}" data-license="${esc(cfg.license.url)}" data-dataset="${BASE}datasets/#dataset">
+<body data-root="${rel}" data-section="${esc(current)}" data-version="${esc(cfg.version)}" data-license="${esc(cfg.license.url)}" data-dataset="${BASE}datasets/#dataset" data-built="${BUILD_DATE}"${sourceRevision ? ` data-revision="${sourceRevision}"` : ''}>
 <a class="skip" href="#main">Skip to content</a>
 <header class="site-header">
   <div class="wrap header-inner">
@@ -1460,10 +1463,10 @@ for (const [paper, readershipData] of Object.entries(READERS)) {
       <section id="source-citation"><h2>Source and citation</h2><p>${dsCitation(deposit)}</p><p>Source row <code>${esc(id)}</code></p><p>Persistent identifier <a href="${rel}${permanentRoute}">${esc(permanent)}</a> · <a href="#this">Legacy identifier</a></p>
       <p><a href="index.jsonld" download>Download this profile (JSON-LD)</a> · <a href="${rel}datasets/">Open data portal</a> · <a href="${rel}contribute/?${esc(new URLSearchParams({type:'correction',record:page,title:name}))}">Suggest a correction</a></p></section></article>`}));
   }
-  await out(`people/subscribers/${paper}/index.html`, layout({rel:'../../../', title:`${paperName} subscriber profiles`, canonical:`${BASE}people/subscribers/${paper}/`, current:'people/', scripts:['assets/js/profile-directory.js'],
+  await out(`people/subscribers/${paper}/index.html`, layout({rel:'../../../', title:`${paperName} subscriber profiles`, canonical:`${BASE}people/subscribers/${paper}/`, current:'people/', scripts:[viewExport, 'assets/js/profile-directory.js'],
     body:`<div class="wrap"><header class="page-head"><h1>${esc(paperName)} subscriber profiles</h1><p>${records.length.toLocaleString('en-US')} individual source entries. Display names follow the deposited transcription.</p></header>
-    <div id="profile-filter" hidden><label for="profile-search">Filter by name, locality or year</label> <input id="profile-search" type="search"><p id="profile-count" role="status"></p></div>
-    <ul id="profile-entries">${records.map(([name, key, year,,id]) => `<li><a href="../../../${subscriberPath(paper,id)}">${esc(name)}</a> · ${esc(localities.get(key)?.name || key || 'Locality unrecorded')} · ${esc(year || 'Undated')}</li>`).join('')}</ul></div>`}));
+    <div id="profile-filter" hidden><label for="profile-search">Filter by name, locality or year</label> <input id="profile-search" type="search"><p id="profile-count" role="status"></p>${exportButton('profile-selection', 'Download matching subscriber profiles (JSON)')}</div>
+    <ul id="profile-entries" data-source="${esc(deposit.doiUrl)}">${records.map(([name, key, year,,id]) => `<li data-row="${esc(id)}" data-locality="${esc(localities.get(key)?.name || key || '')}" data-year="${esc(year || '')}" data-identifier="${ID_BASE}id/person/subscriber-${paper}-${id}/"><a href="../../../${subscriberPath(paper,id)}">${esc(name)}</a> · ${esc(localities.get(key)?.name || key || 'Locality unrecorded')} · ${esc(year || 'Undated')}</li>`).join('')}</ul></div>`}));
 }
 await out('data/subscriber-profiles.jsonld', JSON.stringify({'@context':'https://schema.org','@graph':subscriberGraph},null,2));
 
@@ -1487,7 +1490,7 @@ await out('data/kehillot.jsonld', JSON.stringify(fullGraph, null, 2));
 const triples = []; bnodeCount = 0;
 for (const n of graph) toTriples(n, triples);
 await out('data/kehillot.nt', triples.join('\n') + '\n');
-await buildNetwork({triples,graph,BASE,out,layout});
+await buildNetwork({triples,graph,BASE,out,layout,viewExport,exportButton});
 
 // CSV + CSVW
 const csvCell = (v) => { const s = Array.isArray(v) ? v.join('|') : v == null ? '' : String(v); return /[",\n|]/.test(s) && !Array.isArray(v) ? `"${s.replace(/"/g, '""')}"` : /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
@@ -1763,7 +1766,8 @@ const exportFiles = await Promise.all(DISTS.map(async ([file, mediaType, descrip
 const exportFingerprint = createHash('sha256').update(JSON.stringify(exportFiles.map(({file, sha256}) => [file, sha256]))).digest('hex');
 await out('data/export-manifest.json', JSON.stringify({
   dataset: `${BASE}datasets/#dataset`, version: cfg.version, built: BUILD_DATE,
-  fingerprint: exportFingerprint, license: cfg.license.url,
+  fingerprint: exportFingerprint, license: cfg.license.url, sourceRevision,
+  listsExplorerRevision: listsExplorer?.source.revision,
   subscriberSources: Object.keys(READERS).map(paper => ({paper, doi: datasetFor(paper)?.doiUrl})),
   files: exportFiles,
 }, null, 2));
@@ -1836,10 +1840,10 @@ const datasetGroups = [
     limits:'Item-level rights govern the linked images and documents. The Kehillot data license covers the curated metadata.',
     files:['media.csv'], related:'collections/' },
 ];
-const datasetLinks = `<div id="profile-filter" hidden><label for="profile-search">Find a dataset</label> <input id="profile-search" type="search"><p id="profile-count" role="status"></p></div>
+const datasetLinks = `<div id="profile-filter" hidden><label for="profile-search">Find a dataset</label> <input id="profile-search" type="search"><p id="profile-count" role="status"></p>${exportButton('profile-selection', 'Download matching dataset links (JSON)')}</div>
   <ul id="profile-entries" class="resource-list">${datasetGroups.map(group => `<li><h3><a href="${group.id}/">${esc(group.title)}</a></h3><p>${esc(group.method)}</p><p class="small">${esc(group.coverage)} · ${esc(group.count)}</p></li>`).join('')}</ul>`;
 for (const group of datasetGroups) {
-  resourceItems.set(`datasets/${group.id}/`, {title:group.title+' data', description:group.method, coverage:group.coverage});
+  resourceItems.set(`datasets/${group.id}/`, {title:group.title+' data', description:group.method, coverage:group.coverage, group:'Open data'});
   const page = `${BASE}datasets/${group.id}/`;
   const files = exportFiles.filter(file => group.files.includes(file.file));
   const ld = {'@context':'https://schema.org', '@id':page+'#dataset', '@type':'Dataset', name:group.title,
@@ -2013,34 +2017,51 @@ await out('atlas/index.html', layout({ rel: '../', title: 'Atlas', canonical: `$
   styles: ['assets/vendor/leaflet/leaflet.css'], scripts: ['assets/vendor/leaflet/leaflet.js', 'assets/js/symbols.js', 'assets/js/city-navigation.js', viewExport, 'assets/js/atlas.js'],
   body: `<div class="atlas wrap">
 <header class="page-head"><h1>Congregations over time</h1><p>Choose a year to compare congregations, or enter a city to explore its streets. The timeline extends to 1880 to include the Board’s 1878 statistics. Records with unknown founding dates appear only in their documented years.</p></header>
-  ${cityNavigator('../')}
-  <p><a href="#year=1878">View the 1878 reporting year</a> · <a href="../maps/board-sources/">Map Board source records, including unresolved entries</a></p>
-  <p>${exportButton('atlas-selection', 'Download this atlas selection (JSON)')}</p>
-  <p class="map-summary"><output id="year-out" for="year" aria-live="polite">1850</output> · <span id="atlas-summary" aria-live="polite"></span></p>
   <div class="timeline">
-    <button type="button" id="play" aria-pressed="false">Play</button>
+    <div class="atlas-year-controls">
+      <label for="atlas-year">Year <input type="number" id="atlas-year" min="${Y0}" max="${ATLAS_END}" step="1" value="1850" inputmode="numeric" disabled></label>
+      <button class="btn btn-small btn-ghost" type="button" id="atlas-year-prev" aria-label="Previous year" disabled>←</button>
+      <button class="btn btn-small btn-ghost" type="button" id="atlas-year-next" aria-label="Next year" disabled>→</button>
+      <button class="btn btn-small btn-ghost" type="button" id="play" aria-pressed="false" disabled>Play</button>
+    </div>
     <div class="timeline-track">
-      <label for="year" class="visually-hidden">Year</label>
-      <input type="range" id="year" min="${Y0}" max="${ATLAS_END}" step="1" value="1850">
-      <ol class="ticks" aria-hidden="true">${[1840, 1845, 1850, 1855, 1860, 1865, 1870, 1875, 1880].map((y) => `<li class="${y % 10 ? 'minor' : 'major'}" style="left:${((y - Y0) / (ATLAS_END - Y0)) * 100}%"><span>${y % 10 ? '' : y}</span></li>`).join('')}</ol>
+      <label for="year" class="visually-hidden">Year slider</label>
+      <input type="range" id="year" min="${Y0}" max="${ATLAS_END}" step="1" value="1850" disabled>
+      <ol class="ticks" aria-hidden="true">${[1840, 1850, 1860, 1870, 1880].map((y) => `<li style="left:${((y - Y0) / (ATLAS_END - Y0)) * 100}%"><span>${y}</span></li>`).join('')}</ol>
     </div>
   </div>
+  <p class="map-summary"><output id="year-out" for="year atlas-year">1850</output> · <span id="atlas-summary" role="status">Loading atlas records…</span></p>
+  ${cityNavigator('../')}
+  <details class="map-filter-panel atlas-layers">
+    <summary>Filter map layers</summary>
+    <div class="atlas-layer-groups">
+      <fieldset class="atlas-layer-group">
+        <legend>Congregations by founding rite</legend>
+        <p class="small muted">Each circle represents a congregation.</p>
+        ${Object.entries(VOCAB.rite.concepts).map(([key, [label]]) => `<label><input type="checkbox" name="rite" value="${key}" checked><svg width="15" height="15" aria-hidden="true"><circle cx="7.5" cy="7.5" r="4.5" class="sym sym-${key}"/></svg>${key === 'unknown' ? 'Rite not established' : key === 'unrecorded' ? 'Rite unrecorded' : esc(label)}</label>`).join('')}
+      </fieldset>
+      <fieldset class="atlas-layer-group">
+        <legend>Other records</legend>
+        <p class="small muted">Shown at the city level for the selected year.</p>
+        <label><input type="checkbox" name="layer" value="institution" checked><svg width="15" height="15" aria-hidden="true"><rect x="4" y="4" width="7" height="7" class="sym sym-inst"/></svg>Societies and schools</label>
+        <label><input type="checkbox" name="layer" value="periodical" checked><svg width="15" height="15" aria-hidden="true"><path d="M4.5 3.5h6v8h-6z M6 5.5h3 M6 7.5h3" class="sym sym-press"/></svg>Newspapers and journals</label>
+        <label><input type="checkbox" name="layer" value="event" checked><svg width="15" height="15" aria-hidden="true"><path d="M7.5 4 L12 11.5 L3 11.5Z" class="sym sym-event"/></svg>Events through the selected year</label>
+      </fieldset>
+      <fieldset class="atlas-layer-group">
+        <legend>Sites at street level</legend>
+        <p class="small muted" id="atlas-street-layer-status">Zoom into a city to see these sites.</p>
+        <label><input type="checkbox" name="layer" value="site" checked>${SYM.svg('synagogue', { size: 15 })}Synagogue buildings and other mapped sites</label>
+        <label><input type="checkbox" name="layer" value="cemetery" checked>${SYM.svg('cemetery', { size: 15 })}Cemeteries</label>
+      </fieldset>
+    </div>
+    <button class="btn btn-small btn-ghost" id="atlas-reset-layers" type="button" disabled>Reset layers</button>
+  </details>
   <div class="plate">
     <div id="map" class="atlas-map" role="region" aria-label="Map of Jewish congregations in the United States" data-tiles="${esc(TILES)}"></div>
-    <details class="map-filter-panel atlas-layers"><summary>Rites &amp; layers</summary><fieldset class="map-key">
-      <legend>Explanation</legend>
-      ${Object.entries(VOCAB.rite.concepts).map(([k, [l]]) => `<label><input type="checkbox" name="rite" value="${k}" checked><svg width="14" height="14" aria-hidden="true"><circle cx="7" cy="7" r="4.5" class="sym sym-${k}"/></svg>${l} congregation</label>`).join('')}
-      <label><input type="checkbox" name="layer" value="institution" checked><svg width="14" height="14" aria-hidden="true"><rect x="3" y="3" width="8" height="8" class="sym sym-inst"/></svg>Society or school</label>
-      <label><input type="checkbox" name="layer" value="periodical" checked><svg width="14" height="14" aria-hidden="true"><path d="M3.5 3h7v8h-7z M5 5.5h4 M5 7.5h4" class="sym sym-press"/></svg>Periodical</label>
-      <label><input type="checkbox" name="layer" value="event" checked><svg width="14" height="14" aria-hidden="true"><path d="M7 2.5 L12 11.5 L2 11.5Z" class="sym sym-event"/></svg>Event, to the year shown</label>
-      <p class="key-street">When zoomed into a city:</p>
-      <label><input type="checkbox" name="layer" value="site" checked><span class="f-sym">${SYM.svg('synagogue', { size: 14 })}</span>Synagogues, shops, schools and other sites</label>
-      <label><input type="checkbox" name="layer" value="cemetery" checked><span class="f-sym">${SYM.svg('cemetery', { size: 14 })}</span>Cemetery</label>
-      <p class="key-kinds">${SYM.GROUPS.filter((g) => !['Synagogues', 'Cemeteries', 'Other sites'].includes(g[0])).map((g) => `<span title="${esc(g[0])}">${SYM.svg(g[1][0], { size: 13 })} ${esc(g[0].toLowerCase())}</span>`).join(' ')}</p>
-      <input type="checkbox" name="layer" value="congregation" checked hidden>
-    </fieldset></details>
   </div>
   ${cityGuideContext('../')}
+  <p><a href="#year=1878" id="atlas-report-year">View the 1878 reporting year</a> · <a href="../maps/board-sources/">Map Board source records, including unresolved entries</a></p>
+  <p>${exportButton('atlas-selection', 'Download this atlas selection (JSON)')}</p>
   <details class="gazetteer map-record-list"><summary id="gaz-h">Browse cities on this map</summary>
     <p class="gaz-note">With the number of congregations active in the year shown. Select a city name to zoom directly to its streets and recorded sites.</p>
     <ol id="place-list" class="place-list"></ol>
@@ -2079,24 +2100,33 @@ const surveyName = sv => sv.congregation ? nameOf('congregation', sv.congregatio
 await out('surveys/index.html', layout({ rel:'../', title:'Board of Delegates collections', canonical:`${BASE}surveys/`, current:'surveys/', scripts:[viewExport, 'assets/js/surveys.js'],
   description:'Find, read and compare Board of Delegates manuscript returns, correspondence and published statistics.',
   body:`<div class="wrap survey-directory"><header class="page-head"><p class="kicker">Primary sources · Congregational life</p><h1>Board of Delegates collections</h1><p class="lede">Explore ${surveys.length} source records: manuscript returns and correspondence from 1860–1872, alongside 1878 figures published in <cite>Statistics of the Jews of the United States</cite> in 1880 and the Union of American Hebrew Congregations’ yearly abstracts of member congregations, 1874–1880.</p><p>Start with a community or a source collection. These records document congregations and societies; they are not a complete census. Later records extend beyond the atlas’s main 1840–1870 period.</p></header>
+  <nav class="section-nav" aria-label="Survey tools"><a href="#survey-results">Find a source record</a><a href="#survey-compare">Compare figures</a><a href="#survey-review">Correct names &amp; add Wikidata</a><a href="#survey-downloads">Download data</a></nav>
   <div class="board-overview"><a href="?collection=manuscript#survey-results"><strong>${surveys.filter(sv=>!PUBLISHED_FORMS.has(sv.form)).length}</strong><span>Manuscript returns &amp; letters</span><small>1860–1872 · original responses</small></a><a href="?collection=published#survey-results"><strong>${surveys.filter(sv=>PUBLISHED_FORMS.has(sv.form)).length}</strong><span>Published entries</span><small>1880 statistics · UAHC abstracts 1874–1880</small></a><a href="#survey-review"><strong>Review &amp; reuse</strong><span>Correct names, add Wikidata, or download data</span><small>Keep original wording alongside corrections</small></a></div>
-  <p><a href="https://babel.hathitrust.org/cgi/pt?id=hvd.hnrqec&amp;seq=5">Read the original September 1880 report at HathiTrust</a> · <a href="../source/statistics-jews-us-1880/">Report citation &amp; source notes</a> · <a href="../maps/board-sources/">Map all Board source records</a> · <a href="../atlas/#year=1878">Congregations in 1878</a></p><section class="board-collections"><h2>Browse source collections</h2><ul>${[...new Set(surveys.map(sv=>sv.source))].map(id=>`<li><a href="collections/${id}/">${esc(index.source.get(id).title)}</a> · ${surveys.filter(sv=>sv.source===id).length} records</li>`).join('')}</ul></section><nav class="section-nav" aria-label="Survey tools"><a href="#survey-results">Find a source record</a><a href="#survey-compare">Compare figures</a><a href="#survey-review">Correct names &amp; add Wikidata</a><a href="#survey-downloads">Download data</a></nav>
+  <p><a href="https://babel.hathitrust.org/cgi/pt?id=hvd.hnrqec&amp;seq=5">Read the original September 1880 report at HathiTrust</a> · <a href="../source/statistics-jews-us-1880/">Report citation &amp; source notes</a> · <a href="../maps/board-sources/">Map all Board source records</a> · <a href="../atlas/#year=1878">Congregations in 1878</a></p><details class="board-collections"><summary>Browse source collections</summary><ul>${[...new Set(surveys.map(sv=>sv.source))].map(id=>`<li><a href="collections/${id}/">${esc(index.source.get(id).title)}</a> · ${surveys.filter(sv=>sv.source===id).length} records</li>`).join('')}</ul></details>
   <form id="survey-filters" class="survey-filters" role="search"><label>Search transcriptions<input id="survey-query" type="search" placeholder="Congregation, place, person, or answer"></label><label>Collection<select id="survey-collection"><option value="">All collections</option><option value="manuscript">Manuscript returns &amp; letters</option><option value="published">Published statistics &amp; UAHC abstracts</option></select></label><label>Place<select id="survey-place"><option value="">All places</option>${[...new Set(surveys.map(sv=>sv.place))].sort((a,b)=>placeLabel(a).localeCompare(placeLabel(b))).map(id=>`<option value="${id}">${esc(placeLabel(id))}</option>`).join('')}</select></label><label>Evidence year<select id="survey-year"><option value="">All years</option>${[...new Set(surveys.map(x=>x.date.slice(0,4)))].sort().map(y=>`<option>${y}</option>`).join('')}</select></label><label>Form<select id="survey-form"><option value="">All forms</option>${[...new Set(surveys.map(x=>x.form))].map(f=>`<option value="${esc(f)}">${esc(surveys.find(x=>x.form===f).formLabel)}</option>`).join('')}</select></label><button type="reset" class="btn btn-ghost">Clear filters</button></form>
   <p>${exportButton('survey-selection', 'Download matching transcriptions (JSON)')}</p>
   <p id="survey-count" role="status" aria-live="polite">${surveys.length} source records</p><p id="survey-empty" hidden>No records match. Try another word or clear the filters.</p>
   <section id="survey-results" aria-label="Board source records" class="research-grid">${orderedSurveys.map(sv=>`<article class="research-card" id="survey-${esc(sv.id)}" data-survey="${esc(sv.id)}" data-place="${sv.place}" data-collection="${PUBLISHED_FORMS.has(sv.form) ? 'published' : 'manuscript'}" data-year="${sv.date.slice(0,4)}" data-form="${esc(sv.form)}" data-search="${esc([surveyName(sv),placeLabel(sv.place),sv.nameAsWritten,sv.signed,sv.note,...sv.answers.map(a=>a.question+' '+a.answer),...(sv.officers||[]).map(o=>o.name+' '+o.office)].join(' ').toLowerCase())}"><p class="kicker">${esc(placeLabel(sv.place))}</p><h2><a href="${sv.id}/">${esc(surveyName(sv))}</a></h2><p><span class="board-source-type">${surveyKind(sv)}</span><br>${surveyDateLabel(sv)}</p><p class="small">${esc(sv.locator)}</p><a class="btn btn-ghost" href="${sv.id}/">${PUBLISHED_FORMS.has(sv.form) ? 'Read published entry' : 'Read source record'}</a></article>`).join('')}</section>
   <nav id="survey-pagination" class="board-pagination" aria-label="Result pages" hidden><button type="button" id="survey-prev" class="btn btn-ghost">Previous</button><span id="survey-page" role="status"></span><button type="button" id="survey-next" class="btn btn-ghost">Next</button></nav>
-  <section id="survey-compare"><h2>Compare reported figures</h2><label class="board-measure-control" hidden>Show measures<select id="survey-measures"><option value="membership">Membership &amp; finances</option><option value="education">Schools</option><option value="community">Community estimates &amp; vital statistics</option><option value="all">All measures</option></select></label><p>Membership may mean members or seat holders, depending on the source. Place-level population estimates may repeat across entries: do not add them together. Family counts, membership, pupils, and estimated population are distinct measures.</p><p>Filters above also apply to this table. “—” means no unambiguous numeric value was extracted; it does not mean zero. Different forms ask different questions: read the original answer before comparing figures.</p><div class="table-wrap" tabindex="0" role="region" aria-label="Survey comparison table, scroll horizontally"><table><caption>Figures reported in the selected source records</caption><thead><tr><th scope="col">Congregation</th><th scope="col">Place</th><th scope="col">Date</th>${SURVEY_FIGS.map(([,l])=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${orderedSurveys.map(sv=>`<tr data-survey-row="${sv.id}"><th scope="row"><a href="${sv.id}/">${esc(surveyName(sv))}</a></th><td>${esc(placeLabel(sv.place))}</td><td>${esc(sv.date)}</td>${SURVEY_FIGS.map(([k])=>`<td>${sv.figures?.[k] ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
-  <section id="survey-review" class="research-card"><h2>Review names &amp; add Wikidata</h2><p>Download an editable spreadsheet of the people, congregations, institutions, and places connected to the Board returns. Each row includes its record ID, current name, available source references, and space for your corrections.</p><p><a class="btn" href="../data/board-records-review.csv" download>Download names &amp; Wikidata review CSV</a> <a class="btn btn-ghost" href="../data/board-answers-review.csv" download>Download transcription review CSV</a></p><ol><li>Open the CSV in Excel, Google Sheets, or another spreadsheet app.</li><li>For names and identities, fill in <strong>corrected_name</strong> and <strong>proposed_wikidata</strong> (a QID such as Q123, or a Wikidata item URL). Leave blank to keep the current value.</li><li>Use <strong>review_status</strong> for “reviewed”, “needs discussion”, or “possible duplicate”. Put explanations, proposed merges, or requests to clear a value in <strong>review_notes</strong>, and supporting references in <strong>correction_source</strong>.</li><li>Keep IDs, current values, and snapshot columns unchanged. You may sort rows or return only the rows you reviewed. Save as CSV UTF-8 and send the edited file back to the project team—or attach it in our conversation—for review and incorporation.</li></ol><p class="small">For transcription changes, use the second CSV and fill in <strong>corrected_answer</strong>. Original spellings remain separate from corrected display names. Corrections are reviewed before incorporation; this download does not change the site or Wikidata.</p></section>
+  <section id="survey-compare"><h2>Compare reported figures</h2><label class="board-measure-control" hidden>Show measures<select id="survey-measures"><option value="membership">Membership &amp; finances</option><option value="education">Schools</option><option value="community">Community estimates &amp; vital statistics</option><option value="all">All measures</option></select></label><p>Membership may mean members or seat holders, depending on the source. Place-level population estimates may repeat across entries: do not add them together. Family counts, membership, pupils, and estimated population are distinct measures.</p><p>Filters above also apply to this table. “—” means no unambiguous numeric value was extracted; it does not mean zero. Different forms ask different questions: read the original answer before comparing figures.</p><p>${exportButton('survey-comparison', 'Download this comparison table (JSON)')}</p><div class="table-wrap" tabindex="0" role="region" aria-label="Survey comparison table, scroll horizontally"><table><caption>Figures reported in the selected source records</caption><thead><tr><th scope="col">Congregation</th><th scope="col">Place</th><th scope="col">Date</th>${SURVEY_FIGS.map(([,l])=>`<th scope="col">${l}</th>`).join('')}</tr></thead><tbody>${orderedSurveys.map(sv=>`<tr data-survey-row="${sv.id}"><th scope="row"><a href="${sv.id}/">${esc(surveyName(sv))}</a></th><td>${esc(placeLabel(sv.place))}</td><td>${esc(sv.date)}</td>${SURVEY_FIGS.map(([k])=>`<td>${sv.figures?.[k] ?? '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></section>
+  <section id="survey-review" class="research-card"><h2>Review names &amp; add Wikidata</h2><p>Download an editable spreadsheet of the people, congregations, institutions, and places connected to the Board returns. Each row includes its record ID, current name, available source references, and space for your corrections.</p><p><a class="btn" href="../data/board-records-review.csv" download>Download names &amp; Wikidata review CSV</a> <a class="btn btn-ghost" href="../data/board-answers-review.csv" download>Download transcription review CSV</a></p><ol><li>Open the CSV in Excel, Google Sheets, or another spreadsheet app.</li><li>For names and identities, fill in <strong>corrected_name</strong> and <strong>proposed_wikidata</strong> (a QID such as Q123, or a Wikidata item URL). Leave blank to keep the current value.</li><li>Use <strong>review_status</strong> for “reviewed”, “needs discussion”, or “possible duplicate”. Put explanations, proposed merges, or requests to clear a value in <strong>review_notes</strong>, and supporting references in <strong>correction_source</strong>.</li><li>Keep IDs, current values, and snapshot columns unchanged. You may sort rows or return only the rows you reviewed. Save as CSV UTF-8 and <a href="${projectContact}">contact the Judaica DH team</a> to share the edited file for review.</li></ol><p class="small">For transcription changes, use the second CSV and fill in <strong>corrected_answer</strong>. Original spellings remain separate from corrected display names. Corrections are reviewed before incorporation; this download does not change the site or Wikidata.</p></section>
   <section id="survey-downloads"><h2>Use the survey data</h2><p><a href="../data/roles.csv">People and role evidence (CSV)</a> · <a href="../data/community-mentions.csv">Unreconciled community mentions (CSV)</a></p><p><a href="../data/congregation-organization-reports.csv">Reported organization dates (CSV)</a> · <a href="../data/survey-institution-links.csv">Survey-to-institution links (CSV)</a> · <a href="../database/#type=institutions&amp;category=education">Educational institutions</a></p><p>These downloads include all ${surveys.length} source records, regardless of the filters above. Answers preserve the transcription; [?] marks uncertain readings and blank answers remain blank.</p><ul><li><a href="../data/congregation-surveys.csv" download>Source records and numeric figures (CSV)</a> — dates, places, source references, and extracted figures.</li><li><a href="../data/congregation-survey-answers.csv" download>Every question and answer (CSV)</a> — for searching and comparing the transcribed responses.</li><li><a href="../data/congregation-survey-officers.csv" download>Officers named (CSV)</a> — names, offices, and reading certainty.</li></ul></section></div>` }));
 for (const sourceId of [...new Set(surveys.map(sv=>sv.source))]) {
   const src=index.source.get(sourceId), records=orderedSurveys.filter(sv=>sv.source===sourceId), rel='../../../';
   const years=records.map(sv=>Number(sv.date.slice(0,4)));
+  await out(`surveys/collections/${sourceId}/transcriptions.json`, JSON.stringify({
+    source: uri('source', sourceId), version: cfg.version, built: BUILD_DATE, sourceRevision,
+    license: cfg.license.url, records,
+  }));
   const entities=[...data.congregation.filter(c=>records.some(sv=>sv.congregation===c.id)).map(r=>({type:'congregation',r})),...data.institution.filter(o=>records.some(sv=>(o.surveyIds||[]).includes(sv.id))).map(r=>({type:'institution',r})),...data.person.filter(p=>p.roles.some(role=>records.some(sv=>role.survey===sv.id))).map(r=>({type:'person',r}))];
-  await out(`surveys/collections/${sourceId}/index.html`,layout({rel,title:src.title,canonical:`${BASE}surveys/collections/${sourceId}/`,current:'surveys/',body:`<div class="wrap"><nav class="crumbs"><a href="../../">Board of Delegates collections</a> / Source collection</nav><header class="page-head"><h1>${esc(src.title)}</h1><p>${records.length} source records · evidence dated ${Math.min(...years)}${Math.min(...years)!==Math.max(...years)?`–${Math.max(...years)}`:''}${sourceId==='statistics-jews-us-1880'?' · published September 1880':''}</p><p>${esc(src.note || '')}</p></header><nav class="section-nav" aria-label="Collection tools"><a href="#transcriptions">Read transcriptions</a><a href="#identities">Named entities</a>${src.url?`<a href="${esc(src.url)}">Original source</a>`:''}<a href="${rel}maps/board-sources/#source=${sourceId}&amp;from=${Math.min(...years)}&amp;to=${Math.max(...years)}">Map this collection</a><a href="../../#survey-downloads">Download data</a><a href="../../#survey-review">Correct names &amp; transcriptions</a></nav><p><a href="${rel}source/${sourceId}/">Full source citation</a>. Downloads include all Board collections; use the source column to select this collection.</p><section id="transcriptions"><h2>Transcriptions &amp; scans</h2><ul>${records.map(sv=>`<li><a href="../../${sv.id}/">${esc(sv.nameAsWritten)}</a> · ${link(rel,'place',sv.place,placeLabel(sv.place))} · ${surveyDateLabel(sv)}${sv.image?` · <a href="${esc(sv.image)}">Scan</a>`:''}</li>`).join('')}</ul></section><section id="identities"><h2>Linked people, congregations &amp; institutions</h2><p>Provisional identities retain source spellings and need review.</p><ul>${entities.map(({type,r})=>`<li>${link(rel,type,r.id,r.name)} · ${TYPE_INFO[type].label}</li>`).join('')}</ul></section></div>`}));
+  await out(`surveys/collections/${sourceId}/index.html`,layout({rel,title:src.title,canonical:`${BASE}surveys/collections/${sourceId}/`,current:'surveys/',body:`<div class="wrap"><nav class="crumbs"><a href="../../">Board of Delegates collections</a> / Source collection</nav><header class="page-head"><h1>${esc(src.title)}</h1><p>${records.length} source records · evidence dated ${Math.min(...years)}${Math.min(...years)!==Math.max(...years)?`–${Math.max(...years)}`:''}${sourceId==='statistics-jews-us-1880'?' · published September 1880':''}</p><p>${esc(src.note || '')}</p></header><nav class="section-nav" aria-label="Collection tools"><a href="#transcriptions">Read transcriptions</a><a href="#identities">Named entities</a>${src.url?`<a href="${esc(src.url)}">Original source</a>`:''}<a href="${rel}maps/board-sources/#source=${sourceId}&amp;from=${Math.min(...years)}&amp;to=${Math.max(...years)}">Map this collection</a><a href="transcriptions.json" download>Download this collection (JSON)</a><a href="../../#survey-review">Correct names &amp; transcriptions</a></nav><p><a href="${rel}source/${sourceId}/">Full source citation</a> · <a href="../../#survey-downloads">All survey downloads</a></p><section id="transcriptions"><h2>Transcriptions &amp; scans</h2><ul>${records.map(sv=>`<li><a href="../../${sv.id}/">${esc(sv.nameAsWritten)}</a> · ${link(rel,'place',sv.place,placeLabel(sv.place))} · ${surveyDateLabel(sv)}${sv.image?` · <a href="${esc(sv.image)}">Scan</a>`:''}</li>`).join('')}</ul></section><section id="identities"><h2>Linked people, congregations &amp; institutions</h2><p>Provisional identities retain source spellings and need review.</p><ul>${entities.map(({type,r})=>`<li>${link(rel,type,r.id,r.name)} · ${TYPE_INFO[type].label}</li>`).join('')}</ul></section></div>`}));
 }
 for (const sv of orderedSurveys) {
   const rel='../../', src=index.source.get(sv.source);
+  await out(`surveys/${sv.id}/transcription.json`, JSON.stringify({
+    source: uri('source', sv.source), version: cfg.version, built: BUILD_DATE, sourceRevision,
+    license: cfg.license.url, record: sv,
+  }));
   await out(`surveys/${sv.id}/index.jsonld`, JSON.stringify({'@context':CONTEXT,...surveyNode(sv)},null,2));
   const related=orderedSurveys.filter(other=>other.id!==sv.id && (sv.congregation ? other.congregation===sv.congregation : other.place===sv.place));
   const people=data.person.filter(p=>(p.surveyIds || []).includes(sv.id));
@@ -2108,7 +2138,7 @@ for (const sv of orderedSurveys) {
     <section><h2>${PUBLISHED_FORMS.has(sv.form) ? 'Transcribed table entry' : 'Transcription'}</h2><p class="small">Name as written: <strong>${esc(sv.nameAsWritten)}</strong>. Blank responses remain blank; [?] marks an uncertain reading.</p><dl class="facts survey-answers">${sv.answers.map(a=>`<div id="answer-${esc(a.q)}"><dt>${esc(a.question)}</dt><dd>${a.answer ? esc(a.answer) : '<span class="muted">No answer recorded</span>'}</dd></div>`).join('')}</dl>${sv.signed ? `<p><strong>Signed:</strong> ${esc(sv.signed)}</p>` : ''}</section></div>
     <section id="source-context" class="board-context"><h2>Source &amp; interpretation</h2><p>${link(rel,'source',sv.source,src?.title || sv.source)} · ${esc(sv.locator)}</p><p>${sv.form==='statistics-1880' ? 'These are figures for 1878 printed in the 1880 compilation, not a dated manuscript return. Members or seat holders follow the printed column definition. Population estimates concern the place and must not be summed across its entries.' : sv.form==='uahc-abstract' ? 'This is a row in the annual abstract of member congregations printed in the Proceedings of the Union of American Hebrew Congregations. It shows that the congregation reported to the Union that year and names the officers printed for it; it does not date anyone’s term of office.' : 'This record preserves a dated return or letter. Report dates do not establish founding dates or the beginning and end of a person’s tenure.'}</p>${sv.note ? `<p>${esc(sv.note)}</p>` : ''}${sv.integrationNote ? `<p><strong>Identification:</strong> ${esc(sv.integrationNote)}</p>` : ''}<p class="small">Display names and linked identities are editorial identifications; the transcription above retains the source wording.</p></section>
     <section id="linked-records"><h2>People &amp; institutions</h2>${people.length ? `<ul class="board-linked-list">${people.map(p=>`<li>${link(rel,'person',p.id,p.name)}${p.roles.filter(r=>r.survey===sv.id).map(r=>`<p class="small">${esc(r.role)} · ${esc(orgLike(r.org)?.name || r.org)}${r.readingCertainty ? ` · name reading: ${esc(r.readingCertainty)}` : ''}</p>`).join('')}</li>`).join('')}</ul>` : '<p>No person records have been linked to this source yet.</p>'}${sv.officers?.length ? `<details><summary>Names and offices transcribed from this source</summary><ul>${sv.officers.map(o=>`<li>${esc(o.name)} — ${esc(o.office)} (${esc(o.certainty)} reading)</li>`).join('')}</ul></details>` : ''}${institutions.length ? `<h3>Institution records</h3><ul>${institutions.map(o=>`<li>${link(rel,'institution',o.id,o.name)}</li>`).join('')}</ul>` : ''}${communityMentions.filter(m=>m.survey===sv.id).map(m=>`<p><strong>${m.guide?`<a href="${rel}city/${m.guide}/#place-references">${esc(m.placeAsWritten)}</a>`:esc(m.placeAsWritten)}</strong>: ${esc(m.answer)} <span class="muted">${esc(m.status)}.</span></p>`).join('')}</section>
-    <section id="related-returns"><h2>${sv.congregation ? 'Other records linked to this congregation' : 'Other records from this place'}</h2>${related.length ? `<ul>${related.map(other=>`<li><a href="../${other.id}/">${esc(surveyName(other))} · ${surveyDateLabel(other)} · ${surveyKind(other)}</a></li>`).join('')}</ul>` : '<p>No other records are linked here yet.</p>'}<p><a href="../?place=${sv.place}#survey-results">Browse this place in the collection</a> · <a href="../#survey-downloads">Download source data</a> · <a href="../#survey-review">Correct a name or transcription</a></p></section></div>`}));
+    <section id="related-returns"><h2>${sv.congregation ? 'Other records linked to this congregation' : 'Other records from this place'}</h2>${related.length ? `<ul>${related.map(other=>`<li><a href="../${other.id}/">${esc(surveyName(other))} · ${surveyDateLabel(other)} · ${surveyKind(other)}</a></li>`).join('')}</ul>` : '<p>No other records are linked here yet.</p>'}<p><a href="../?place=${sv.place}#survey-results">Browse this place in the collection</a> · <a href="transcription.json" download>Download this transcription (JSON)</a> · <a href="index.jsonld" download>Linked data (JSON-LD)</a> · <a href="../#survey-review">Correct a name or transcription</a></p></section></div>`}));
 }
 
 // Browse (no-JS, crawlable list of everything)
@@ -2138,7 +2168,7 @@ for (const [f, mt, title] of DISTS) distRows.push(`<tr><td><a href="../data/${f}
 
 await out('datasets/index.html', layout({ rel: '../', title: 'Datasets', canonical: `${BASE}datasets/`, current: 'datasets/',
   description: 'Download the Kehillot data as JSON-LD, N-Triples, CSV with CSVW metadata, GeoJSON and Linked Places Format.',
-  jsonld: catalog, scripts:['assets/js/profile-directory.js'],
+  jsonld: catalog, scripts:[viewExport, 'assets/js/profile-directory.js'],
   body: `<div class="wrap prose-wide data-portal">
   <h1>Open data</h1>
   <p class="lede">Kehillot’s curated data is licensed under <a href="${cfg.license.url}" rel="license">${esc(cfg.license.name)}</a>. Version ${cfg.version}, built ${BUILD_DATE}: ${graph.length} entities, ${triples.length.toLocaleString('en-US')} triples.</p>
@@ -2151,7 +2181,9 @@ await out('datasets/index.html', layout({ rel: '../', title: 'Datasets', canonic
   <h2>Datasets</h2>
   ${datasetLinks}
   <h2 id="download-files">All files and formats</h2>
+  <p>See the <a href="fair/">FAIR assessment and preservation status</a> for what the project publishes and retains.</p>
   <p>For a reproducible citation, save the files you used with the <a href="../data/export-manifest.json" download>export manifest</a> and cite the dataset version and the file’s SHA-256 checksum. This build’s export fingerprint is <code class="export-fingerprint">${exportFingerprint}</code>.</p>
+  ${sourceRevision ? `<p>Source revisions for this build: <a href="https://github.com/${esc(cfg.contribute.repo)}/tree/${sourceRevision}">Kehillot ${sourceRevision.slice(0, 12)}</a>${listsExplorer ? ` · <a href="${esc(listsExplorer.source.revisionUrl)}">Lists Explorer ${esc(listsExplorer.source.revision.slice(0, 12))}</a>` : ''}.</p>` : ''}
   <p>The subscriber export includes provisional person profiles and their subscription evidence. Each profile uses its publication and source UUID for a persistent identifier. The subscription cites the deposit DOI and links the recorded locality when available. Repeated names remain separate pending identity review. Cite the deposit as well as the Kehillot profile when reusing these records.</p><div class="table-wrap"><table class="files"><thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col">Media type</th><th scope="col">Size</th></tr></thead><tbody>${distRows.join('')}</tbody></table></div>
   <h2 id="data-documentation">Data documentation</h2><p><a href="../identifiers/">Persistent identifier policy and lifecycle</a> · <a href="../about/#cite">Citing and reusing data</a></p><p><a href="../data/identifier-registry.csv" download>Persistent identifier registry (CSV)</a> · <a href="../data/identifier-registry.jsonld" download>Identifier equivalences (JSON-LD)</a>. Curated records have opaque identifiers; provisional subscriber profiles use the publication and source UUID. Both retain their existing hash URIs. Existing graph identifiers remain unchanged for compatibility.</p>
   <p><a href="../data/csv-metadata.json">CSVW data dictionary</a> · <a href="../vocab/">Vocabulary and schema</a> · <a href="../context.jsonld">JSON-LD context</a> · <a href="../about/#cite">Licensing and citation</a></p>
@@ -2169,7 +2201,7 @@ await out('datasets/index.html', layout({ rel: '../', title: 'Datasets', canonic
   </ul>
   <p><a href="../sources/occident/">Occident article catalogue (1843–1853)</a> · <a href="../data/evidence.json">Claim evidence (JSON)</a> · <a href="../data/evidence.jsonld">Claim evidence (JSON-LD)</a></p>
   <h2>Example: load into Python</h2>
-<pre><code>import pandas as pd
+<pre tabindex="0" role="region" aria-label="Python example"><code>import pandas as pd
 base = "${esc(BASE)}data/"
 congs = pd.read_csv(base + "congregations.csv")
 places = pd.read_csv(base + "places.csv")
@@ -2177,13 +2209,38 @@ congs.merge(places, left_on="place", right_on="id", suffixes=("", "_place")) \\
      .groupby("region").size()</code></pre>
   <h2>Example: SPARQL over the dump</h2>
   <p>Load <code>kehillot.nt</code> into any triple store (e.g. Apache Jena, Oxigraph, GraphDB) and run:</p>
-<pre><code>PREFIX schema: &lt;https://schema.org/&gt;
+<pre tabindex="0" role="region" aria-label="SPARQL example"><code>PREFIX schema: &lt;https://schema.org/&gt;
 PREFIX kh: &lt;${esc(BASE)}vocab/#&gt;
 SELECT ?name ?founded ?city WHERE {
   ?c a kh:Congregation ; schema:name ?name ; schema:foundingDate ?founded ;
      kh:rite kh:rite-reform ; schema:location/schema:name ?city .
 } ORDER BY ?founded</code></pre>
 </div>` }));
+
+const fairAssessment = [
+  ['F1', 'Persistent identifiers', 'Implemented for curated records and provisional subscriber profiles', '<a href="../../identifiers/">Identifier policy</a> and <a href="../../data/identifier-registry.csv">registry</a>. The dataset and its subcollections have HTTPS identifiers. The resolver depends on the project’s Pages hosting.'],
+  ['F2–F3', 'Descriptive metadata and identifiers', 'Implemented', '<a href="../../data/catalog.jsonld">Machine-readable catalogue</a> and dataset landing pages describe coverage, distributions, license, and identity. Curated records identify entities and profile pages separately.'],
+  ['F4', 'Indexing and discovery', 'Implemented on the site', '<a href="../../database/">Record search</a>, <a href="../../sitemap.xml">sitemap</a>, and schema.org metadata support local discovery and external harvesting. External indexing coverage varies.'],
+  ['A1–A1.2', 'Standard retrieval and access', 'Implemented for public project data', 'Profiles and listed downloads are available over HTTPS without login. External scans and images follow the holding institution’s access terms.'],
+  ['A2', 'Metadata after withdrawal', 'Partial', 'Retired persistent identifiers retain a status page and JSON-LD. Long-term access to metadata if the site or its hosting is withdrawn still needs a preservation arrangement.'],
+  ['I1', 'Shared machine-readable formats', 'Implemented', '<a href="../../data/complete-graph.nt">RDF</a>, JSON-LD, <a href="../../data/csv-metadata.json">CSVW</a>, GeoJSON, and Linked Places Format support reuse in common tools.'],
+  ['I2', 'Published vocabularies', 'Implemented with local terms', 'The <a href="../../vocab/">project vocabulary</a> publishes definitions and a SKOS representation alongside terms from Schema.org, Dublin Core, DCAT, and VoID.'],
+  ['I3', 'Qualified links', 'Implemented where documented', 'Relationships connect records to source citations and dated observations. The graph includes reviewed Wikidata links and cites source deposits by DOI. Some identities and place references await review.'],
+  ['R1', 'Metadata for reuse', 'Implemented with varying evidence coverage', 'Record and dataset pages describe date, place, sources, and uncertainty where recorded. The <a href="../../about/#method">methodology</a> describes evidence coverage.'],
+  ['R1.1', 'Reuse terms', 'Implemented', 'Kehillot’s curated data is CC BY 4.0. <a href="../#data-documentation">Reuse documentation</a> and item-level rights identify terms for linked material.'],
+  ['R1.2', 'Provenance and reproducible citation', 'Partial', '<a href="../../data/evidence.jsonld">Claim evidence</a>, source locators, subscriber deposit DOIs, and the <a href="../../data/export-manifest.json">export manifest</a> document the current release. Keep the files and manifest you cite. Earlier generated files still need an immutable archive.'],
+  ['R1.3', 'Community standards', 'Implemented across core exports', 'RDF, SKOS, CSVW, Linked Places Format, and GeoJSON support reuse in linked data, spreadsheet, gazetteer, and GIS tools. <a href="../../contribute/">The contribution desk</a> explains how to propose source-based corrections and additions.'],
+];
+await out('datasets/fair/index.html', layout({
+  rel: '../../', title: 'FAIR data assessment', current: 'datasets/', canonical: `${BASE}datasets/fair/`,
+  description: 'Findability, accessibility, interoperability, and reusability of Kehillot data.',
+  body: `<article class="wrap"><h1>FAIR data assessment</h1>
+  <p class="lede">Kehillot’s self-assessment covers the data and metadata it publishes, including the curated graph and source-derived exports.</p>
+  <p>Version ${esc(cfg.version)} · Site build ${BUILD_DATE}. Based on the <a href="https://www.gofair.foundation/fair-principles">FAIR Guiding Principles</a> and the <a href="https://www.rd-alliance.org/system/files/FAIR%20Data%20Maturity%20Model_%20specification%20and%20guidelines_v1.00.pdf">Research Data Alliance maturity model</a>.</p>
+  <div class="table-wrap" tabindex="0" role="region" aria-label="FAIR assessment table"><table><thead><tr><th scope="col">Principle</th><th scope="col">Status</th><th scope="col">Evidence and gaps</th></tr></thead><tbody>
+  ${fairAssessment.map(([id, name, status, evidence]) => `<tr><th scope="row">${id} · ${name}</th><td>${status}</td><td>${evidence}</td></tr>`).join('')}
+  </tbody></table></div><p><a href="../">Open data and downloads</a> · <a href="../../about/#cite">How to cite</a></p></article>`,
+}));
 
 const contributionEndpoint = cfg.contribute.endpoint || '';
 if (contributionEndpoint && !/^https:\/\//.test(contributionEndpoint)) throw new Error('contribute.endpoint must be an HTTPS form submission endpoint');
@@ -2192,6 +2249,7 @@ await out('contribute/index.html', layout({ rel: '../', title: 'Contribution des
   body: `<div class="wrap contribution-page"><header class="contribution-intro"><p class="kicker">Research contributions</p><h1>Contribute to<br><em>Kehillot.</em></h1><p class="lede">Suggest an addition, correct a record, or help locate a historical address. Include a source so an editor can check the evidence.</p></header>
   <div class="contribution-grid"><form id="contribution-form" class="contribution-form" ${contributionEndpoint ? `action="${esc(contributionEndpoint)}" method="POST"` : ''} data-delivery="${contributionEndpoint ? 'online' : 'download'}">
         <p class="delivery-note">${contributionEndpoint ? 'Your suggestion will be sent to the project’s configured form inbox for editorial review. It will not be published automatically.' : 'Online delivery is not connected yet. You can download your suggestion as a text file to share with an editor. Downloading does not send it to the project.'}</p>
+    ${contributionEndpoint ? '' : `<p class="small">After downloading, use the <a href="${projectContact}">Judaica DH contact page</a> to share your suggestion with the project team.</p>`}
     <p class="kicker">The contribution desk · No GitHub account needed</p><h2>What have you found?</h2>
     <label for="contribution-type">I would like to</label><select id="contribution-type" name="type" required><option value="add-site">Add another place or building</option><option value="synagogue">Add a synagogue building</option><option value="education">Add a school or educational institution</option><option value="matzah-bakery">Add a matzah bakery</option><option value="lodging">Add a hotel or boarding house</option><option value="kosher-restaurant">Add a kosher restaurant</option><option value="business">Add a Jewish-owned business</option><option value="bookstore">Add a bookstore</option><option value="add-institution">Add another institution or society</option><option value="add-periodical">Add a periodical</option><option value="add-event">Add an event</option><option value="add-cemetery">Add a cemetery</option><option value="add-person">Add a person</option><option value="add-congregation">Add a congregation</option><option value="evidence">Add evidence for a date or location</option><option value="correction">Correct a record</option><option value="location">Locate a historical place</option></select>
     <label for="record">Page or record <span class="muted">(for corrections or evidence)</span></label><input id="record" name="record" type="url" placeholder="https://…">
@@ -2362,7 +2420,7 @@ for (const c of collections) {
 }
 const collectionListLD={'@context':'https://schema.org','@type':'CollectionPage','@id':`${BASE}collections/`,name:'Pictures & archives',hasPart:collections.map(c=>({'@id':collectionUri(c.id)}))};
 await out('collections/index.jsonld',JSON.stringify(collectionListLD,null,2));
-await out('collections/index.html',layout({rel:'../',title:'Pictures & archives',description:'Browse photographs, family papers, synagogue records and business documents, with original captions and rights information.',canonical:`${BASE}collections/`,alternate:'index.jsonld',jsonld:collectionListLD,current:'sources/',scripts:['assets/js/collections.js'],body:`<div class="wrap"><header class="page-head"><p class="kicker">Source collections</p><h1>Pictures &amp; archives</h1><p class="lede">Photographs, synagogue records, family papers and business documents from the Magnes Collection.</p><p>Some objects date from 1840–1870; others are later records or photographs that help document these communities. Check the date and rights on each item.</p></header><label for="collection-search">Find a collection, city or subject</label><input id="collection-search" type="search" placeholder="Try Nevada City, invoices, or synagogue"><p id="collection-count" class="small" role="status">${collections.length} collections</p><ul class="collection-grid">${collections.map(c=>`<li class="collection-card" data-collection-search="${esc([c.metadata.title,c.summary,c.contextLabel,...(c.cityGuides||[]).map(id=>ALL_GUIDES.get(id))].join(' ').toLowerCase())}">${c.items[0] ? `<a href="${c.id}/" tabindex="-1" aria-hidden="true"><img src="${esc(c.items[0].image.thumb)}" alt="" loading="lazy" width="110" height="100"></a>` : ''}<div><h2><a href="${c.id}/">${esc(c.metadata.title)}</a></h2><p class="small">${esc(c.contextLabel || 'Source photographs and documents')} · ${c.items.length} ${c.items.length === 1 ? 'item' : 'items'}</p></div></li>`).join('')}</ul><p class="small"><a href="../database/#type=media">Search individual pictures and documents →</a></p></div>`}));
+await out('collections/index.html',layout({rel:'../',title:'Pictures & archives',description:'Browse photographs, family papers, synagogue records and business documents, with original captions and rights information.',canonical:`${BASE}collections/`,alternate:'index.jsonld',jsonld:collectionListLD,current:'sources/',scripts:[viewExport, 'assets/js/collections.js'],body:`<div class="wrap"><header class="page-head"><p class="kicker">Source collections</p><h1>Pictures &amp; archives</h1><p class="lede">Photographs, synagogue records, family papers and business documents from the Magnes Collection.</p><p>Some objects date from 1840–1870; others are later records or photographs that help document these communities. Check the date and rights on each item.</p></header><label for="collection-search">Find a collection, city or subject</label><input id="collection-search" type="search" placeholder="Try Nevada City, invoices, or synagogue"><p id="collection-count" class="small" role="status">${collections.length} collections</p><p>${exportButton('collection-selection', 'Download matching collection metadata (JSON)')}</p><ul class="collection-grid">${collections.map(c=>`<li class="collection-card" data-source="${esc(c.url)}" data-holder="${esc(c.holder)}" data-items="${c.items.length}" data-collection-search="${esc([c.metadata.title,c.summary,c.contextLabel,...(c.cityGuides||[]).map(id=>ALL_GUIDES.get(id))].join(' ').toLowerCase())}">${c.items[0] ? `<a href="${c.id}/" tabindex="-1" aria-hidden="true"><img src="${esc(c.items[0].image.thumb)}" alt="" loading="lazy" width="110" height="100"></a>` : ''}<div><h2><a href="${c.id}/">${esc(c.metadata.title)}</a></h2><p class="small">${esc(c.contextLabel || 'Source photographs and documents')} · ${c.items.length} ${c.items.length === 1 ? 'item' : 'items'}</p></div></li>`).join('')}</ul><p class="small"><a href="../database/#type=media">Search individual pictures and documents →</a></p></div>`}));
 
 for (const m of MEDIA) {
   const rel = '../../';
@@ -2627,13 +2685,28 @@ for (const place of READ_PLACES.filter(p => !p.own)) {
   const rel = '../../';
   const papers = Object.keys(place.keys);
   const label = [place.name, place.state || place.country].filter(Boolean).join(', ');
-  const rows = papers.map(paper => {
+  const subscriptions = papers.map(paper => {
     const R = READERS[paper], key = place.keys[paper];
     const sourcePlace = R.places.find(p => p.k === key);
     const subs = R.subs.filter(s => s[1] === key).sort((a,b)=>(a[2]||0)-(b[2]||0) || String(a[0]).localeCompare(String(b[0])));
+    return {paper, sourcePlace, subs};
+  });
+  const rows = subscriptions.map(({paper, sourcePlace, subs}) => {
     return `<section><h2>${link(rel, 'periodical', paper, nameOf('periodical',paper))}</h2><p>${sourcePlace.n.toLocaleString('en-US')} subscriptions recorded in this locality. Counts represent entries in the source lists, not necessarily distinct people.</p><details class="subs"><summary>List the subscribers (${subs.length})</summary><ol class="subs-list">${subs.map(s=>`<li>${subscriberName(rel, paper, s)} <span class="muted">${s[2] || 'undated'}${s[3] && s[3] !== 'I' ? ` · ${esc(TYPE_LABEL[s[3]] || s[3])}` : ''}</span></li>`).join('')}</ol></details>${datasetFor(paper) ? `<p class="small">Source: ${dsCitation(datasetFor(paper))}</p>` : ''}</section>`;
   }).join('');
   const cityPage = `${BASE}city/${place.cityId}/`;
+  await out(`city/${place.cityId}/subscriptions.json`, JSON.stringify({
+    locality: `${cityPage}#locality`, version: cfg.version, built: BUILD_DATE, sourceRevision, license: cfg.license.url,
+    publications: subscriptions.map(({paper, sourcePlace, subs}) => ({
+      periodical: uri('periodical', paper), source: datasetFor(paper)?.doiUrl, sourceLocality: sourcePlace.k,
+      recordedCount: sourcePlace.n,
+      entries: subs.map(row => {
+        const [name,,year,kind,sourceRow] = row;
+        return {name, year: year || null, kind, sourceRow,
+          person: isNamedIndividual(row) ? `${BASE}${subscriberPath(paper, sourceRow)}#this` : undefined};
+      }),
+    })),
+  }));
   const localityLD = { '@context':'https://schema.org', '@graph': [
     {'@id':cityPage,'@type':'WebPage',name:label,url:cityPage,about:{'@id':`${cityPage}#locality`},citation:papers.map(p=>datasetFor(p)?.doiUrl).filter(Boolean)},
     {'@id':`${cityPage}#locality`,'@type':'Place',name:place.name,description:'Locality identified in the source subscriber lists; coordinates identify the locality, not subscriber addresses.',
@@ -2645,6 +2718,7 @@ for (const place of READ_PLACES.filter(p => !p.own)) {
     description: `Jewish newspaper subscribers recorded in ${label}, with names, dates and source datasets.`,
     styles: ['assets/vendor/leaflet/leaflet.css'], scripts: ['assets/vendor/leaflet/leaflet.js', 'assets/js/subscriber-city.js'],
     body: `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${rel}cities/">Cities and towns</a></li><li aria-current="page">${esc(place.name)}</li></ol></nav><header class="city-head" id="locality"><p class="kicker">Place guide · subscription evidence</p><h1>${esc(place.name)}</h1><p class="lede">${esc(place.state || '')}${place.state && place.country ? ' · ' : ''}${esc(place.country || '')}</p><p>${subscriptionCount(place).toLocaleString('en-US')} subscriptions across ${papers.length} newspaper${papers.length === 1 ? '' : 's'}.</p></header>
+    <p><a href="subscriptions.json" download>Download subscriptions for this locality (JSON)</a> · <a href="index.jsonld" download>Download place data (JSON-LD)</a></p>
     <div class="plate"><div id="subscriber-city-map" class="city-map subscriber-city-map" role="region" aria-label="Street map of ${esc(label)}"></div></div><p class="section-note">The marker identifies the locality recorded in the source, not a subscriber’s home or business address. Modern streets and optional terrain relief show today’s geography. No congregation or institution is inferred from a subscription.</p>
     <p class="cta"><a class="btn btn-small btn-ghost" href="${rel}contribute/?type=location&amp;record=${encodeURIComponent(`${BASE}city/${place.cityId}/`)}&amp;title=${encodeURIComponent(place.name)}&amp;place=${encodeURIComponent(label)}&amp;lat=${place.lat}&amp;lon=${place.lon}">Help locate a historical address ↗</a><a class="btn btn-small" href="${rel}subscribers/#place=${encodeURIComponent(place.k)}">See this place on the subscriber map ↗</a><a class="btn btn-small btn-ghost" href="${esc(suggestUrl('add-site',{title:`[Place] ${place.name}`}))}">Add a sourced local site</a></p>
     <details class="research-profile"><summary>Research profile · evidence &amp; gaps</summary><div class="profile-content"><p>This locality is documented by the subscriber lists cited below. Subscription years identify entries in those lists, not a person’s complete residence history.</p><p>${data.place.some(p=>p.subscriberLocality===place.k) ? `<a href="${rel}city/${data.place.find(p=>p.subscriberLocality===place.k).id}/">Explore the connected city guide and institutional records →</a>` : "Congregations, institutions and specific subscriber addresses are not yet linked to this locality in Kehillot."} The map point identifies a locality center; it is not evidence for a home or business location.</p><a href="${rel}sources/occident/?q=${encodeURIComponent(place.name)}">Find reading leads in the Occident archive →</a></div></details>${placeReferences(rel,place.cityId)}${cityCollections(place.cityId,rel)}${rows}${place.qid ? `<p class="small">Source locality identifier: <a href="https://www.wikidata.org/wiki/${esc(place.qid)}">${esc(place.qid)}</a>.</p>` : ''}</div>
@@ -2664,7 +2738,7 @@ const archiveLD={'@context':'https://schema.org','@graph':[
 ]};
 await out('sources/occident/index.jsonld',JSON.stringify(archiveLD,null,2));
 await out('data/occident-articles.json',JSON.stringify(occidentArchive,null,2));
-await out('sources/occident/index.html',layout({rel:'../../',title:'Read the Occident',description:'Search article titles from ten Occident volume indexes, 1843–1853, with links to original reports.',canonical:archivePage,current:'newspapers/',alternate:'index.jsonld',jsonld:archiveLD,scripts:['assets/js/occident-archive.js'],body:`<div class="wrap archive-page"><nav class="crumbs"><a href="../../newspapers/">Newspapers</a> / Occident article index</nav><header><p class="kicker">Primary sources · article index</p><h1>Read the Occident</h1><p class="lede">Explore ${occidentArchive.articles.length.toLocaleString('en-US')} article links from the ten volume indexes linked by <a href="${esc(occidentArchive.source)}">TheOccident.com</a>.</p><p>Coverage: April 1843–March 1853. This catalogue imports article links and their labels, not full text or the complete 1843–1868 run. See the <a href="review/">institution review and remaining research leads →</a></p><p>Issue months come from archive paths; publication dates may differ from the events described.</p></header><label for="archive-search">Find a city, person, institution or subject in article titles</label><input type="search" id="archive-search" placeholder="Try Philadelphia, school, or Buffalo"><p id="archive-status" class="small" role="status" aria-live="polite"></p>${Array.from({length:10},(_,i)=>i+1).map(v=>`<details class="archive-volume"><summary>Volume ${v} · ${1842+v}–${1843+v}</summary><ul>${occidentArchive.articles.filter(a=>a.volume===v).map(a=>`<li id="article-${a.id}" data-article-title="${esc(a.title.toLowerCase())}"><a href="${esc(a.url)}">${esc(a.title)}</a> <span class="small muted">${a.date}</span></li>`).join('')}</ul></details>`).join('')}<p class="small">Titles follow the archive’s link labels, including abbreviated headings. Imported ${esc(occidentArchive.imported)}. Transcriptions remain with the Jewish-American History Documentation Foundation. Some archive links use HTTP because its HTTPS certificate could not be verified during import.</p><p><a href="../../data/occident-articles.json">Download article metadata (JSON)</a> · <a href="index.jsonld">Linked data (JSON-LD)</a></p></div>`}));
+await out('sources/occident/index.html',layout({rel:'../../',title:'Read the Occident',description:'Search article titles from ten Occident volume indexes, 1843–1853, with links to original reports.',canonical:archivePage,current:'newspapers/',alternate:'index.jsonld',jsonld:archiveLD,scripts:[viewExport, 'assets/js/occident-archive.js'],body:`<div class="wrap archive-page"><nav class="crumbs"><a href="../../newspapers/">Newspapers</a> / Occident article index</nav><header><p class="kicker">Primary sources · article index</p><h1>Read the Occident</h1><p class="lede">Explore ${occidentArchive.articles.length.toLocaleString('en-US')} article links from the ten volume indexes linked by <a href="${esc(occidentArchive.source)}">TheOccident.com</a>.</p><p>Coverage: April 1843–March 1853. This catalogue imports article links and their labels, not full text or the complete 1843–1868 run. See the <a href="review/">institution review and remaining research leads →</a></p><p>Issue months come from archive paths; publication dates may differ from the events described.</p></header><label for="archive-search">Find a city, person, institution or subject in article titles</label><input type="search" id="archive-search" placeholder="Try Philadelphia, school, or Buffalo"><p id="archive-status" class="small" role="status" aria-live="polite"></p><p>${exportButton('article-selection', 'Download matching article metadata (JSON)')}</p>${Array.from({length:10},(_,i)=>i+1).map(v=>`<details class="archive-volume"><summary>Volume ${v} · ${1842+v}–${1843+v}</summary><ul>${occidentArchive.articles.filter(a=>a.volume===v).map(a=>`<li id="article-${a.id}" data-article-title="${esc(a.title.toLowerCase())}" data-date="${esc(a.date)}" data-volume="${a.volume}" data-index="${esc(a.indexUrl)}"><a href="${esc(a.url)}">${esc(a.title)}</a> <span class="small muted">${a.date}</span></li>`).join('')}</ul></details>`).join('')}<p class="small">Titles follow the archive’s link labels, including abbreviated headings. Imported ${esc(occidentArchive.imported)}. Transcriptions remain with the Jewish-American History Documentation Foundation. Some archive links use HTTP because its HTTPS certificate could not be verified during import.</p><p><a href="../../data/occident-articles.json">Download article metadata (JSON)</a> · <a href="index.jsonld">Linked data (JSON-LD)</a></p></div>`}));
 
 const unresolvedPlaces=data.advertisement.filter(a=>!a.place && !a.locality);
 for(const ad of unresolvedPlaces){
@@ -2682,13 +2756,13 @@ const cityCards = CITY_IDS.map((id) => {
 }).sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name));
 await out('cities/index.html', layout({ rel: '../', title: 'City guides', canonical: `${BASE}cities/`, current: 'cities/',
   description: 'Explore Jewish sites city by city: synagogues, cemeteries and other places on street maps, with pictures and documents from libraries and museums.',
-  scripts: ['assets/js/city-directory.js'],
+  scripts: [viewExport, 'assets/js/city-directory.js'],
   body: `<div class="wrap"><h1>Communities</h1>
   <p class="lede">Search across community records, newspaper subscription localities, and unresolved place references. Each identified place has a guide; uncertain or unnamed references remain visible as source evidence. Subscriptions are not counts of readers.</p>
   <nav class="record-actions" aria-label="Community research options"><a href="#all-places">Browse all places</a><a href="../maps/all/">Map recorded places</a><a href="../subscribers/">Explore subscription localities</a></nav><form id="guide-open-form" class="guide-open-form"><label for="guide-city">Which city?</label><div><input id="guide-city" type="search" list="guide-city-choices" placeholder="New York, Cincinnati, San Francisco…" required autocomplete="off" disabled><datalist id="guide-city-choices"></datalist><button class="btn" type="submit" disabled>Open city guide ↗</button></div><p id="guide-open-status" class="small" role="status" aria-live="polite">Choose from all recorded cities and subscriber localities.</p><ul id="guide-matches" class="guide-matches" hidden></ul></form>
 
 
-  <section class="locality-directory" id="all-places"><h2>All places &amp; source references</h2><label for="locality-search">Find a city, town, state, or country</label><input id="locality-search" type="search" placeholder="Search all recorded places…" autocomplete="off"><p id="locality-count" role="status">${data.place.length + READ_PLACES.filter(isSeparateLocality).length} places</p>
+  <section class="locality-directory" id="all-places"><h2>All places &amp; source references</h2><label for="locality-search">Find a city, town, state, or country</label><input id="locality-search" type="search" placeholder="Search all recorded places…" autocomplete="off"><p id="locality-count" role="status">${data.place.length + READ_PLACES.filter(isSeparateLocality).length} places</p><p>${exportButton('locality-selection', 'Download matching places and references (JSON)')}</p>
   <div class="table-wrap"><table id="locality-table"><thead><tr><th scope="col">Place</th><th scope="col">State or country</th><th scope="col">Evidence recorded</th></tr></thead><tbody>
   ${[...data.place.map(p=>({id:p.id,name:p.name,region:p.state,sites:(siteByPlace.get(p.id)||[]).length+(cemByPlace.get(p.id)||[]).length, subscriptions:readersFor(p.id).reduce((n,x)=>n+x.n,0),guide:CITY_IDS.includes(p.id)})),...READ_PLACES.filter(isSeparateLocality).map(p=>({id:p.cityId,name:p.name,region:[p.state,p.country].filter(Boolean).join(' · '),sites:0,subscriptions:subscriptionCount(p),guide:true}))].sort((a,b)=>a.name.localeCompare(b.name)||a.region.localeCompare(b.region)).map(p=>`<tr><th scope="row"><a href="../${p.guide?'city':'place'}/${p.id}/">${esc(p.name)}</a></th><td>${esc(p.region)}</td><td>${[p.sites ? `${p.sites} mapped sites` : '',p.subscriptions ? `${p.subscriptions.toLocaleString('en-US')} subscriptions` : '',communityMentions.some(m=>m.guide===p.id)?'Survey reference':''].filter(Boolean).join(' · ') || 'Community records'}</td></tr>`).join('')}
   ${unresolvedPlaces.map(ad=>`<tr data-reference="true"><th scope="row"><a href="../place-references/${ad.id}/">${esc(ad.placeAsRead || 'Place not stated')}</a></th><td>Not reconciled</td><td>Unresolved source reference · ${esc(ad.name)}</td></tr>`).join('')}</tbody></table></div><button class="btn btn-small btn-ghost" id="locality-more" type="button" hidden>Show more places</button></section>
@@ -2752,7 +2826,8 @@ await out('cities/index.html', layout({ rel: '../', title: 'City guides', canoni
     { id: 'pictures', symbol: 'picture', label: 'Pictures and documents', blurb: 'Photographs and documents from libraries and museums, where their holders placed them.',
       items: () => MEDIA.filter((m) => m.geo).map((m) => ({ lat: m.geo.lat, lon: m.geo.lon, precision: 'geotag', place: m.places[0] || null, id: m.id, name: m.title, href: `media/${m.id}/`, from: null, to: null, sub: m.holder, thumb: m.image.square || m.image.thumb })) },
   ];
-  for (const feature of FEATURES) resourceItems.set(`maps/${feature.id}/`, {title:`${feature.label} map`, description:feature.blurb});
+  for (const feature of FEATURES) resourceItems.set(`maps/${feature.id}/`, {title:`${feature.label} map`, description:feature.blurb, group:'Maps'});
+  resourceItems.get('maps/all/').group = 'Maps';
   const items = [];
   const counts = {};
   for (const F of FEATURES) { const its = F.items(); counts[F.id] = its.length; for (const it of its) items.push({ f: F.id, ...it, placeName: it.place ? placeLabel(it.place) : null }); }
@@ -2780,7 +2855,6 @@ await out('cities/index.html', layout({ rel: '../', title: 'City guides', canoni
     const F0 = FEATURES.find((f) => f.id === featureIds[0]);
     const n = featureIds.reduce((a, id) => a + counts[id], 0);
     const body = `<div class="atlas wrap fmap">
-    <p>${exportButton('map-selection', 'Download matching map records (JSON)')}</p>
   <header class="page-head"><h1>${esc(multi ? 'Explore the map' : F0.label)}</h1><p>${esc(intro)}</p></header>
   ${cityNavigator(rel)}
   <p id="fm-record-context" hidden>Showing the linked record. <button type="button" class="btn btn-small btn-ghost" id="fm-clear-record">Show other records</button></p>
@@ -2803,6 +2877,7 @@ await out('cities/index.html', layout({ rel: '../', title: 'City guides', canoni
   <div class="plate"><div id="fmap" class="atlas-map" role="region" aria-label="Map: ${esc(title)}"></div></div>
   ${cityGuideContext(rel)}
   <p id="fm-summary" class="map-summary" aria-live="polite"></p><p class="map-context">Modern street context. Records without an address are placed at the city center; approximate locations are marked with dashed symbols.</p>
+  <p>${exportButton('map-selection', 'Download matching map records (JSON)')}</p>
   <details class="map-record-list"><summary id="fm-list-h">Browse the records on this map</summary><ol id="fm-list" class="fm-list"></ol></details>
 </div>
 <script type="application/json" id="fm-config">${JSON.stringify({features:featureIds,journeys:!!opts.journeys,tiles:{relief:cfg.basemap,street:cfg.streetmap,terrain:cfg.terrain}}).replace(/</g,'\\u003c')}</script>
@@ -2816,7 +2891,6 @@ await out('cities/index.html', layout({ rel: '../', title: 'City guides', canoni
 
   // Maps index
   const card = (href, symbol, title, blurb, count) => `<li><a class="map-card${count === 0 ? ' is-empty' : ''}" href="${href}"><span class="map-card-sym">${SYM.svg(symbol, { size: 34 })}</span><span class="map-card-body"><strong>${esc(title)}</strong><span>${esc(blurb)}</span><span class="small muted">${count === null ? '' : count ? `${count.toLocaleString('en-US')} on the map` : 'None recorded yet'}</span></span></a></li>`;
-  for (const F of FEATURES) if (!resourceItems.has(`maps/${F.id}/`)) resourceItems.set(`maps/${F.id}/`,{title:F.label+' map',description:F.blurb,group:'Maps'});
   await out('maps/index.html', layout({ rel: '../', title: 'Maps', canonical: `${BASE}maps/`, current: 'maps/',
     description: 'Maps of Jewish America, 1840–1870: a comprehensive map, one map for each kind of feature, the congregations atlas and the map of newspaper subscribers.',
     body: `<div class="wrap"><h1>Maps</h1>
@@ -2952,7 +3026,7 @@ await out('cities/index.html', layout({ rel: '../', title: 'City guides', canoni
     <div class="net-controls">${legend(NODE_TYPES.map(([, label], i) => [label, VIZ[i]]))}
       <label class="net-search">Find <input type="search" id="net-q" list="net-names" placeholder="A name…" autocomplete="off"><datalist id="net-names">${netData.nodes.map((n) => `<option value="${esc(n.name)}${n.place ? ` (${esc(n.place)})` : ''}"></option>`).join('')}</datalist></label>
       <label><input type="checkbox" id="net-labels"> Show all names</label></div>
-    <div class="plate net-plate"><svg id="net" class="net-svg" role="img" aria-labelledby="net-h"></svg><div id="net-info" class="net-info" aria-live="polite"><p class="gaz-note">Select a circle.</p></div></div>
+    <div class="plate net-plate"><svg id="net" class="net-svg" role="group" aria-labelledby="net-h"></svg><div id="net-info" class="net-info" aria-live="polite"><p class="gaz-note">Select a circle.</p></div></div>
     ${tableView('Network connections', ['From', 'Connection', 'To'], links.map((l) => [esc(nodes.get(l.source).name), esc(l.kind === 'role' ? l.label : l.kind === 'split' ? `formed from (${l.label.replace('formed from, ', '')})` : `both in: ${l.label}`), esc(nodes.get(l.target).name)]))}
   </section>
 
@@ -3025,10 +3099,10 @@ for (const [href, [description, coverage]] of Object.entries(resourceDetails)) {
   if (!resourceItems.has(href)) resourceItems.set(href,{title:href.split('/').filter(Boolean).at(-1).replace(/-/g,' ')});
   Object.assign(resourceItems.get(href), {description, coverage});
 }
-await out('resources/index.html', layout({rel:'../', title:'All resources', canonical:`${BASE}resources/`, scripts:['assets/js/profile-directory.js'],
+await out('resources/index.html', layout({rel:'../', title:'All resources', canonical:`${BASE}resources/`, scripts:[viewExport, 'assets/js/profile-directory.js'],
   body:`<div class="wrap"><header class="page-head"><h1>All resources</h1><p>Find research tools, datasets, maps, and historical sources. Search across the directory or choose a research area.</p></header>
   <div id="profile-filter" hidden><label for="profile-search">Filter resources by title, subject, or coverage</label>
-  <input id="profile-search" type="search" placeholder="For example: clergy, newspapers, education"><label for="resource-group">Research area</label><select id="resource-group"><option value="">All research areas</option>${[...new Set([...resourceItems.values()].map(item=>item.group || 'Other resources'))].sort().map(group=>`<option>${esc(group)}</option>`).join('')}</select><p id="profile-count" role="status"></p></div>
+  <input id="profile-search" type="search" placeholder="For example: clergy, newspapers, education"><label for="resource-group">Research area</label><select id="resource-group"><option value="">All research areas</option>${[...new Set([...resourceItems.values()].map(item=>item.group || 'Other resources'))].sort().map(group=>`<option>${esc(group)}</option>`).join('')}</select><p id="profile-count" role="status"></p>${exportButton('profile-selection', 'Download matching resources (JSON)')}</div>
   <ul id="profile-entries" class="resource-list">${[...resourceItems].sort(([,a],[,b]) => a.title.localeCompare(b.title)).map(([href,item]) =>
     `<li data-resource-group="${esc(item.group || 'Other resources')}"><p class="small muted">${esc(item.group || 'Other resources')}</p><h2><a href="../${esc(href)}">${esc(item.title)}</a></h2>${item.description ? `<p>${esc(item.description)}</p>` : ''}${item.coverage ? `<p class="small">${esc(item.coverage)}</p>` : ''}</li>`).join('')}</ul></div>`}));
 const htmlPages = written.filter((f) => f.endsWith('index.html'));

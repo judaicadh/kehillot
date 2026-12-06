@@ -25,17 +25,25 @@
     });
   }
   let limit = 50;
+  let matchingRows = [];
+  window.KehillotExport.bind('locality-selection', () => ({
+    query: input.value.trim(),
+    records: matchingRows.map(row => ({
+      name: row.cells[0].textContent,
+      region: row.dataset.reference ? null : row.cells[1].textContent,
+      evidence: row.cells[2].textContent,
+      kind: row.dataset.reference ? 'unresolved-source-reference' : 'place',
+      url: row.querySelector('a').href,
+    })),
+  }));
   function render() {
     const query = input.value.trim().toLocaleLowerCase();
     const url=new URL(location.href);if(query)url.searchParams.set('q',input.value.trim());else url.searchParams.delete('q');history.replaceState(null,'',url);
-    let matches = 0;
-    let shown = 0;
-    rows.forEach(row => {
-      const match = row.textContent.toLocaleLowerCase().includes(query);
-      if (match) matches++;
-      row.hidden = !match || matches > limit;
-      if (!row.hidden) shown++;
-    });
+    matchingRows = rows.filter(row => row.textContent.toLocaleLowerCase().includes(query));
+    const matches = matchingRows.length;
+    const shown = Math.min(matches, limit);
+    const visible = new Set(matchingRows.slice(0, limit));
+    rows.forEach(row => { row.hidden = !visible.has(row); });
     document.querySelector('#locality-count').textContent = `${shown.toLocaleString('en-US')} of ${matches.toLocaleString('en-US')} matching places and references (${rows.length.toLocaleString('en-US')} total)`;
     more.hidden = shown >= matches;
   }

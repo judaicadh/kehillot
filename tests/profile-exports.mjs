@@ -84,3 +84,28 @@ assert(related.some(node => node['@id'] === base + 'periodical/occident/#this'))
 assert(related.some(node => node['@id'] === base + 'place/philadelphia/#this'));
 assert(related.some(node => node['@id'] === base + 'source/sussman-1995/#this'));
 console.log('Verified the integrated graph and the Isaac Leeser profile and evidence download.');
+
+const surveys = await json('dist/data/survey-transcriptions.json');
+for (const source of new Set(surveys.map(survey => survey.source))) {
+  const collection = await json(`dist/surveys/collections/${source}/transcriptions.json`);
+  assert.equal(collection.source, `${base}source/${source}/#this`);
+  const expected = surveys.filter(survey => survey.source === source);
+  assert.deepEqual(collection.records.sort((a, b) => a.id.localeCompare(b.id)),
+    expected.sort((a, b) => a.id.localeCompare(b.id)));
+  const survey = expected[0];
+  const transcription = await json(`dist/surveys/${survey.id}/transcription.json`);
+  assert.deepEqual(transcription.record, survey);
+  assert.equal(transcription.source, collection.source);
+}
+const localities = (await json('dist/data/readership-places.json')).places;
+const locality = localities.find(place => !place.own);
+const subscriptions = await json(`dist/city/${locality.cityId}/subscriptions.json`);
+for (const [paper, localityKey] of Object.entries(locality.keys)) {
+  const publication = subscriptions.publications.find(record => record.periodical.endsWith(`/${paper}/#this`));
+  const readership = await json(`data/readership/${paper}.json`);
+  const expected = readership.subs.filter(row => row[1] === localityKey);
+  assert.equal(publication.sourceLocality, localityKey);
+  assert.equal(publication.source, manifest.subscriberSources.find(source => source.paper === paper).doi);
+  assert.deepEqual(publication.entries.map(entry => entry.sourceRow).sort(), expected.map(row => row[4]).sort());
+}
+console.log('Verified collection and record transcriptions plus source-specific locality downloads.');

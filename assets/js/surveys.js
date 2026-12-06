@@ -8,8 +8,9 @@
   const pager = document.getElementById('survey-pagination'), size=24;
   let page=1;
   let selectedIds = new Set();
+  const activeFilters = () => Object.fromEntries(Object.entries(controls).map(([key, input]) => [key, input.value]));
   window.KehillotExport.bind('survey-selection', () => ({
-    filters: Object.fromEntries(Object.entries(controls).map(([key, input]) => [key, input.value])),
+    filters: activeFilters(),
     records: transcriptions.filter(record => selectedIds.has(record.id)),
   }));
   const button = document.getElementById('survey-selection');
@@ -59,6 +60,27 @@
     measure.closest('label').hidden=false;
     const groups={membership:[3,4,5,6,7,16],education:[8,9,10,11],community:[12,13,14,15,17]};
     function columns(){document.querySelectorAll('#survey-compare tr').forEach(row=>[...row.children].forEach((cell,i)=>{cell.hidden=i>=3 && measure.value!=='all' && !groups[measure.value].includes(i);}));}
-    measure.addEventListener('change',columns);columns();
+    const params = new URLSearchParams(location.search);
+    if ([...measure.options].some(option => option.value === params.get('measures'))) {
+      measure.value = params.get('measures');
+    }
+    measure.addEventListener('change', () => {
+      columns();
+      const url = new URL(location.href);
+      url.searchParams.set('measures', measure.value);
+      history.replaceState(null, '', url);
+    });
+    columns();
+    window.KehillotExport.bind('survey-comparison', () => ({
+      filters: activeFilters(),
+      measure: measure.value,
+      columns: [...document.querySelectorAll('#survey-compare thead th')].filter(cell => !cell.hidden).map(cell => cell.textContent),
+      records: rows.filter(row => !row.hidden).map(row => ({
+        id: row.dataset.surveyRow,
+        url: row.querySelector('a').href,
+        values: [...row.cells].filter(cell => !cell.hidden).map((cell, i) =>
+          i < 3 ? cell.textContent : cell.textContent === '—' ? null : Number(cell.textContent)),
+      })),
+    }));
   }
 })();
