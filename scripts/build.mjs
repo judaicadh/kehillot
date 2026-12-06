@@ -343,7 +343,17 @@ const TYPE_INFO = {
 const typeOfOrg = (id) => (index.congregation.has(id) ? 'congregation' : index.periodical.has(id) ? 'periodical' : 'institution');
 const docPath = (type, id) => `${TYPE_INFO[type].path}/${id}/`;
 const docUri = (type, id) => BASE + docPath(type, id);
-const uri = (type, id) => docUri(type, id) + '#this'; // hash URI: the thing, not the page
+const uri = (type, id) => docUri(type, id) + '#this'; // legacy hash URI, preserved
+const ID_BASE = cfg.baseUrl.replace(/\/?$/, '/');
+const registry = await readJSON('data/identifier-registry.json');
+const idPath = (type, id) => registry.entities[type]?.[id] ? `id/${TYPE_INFO[type].path}/${registry.entities[type][id].id}/` : null;
+const opaqueUri = (type, id) => idPath(type,id) ? ID_BASE + idPath(type,id) : undefined;
+for (const [type, rows] of Object.entries(data)) {
+  const allocated = registry.entities[type] || {};
+  const ids = Object.values(allocated).map(entry => entry.id);
+  if (new Set(ids).size !== ids.length || ids.some(id => !/^\d{6,}$/.test(id))) throw new Error(`Invalid persistent identifier registry: ${type}`);
+  for (const row of rows) if (!allocated[row.id]) throw new Error(`Allocate a permanent identifier for ${type}/${row.id} before building`);
+}
 const wd = (type, id) => (wikidata[type]?.[id] ? `http://www.wikidata.org/entity/${wikidata[type][id]}` : null);
 
 // ───────────────────────── media (linked pictures and documents) ─────────────────────────
@@ -637,7 +647,7 @@ function node(type, r) {
   return n;
 }
 function nodeBase(type, r) {
-  const base = { '@id': uri(type, r.id), mainEntityOfPage: docUri(type, r.id), sameAs: wd(type, r.id) || undefined };
+  const base = { '@id': uri(type, r.id), mainEntityOfPage: docUri(type, r.id), sameAs: [wd(type,r.id), opaqueUri(type,r.id)].filter(Boolean) };
   switch (type) {
     case 'place':
       return strip({ ...base, '@type': ['schema:City'], name: r.name,
@@ -1256,7 +1266,7 @@ function entityBody(type, r, rel) {
   const heading = esc(type === 'source' ? r.title : r.name);
   return `<div class="wrap">${crumbs}
   <article class="record record-${type}">
-    <header class="record-head"><p class="kicker">${TYPE_INFO[type].label}</p><h1 id="this">${heading}</h1>${type === 'person' ? `<p class="small"><a href="#this">Permanent identifier</a>${wd(type,r.id) ? ` · <a href="${esc(wd(type,r.id))}">Wikidata</a>` : ''}</p>` : ''}${statuses.length?`<ul class="record-status">${statuses.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${recordActions}</header>
+    <header class="record-head"><p class="kicker">${TYPE_INFO[type].label}</p><h1 id="this">${heading}</h1>${opaqueUri(type,r.id) ? `<p class="small">Persistent ID: <a href="${rel}${idPath(type,r.id)}">${esc(opaqueUri(type,r.id))}</a></p>` : ''}${type === 'person' ? `<p class="small"><a href="#this">Permanent identifier</a>${wd(type,r.id) ? ` · <a href="${esc(wd(type,r.id))}">Wikidata</a>` : ''}</p>` : ''}${statuses.length?`<ul class="record-status">${statuses.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>`:''}${recordActions}</header>
     <div class="record-grid"><div class="record-main" id="source-details">${main}${evidenceSection(type,r,rel)}${type === 'person' ? '' : gallery(rel, type === 'place' ? (mediaByPlace.get(r.id) || []) : (mediaByRecord.get(`${type}/${r.id}`) || []))}${listsExplorerSection(type, r.id, rel)}${citeBox(type, r)}</div>${aside ? `<aside class="record-aside">${aside}</aside>` : ''}</div>
   </article></div>`;
 }
@@ -1341,6 +1351,10 @@ for (const [type, rows] of Object.entries(data)) {
     const doc = { '@context': `${BASE}context.jsonld`, ...n };
     const inline = { '@context': CONTEXT, ...n };
     await out(`${docPath(type, r.id)}index.jsonld`, JSON.stringify(doc, null, 2));
+    const permanent = opaqueUri(type,r.id);
+    const alias = {'@context': CONTEXT, ...n, '@id': permanent, mainEntityOfPage: ID_BASE + docPath(type,r.id), sameAs: [ID_BASE + docPath(type,r.id) + '#this', wd(type,r.id)].filter(Boolean)};
+    await out(idPath(type,r.id)+'index.jsonld', JSON.stringify(alias,null,2));
+    await out(idPath(type,r.id)+'index.html', layout({rel:'../../../',title:type === 'source' ? r.title : r.name, canonical:permanent, description:'Persistent entity identifier in Kehillot.', alternate:'index.jsonld',jsonld:alias,current:'datasets/',body:`<article class="wrap prose-wide"><h1>${esc(type === 'source' ? r.title : r.name)}</h1><p>Permanent entity identifier: <code>${esc(permanent)}</code></p><p><a class="btn" href="../../../${docPath(type,r.id)}">Open historical profile</a> · <a href="index.jsonld" download>Download JSON-LD</a></p><p>Legacy entity URI: <a href="../../../${docPath(type,r.id)}#this">${esc(ID_BASE+docPath(type,r.id)+'#this')}</a></p></article>`}));
     if (type === 'person') await out(`${docPath(type,r.id)}related.jsonld`, JSON.stringify(personGraph(r)));
     await out(`${docPath(type, r.id)}index.html`, layout({
       rel, title: type === 'source' ? r.title : r.name, description: SUMMARY[type](r).slice(0, 300), canonical: docUri(type, r.id),
@@ -1443,6 +1457,10 @@ for (const [paper, readershipData] of Object.entries(READERS)) {
 }
 await out('data/subscriber-profiles.jsonld', JSON.stringify({'@context':'https://schema.org','@graph':subscriberGraph},null,2));
 
+// Published identifier crosswalk: canonical namespace is independent of local preview.
+const identifierRows = Object.entries(registry.entities).flatMap(([type, entries]) => Object.entries(entries).map(([slug, entry]) => ({type, slug, identifier:entry.id, uri:opaqueUri(type,slug), legacyUri:ID_BASE+docPath(type,slug)+'#this', profile:ID_BASE+docPath(type,slug), status:entry.status, label:index[type]?.get(slug)?.name || index[type]?.get(slug)?.title || slug})));
+await out('data/identifier-registry.csv', ['type,slug,identifier,uri,legacyUri,profile,status,label',...identifierRows.map(r=>[r.type,r.slug,r.identifier,r.uri,r.legacyUri,r.profile,r.status,r.label].map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(','))].join('\r\n')+'\r\n');
+await out('data/identifier-registry.jsonld', JSON.stringify({'@context':{'schema':'https://schema.org/','owl':'http://www.w3.org/2002/07/owl#','sameAs':{'@id':'owl:sameAs','@type':'@id'},'name':'schema:name','identifier':'schema:identifier','url':{'@id':'schema:url','@type':'@id'}},'@graph':identifierRows.map(r=>({'@id':r.uri,sameAs:r.legacyUri,name:r.label,identifier:r.identifier,url:r.profile}))},null,2));
 // ───────────────────────── dataset files ─────────────────────────
 const fullGraph = { '@context': CONTEXT, '@graph': graph };
 await out('data/kehillot.jsonld', JSON.stringify(fullGraph, null, 2));
@@ -1698,6 +1716,8 @@ const DISTS = [
   ['survey-transcriptions.json', 'application/json', 'Survey transcriptions, source references and reported figures'],
   ['evidence.jsonld', 'application/ld+json', 'Claim-level citations and source locators'],
   ['evidence.json', 'application/json', 'Claim-level evidence for curated records'],
+  ['identifier-registry.csv', 'text/csv', 'Persistent identifiers and legacy URI crosswalk'],
+  ['identifier-registry.jsonld', 'application/ld+json', 'Persistent identifier equivalence graph'],
   ['subscriber-profiles.jsonld', 'application/ld+json', 'Provisional people and their subscription evidence, with source IDs, DOIs and locality links'],
   ...(listsExplorer ? [['lists-explorer.json', 'application/json', 'Lists Explorer crosswalk, linked observations and source revision']] : []),
   ['subscriptions-by-place.csv', 'text/csv', 'Periodical subscriptions by place and year, derived from the deposited subscriber lists (CSV)'],
@@ -2113,7 +2133,7 @@ await out('datasets/index.html', layout({ rel: '../', title: 'Datasets', canonic
   <h2 id="download-files">All files and formats</h2>
   <p>For a reproducible citation, save the files you used with the <a href="../data/export-manifest.json" download>export manifest</a> and cite the dataset version and the file’s SHA-256 checksum. This build’s export fingerprint is <code class="export-fingerprint">${exportFingerprint}</code>.</p>
   <p>The subscriber export includes provisional person profiles and their subscription evidence. Each profile uses its publication and source UUID for a persistent identifier. The subscription cites the deposit DOI and links the recorded locality when available. Repeated names remain separate pending identity review. Cite the deposit as well as the Kehillot profile when reusing these records.</p><div class="table-wrap"><table class="files"><thead><tr><th scope="col">File</th><th scope="col">Contents</th><th scope="col">Media type</th><th scope="col">Size</th></tr></thead><tbody>${distRows.join('')}</tbody></table></div>
-  <h2 id="data-documentation">Data documentation</h2>
+  <h2 id="data-documentation">Data documentation</h2><p><a href="../data/identifier-registry.csv" download>Persistent identifier registry (CSV)</a> · <a href="../data/identifier-registry.jsonld" download>Identifier equivalences (JSON-LD)</a>. Curated records have opaque identifiers in addition to their existing hash URIs. Existing graph identifiers remain unchanged for compatibility.</p>
   <p><a href="../data/csv-metadata.json">CSVW data dictionary</a> · <a href="../vocab/">Vocabulary and schema</a> · <a href="../context.jsonld">JSON-LD context</a> · <a href="../about/#cite">Licensing and citation</a></p>
   <p>Retrieve the listed data files directly over HTTPS. Use <a href="../data/complete-graph.nt" download>the integrated RDF dump</a> in a local SPARQL engine.</p>
   <h2>Linked data</h2>
