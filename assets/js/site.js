@@ -26,8 +26,14 @@
   function revealFragment() {
     let id; try { id=decodeURIComponent(location.hash.slice(1)); } catch { return; }
     const target=document.getElementById(id); if(!target)return;
-    let parent=target; while(parent){if(parent.tagName==='DETAILS')parent.open=true;parent=parent.parentElement;}
-    if(id.startsWith('claim-') || id==='h-readers')target.scrollIntoView();
+    let opened = false;
+    for (let parent = target; parent; parent = parent.parentElement) {
+      if (parent.tagName === 'DETAILS' && !parent.open) {
+        parent.open = true;
+        opened = true;
+      }
+    }
+    if (opened || id.startsWith('claim-') || id === 'h-readers') target.scrollIntoView();
   }
   window.addEventListener('hashchange',revealFragment);revealFragment();
   const views=[...document.querySelectorAll('.viz-block')];
