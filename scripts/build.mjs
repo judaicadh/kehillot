@@ -17,6 +17,7 @@ import vm from 'node:vm';
 import {buildNetwork} from './network.mjs';
 import { loadListsExplorer, SITE as LISTS_EXPLORER_SITE } from './lists-explorer.mjs';
 import { createHash } from 'node:crypto';
+import { getChangelog } from './changelog.mjs';
 // assets/js/symbols.js is a browser script; evaluate it in a sandbox so the build draws the same symbols as the maps.
 const SYM = await (async () => { const sb = { module: { exports: {} } }; vm.runInNewContext(await readFile(new URL('../assets/js/symbols.js', import.meta.url), 'utf8'), sb); return sb.module.exports; })();
 
@@ -807,6 +808,7 @@ const RESOURCE_GROUPS = [...NAV.filter(item => item.links.length), {href:'resour
   ['database/#type=advertisements', 'Advertisement records'], ['sources/occident/review/', 'Occident source coverage'],
   ['about/', 'About Kehillot'], ['about/#method', 'Methodology'], ['about/#cite', 'How to cite'],
   ['contribute/', 'Contribute or correct a record'], ['contributors/', 'Contributors'],
+  ['changelog/', 'What’s New — project updates'],
   ...(listsExplorer ? [['lists-explorer/', 'Lists Explorer evidence']] : []),
 ]}];
 const resourceItems = new Map();
@@ -817,6 +819,7 @@ for (const {href, label, links} of RESOURCE_GROUPS) {
 const resourceDetails = {
   'database/': ['Search people, places, institutions, sources, and related records.', 'Nineteenth-century Jewish life, primarily in the United States'],
   'browse/': ['Browse the curated records by entity type.'],
+  'changelog/': ['Automatically updated, dated history of changes to the site and research data.'],
   'cities/': ['Find local institutions, documented people, historical addresses, and source evidence.'],
   'people/': ['Explore biographies and people documented in subscriber lists.'],
   'institutions/': ['Find congregations, schools, associations, and other organizations.'],
@@ -880,7 +883,7 @@ ${body}
   <div class="wrap footer-inner">
     <details class="footer-resource-directory"><summary>Complete site directory</summary><nav class="footer-directory" aria-label="Site directory">${RESOURCE_GROUPS.map(item => `<div><h2><a href="${rel}${item.href}">${esc(item.label)}</a></h2><ul>${item.links.map(([href, label]) => `<li><a href="${rel}${href}">${esc(label)}</a></li>`).join('')}</ul></div>`).join('')}</nav></details>
     <p><strong>${esc(cfg.title)}</strong> v${esc(cfg.version)} · Data released under <a href="${cfg.license.url}" rel="license">${esc(cfg.license.name)}</a> · Built ${BUILD_DATE}</p>
-    <p><a href="${rel}resources/">All resources</a> · <a href="${rel}contribute/">Contribute</a> · <a href="${rel}contributors/">Contributors</a> · <a href="${rel}sources/occident/review/">Source coverage</a> · <a href="${rel}browse/">Browse all records</a> · <a href="${rel}datasets/">Download the data</a> · <a href="${rel}vocab/">Vocabulary</a> · <a href="${rel}about/#cite">How to cite</a></p>
+    <p><a href="${rel}resources/">All resources</a> · <a href="${rel}contribute/">Contribute</a> · <a href="${rel}contributors/">Contributors</a> · <a href="${rel}sources/occident/review/">Source coverage</a> · <a href="${rel}browse/">Browse all records</a> · <a href="${rel}datasets/">Download the data</a> · <a href="${rel}vocab/">Vocabulary</a> · <a href="${rel}about/#cite">How to cite</a> · <a href="${rel}changelog/">What’s New</a></p>
   </div>
 </footer>
 ${['assets/js/site.js',...scripts].map((s) => `<script src="${rel}${s}" defer></script>`).join('\n')}
@@ -3099,6 +3102,23 @@ for (const [href, [description, coverage]] of Object.entries(resourceDetails)) {
   if (!resourceItems.has(href)) resourceItems.set(href,{title:href.split('/').filter(Boolean).at(-1).replace(/-/g,' ')});
   Object.assign(resourceItems.get(href), {description, coverage});
 }
+// Automatically generated from the first-parent history of the deployed branch.
+const changes = getChangelog();
+const changelogGroups = Map.groupBy
+  ? Map.groupBy(changes, c => c.date.slice(0, 7))
+  : changes.reduce((m,c) => m.set(c.date.slice(0,7), [...(m.get(c.date.slice(0,7)) || []), c]), new Map());
+const monthName = (ym) => {
+  const [year, month] = ym.split('-').map(Number);
+  return new Intl.DateTimeFormat('en-US',{month:'long',year:'numeric',timeZone:'UTC'}).format(new Date(Date.UTC(year,month-1,1)));
+};
+await out('changelog/index.html', layout({rel:'../',title:'What’s New',canonical:`${BASE}changelog/`,current:'changelog/',
+  description:'Dated updates to Kehillot generated automatically from the GitHub history of the published site.',
+  body:`<div class="wrap prose-wide"><header class="page-head"><h1>What’s New</h1>
+  <p class="lede">Recent changes to Kehillot’s maps, historical records, sources, and research tools.</p>
+  <p class="small muted">This log is generated automatically from the published branch’s Git commit history when the site builds. Entries reflect developers’ commit descriptions, not independently reviewed release notes; routine maintenance or technical changes may appear. Only updates that have reached the published branch are included.</p></header>
+  ${changes.length ? [...changelogGroups].map(([month,entries]) => `<section aria-label="${esc(monthName(month))}"><h2>${esc(monthName(month))}</h2><ol class="resource-list">${entries.map(c => `<li><p class="small muted"><time datetime="${esc(c.date)}">${esc(c.date)}</time> · ${esc(c.category)}</p><h3>${esc(c.subject)}</h3><p class="small"><a href="https://github.com/judaicadh/kehillot/commit/${c.sha}" rel="noopener noreferrer">View change on GitHub</a></p></li>`).join('')}</ol></section>`).join('') : '<p>The build did not include Git history. See <a href="https://github.com/judaicadh/kehillot/commits/main">the project’s GitHub history</a> for recent changes.</p>'}
+  <p><a href="https://github.com/judaicadh/kehillot/commits/main">Browse complete Git history</a> · <a href="../contribute/">Suggest a correction or improvement</a></p></div>`}));
+
 await out('resources/index.html', layout({rel:'../', title:'All resources', canonical:`${BASE}resources/`, scripts:[viewExport, 'assets/js/profile-directory.js'],
   body:`<div class="wrap"><header class="page-head"><h1>All resources</h1><p>Find research tools, datasets, maps, and historical sources. Search across the directory or choose a research area.</p></header>
   <div id="profile-filter" hidden><label for="profile-search">Filter resources by title, subject, or coverage</label>
