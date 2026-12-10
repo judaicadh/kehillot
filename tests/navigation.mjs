@@ -57,7 +57,9 @@ console.log('Verified subscriber localities, unresolved references, and survey-t
 const home = await read('index.html');
 const primary = home.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
 assert.deepEqual([...primary.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map(match => match[1]),
- ['Home', 'Communities', 'People', 'Institutions', 'Maps', 'Sources', 'Research tools', 'Open data', 'Search', 'All resources']);
+ ['Communities', 'People', 'Institutions', 'Maps', 'Sources', 'Connections', 'All resources']);
+assert.match(home, /class="brand" href="\.\/" aria-current="page"/);
+assert.match(home, /class="header-search" href="database\/"/);
 for (const page of ['index.html','sources/index.html','research-tools/index.html','resources/index.html']) {
  await checkLinks(page,await read(page));
 }
@@ -71,7 +73,7 @@ assert.match(people, /id="subscriber-profiles"/);
 await checkLinks('people/index.html', people);
 console.log('Verified the People search entry and retained browsing links.');
 
-assert.match(home,/Begin your research/);
+assert.match(home,/Follow the connections/);
 assert.match(home,/Available historical materials/);
 assert.match(home,/Open data for your own research/);
 assert.match(home,/Complete site directory/);
@@ -79,6 +81,32 @@ const guide=await read('city/philadelphia/index.html');
 assert.match(guide,/id="community-evidence"/);
 assert.match(guide,/Community research shortcuts/);
 assert.match(guide,/Download guide data/);
+const guideNav = guide.match(/<nav class="community-nav"[\s\S]*?<\/nav>/)[0];
+for (const [, fragment] of guideNav.matchAll(/href="#([^"]+)"/g)) assert(guide.includes(`id="${fragment}"`));
+assert.match(guideNav, /Newspaper subscriptions/);
+const boston = await read('city/boston/index.html');
+assert.match(boston, /href="#h-surveys">Board reports/);
+assert.match(boston, /href="\.\.\/\.\.\/surveys\/boston-ohabei-shalom-return-1860\/"/);
+const occident = await read('periodical/occident/index.html');
+const subscriberTable = occident.match(/<table class="mini readers-top"[\s\S]*?<\/table>/)[0];
+assert.match(subscriberTable, /href="\.\.\/\.\.\/city\/[^\"]+"/);
+await checkLinks('periodical/occident/index.html', subscriberTable);
+const network = JSON.parse(await read('data/triple-network.json'));
+for (const [page, related] of [
+ ['person/isaac-leeser/index.html', '../../congregation/mikveh-israel-phl/'],
+ ['periodical/occident/index.html', '../../person/isaac-leeser/'],
+ ['congregation/ohabei-shalom-bos/index.html', '../../surveys/boston-ohabei-shalom-return-1860/'],
+]) {
+ const markup = await read(page);
+ const connections = markup.match(/<aside class="record-connections"[\s\S]*?<\/aside>/)[0];
+ await checkLinks(page, connections);
+ assert(connections.includes(`href="${related}"`));
+ const hash = connections.match(/network\/#([^"]+)/)[1].replaceAll('&amp;', '&');
+ const params = new URLSearchParams(hash);
+ assert.equal(params.get('focus'), '1');
+ assert(network.nodes.some(node => node.id === params.get('node')));
+}
+console.log('Verified shortcuts and direct links between people, congregations, periodicals, and historical reports.');
 
 for(const hub of ['cities','people','institutions','maps','sources','research-tools','datasets']){
  const page=hub+'/index.html', markup=await read(page);
