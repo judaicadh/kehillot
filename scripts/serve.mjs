@@ -21,8 +21,9 @@ http.createServer(async (req, res) => {
       if (!p.endsWith('/')) { res.writeHead(301, { Location: p + '/' }).end(); return; }
       file = path.join(file, 'index.html');
     }
+    const body = await readFile(file);
     res.writeHead(200, { 'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream', 'Access-Control-Allow-Origin': '*' });
-    res.end(await readFile(file));
+    res.end(body);
   } catch {
     res.writeHead(404, { 'Content-Type': 'text/html; charset=utf-8' });
     res.end(await readFile(path.join(DIST, '404.html')).catch(() => 'Not found'));

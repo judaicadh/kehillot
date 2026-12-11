@@ -57,9 +57,15 @@ console.log('Verified subscriber localities, unresolved references, and survey-t
 const home = await read('index.html');
 const primary = home.match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
 assert.deepEqual([...primary.matchAll(/<a [^>]*>([^<]+)<\/a>/g)].map(match => match[1]),
- ['Communities', 'People', 'Institutions', 'Maps', 'Sources', 'Connections', 'All resources']);
+ ['Communities', 'People', 'Institutions', 'Maps', 'Sources &amp; data', 'About']);
 assert.match(home, /class="brand" href="\.\/" aria-current="page"/);
-assert.match(home, /class="header-search" href="database\/"/);
+assert.match(home, /<form class="header-search" role="search" action="database\/"><label for="site-search"[^>]*>[^<]+<\/label><input id="site-search" type="search" name="q"/);
+// Every page sits under exactly one menu item, so visitors arriving deep in the site see where they are.
+for (const [page, label] of [['network/index.html','Sources &amp; data'],['datasets/index.html','Sources &amp; data'],['atlas/index.html','Maps'],['contribute/index.html','About']]) {
+ const markup = (await read(page)).match(/<nav id="primary-nav"[\s\S]*?<\/nav>/)[0];
+ assert.match(markup, new RegExp(`aria-current="(?:page|true)">${label}<`), `${page} should highlight ${label}`);
+}
+assert.doesNotMatch(await read('person/isaac-leeser/index.html'), /<nav class="section-nav wrap"/);
 for (const page of ['index.html','sources/index.html','research-tools/index.html','resources/index.html']) {
  await checkLinks(page,await read(page));
 }

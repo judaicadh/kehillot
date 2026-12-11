@@ -798,13 +798,22 @@ const NAV = [
     ['surveys/', 'Board and UAHC collections'], ['newspapers/', 'Newspapers and subscriptions'],
     ['sources/occident/', 'Occident article index'], ['collections/', 'Pictures and archives'], ['database/#type=sources', 'Bibliography'],
   ] },
-  { href: 'network/', label: 'Connections', sections: ['network/'], links: [] },
   { href: 'research-tools/', label: 'Research tools', sections: ['research-tools/', 'visualizations/'], primary: false, links: [
     ['surveys/#survey-compare', 'Compare historical reports'], ['visualizations/', 'Charts and timelines'], ['network/', 'Knowledge network'],
   ] },
   { href: 'datasets/', label: 'Open data', sections: ['datasets/'], primary: false, links: [
     ['datasets/#download-files', 'All downloads'], ['datasets/#data-documentation', 'Data documentation'], ['datasets/fair/', 'FAIR assessment'], ['vocab/', 'Vocabulary'], ['identifiers/', 'Persistent identifier policy'],
   ] },
+];
+// The header: four ways into the history, one place for evidence and data, and About.
+// Every page belongs to exactly one of these, so the menu always shows where you are.
+const PRIMARY_NAV = [
+  { href: 'cities/', label: 'Communities', sections: ['cities/'] },
+  { href: 'people/', label: 'People', sections: ['people/'] },
+  { href: 'institutions/', label: 'Institutions', sections: ['institutions/'] },
+  { href: 'maps/', label: 'Maps', sections: ['maps/'] },
+  { href: 'sources/', label: 'Sources & data', sections: ['sources/', 'surveys/', 'newspapers/', 'subscribers/', 'collections/', 'lists-explorer/', 'datasets/', 'research-tools/', 'visualizations/', 'network/', 'browse/', 'resources/'] },
+  { href: 'about/', label: 'About', sections: ['about/', 'contribute/'] },
 ];
 const RESOURCE_GROUPS = [...NAV.filter(item => item.links.length), {href:'resources/',label:'Project resources',links:[
   ['database/', 'Global search'], ['browse/', 'Browse curated records'], ['people/#subscriber-profiles', 'Browse subscriptions by publication'],
@@ -843,10 +852,8 @@ const viewExport = 'assets/js/research-export.js';
 const projectContact = 'https://www.library.upenn.edu/kislak/judaicadh/about-us';
 function layout({ rel, title, description, canonical, body, jsonld, scripts = [], styles = [], current = '', alternate }) {
   if (scripts.includes('assets/vendor/leaflet/leaflet.js')) scripts = scripts.flatMap(s => s === 'assets/vendor/leaflet/leaflet.js' ? [s, 'assets/js/terrain.js'] : [s]);
-  const section = NAV.find(item => item.sections.includes(current));
+  const section = PRIMARY_NAV.find(item => item.sections.includes(current));
   const pagePath = canonical.startsWith(BASE) ? canonical.slice(BASE.length) : '';
-  const isHub = section && pagePath === section.href;
-  const shortcuts = section?.links.filter(([href])=>href !== pagePath) || [];
   const fullTitle = title ? `${title} · ${cfg.title}` : `${cfg.title}: ${cfg.subtitle}`;
   return `<!doctype html>
 <html lang="${cfg.language}">
@@ -872,13 +879,11 @@ ${jsonld ? `<script type="application/ld+json">\n${jsonForScript(jsonld)}\n</scr
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="${rel || './'}"${pagePath === '' && canonical === BASE ? ' aria-current="page"' : ''}><span><strong>${esc(cfg.title)}</strong><small>${esc(cfg.subtitle)}</small></span></a>
-    <div class="header-utilities"><a class="header-search" href="${rel}database/"${pagePath === 'database/' ? ' aria-current="page"' : ''}>Search records</a><button id="nav-toggle" class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>Menu</button></div><nav id="primary-nav" aria-label="Primary"><ul>
-      ${NAV.filter(item => item.primary !== false).map(item => `<li><a href="${rel}${item.href}"${section === item ? ` aria-current="${pagePath === item.href ? 'page' : 'true'}"` : ''}>${esc(item.label)}</a></li>`).join('')}
-      <li><a href="${rel}resources/"${pagePath === 'resources/' ? ' aria-current="page"' : ''}>All resources</a></li>
+    <div class="header-utilities"><form class="header-search" role="search" action="${rel}database/"><label for="site-search" class="visually-hidden">Search records</label><input id="site-search" type="search" name="q" placeholder="Search people, places, congregations…" autocomplete="off"><button type="submit">Search</button></form><button id="nav-toggle" class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>Menu</button></div><nav id="primary-nav" aria-label="Primary"><ul>
+      ${PRIMARY_NAV.map(item => `<li><a href="${rel}${item.href}"${section === item ? ` aria-current="${pagePath === item.href ? 'page' : 'true'}"` : ''}>${esc(item.label)}</a></li>`).join('')}
     </ul></nav>
   </div>
 </header>
-${shortcuts.length && section.secondary !== false && !isHub ? `<nav class="section-nav wrap" aria-label="Related ${esc(section.label)} resources"><a class="section-nav-label" href="${rel}${section.href}">All ${esc(section.label.toLowerCase())}</a>${shortcuts.map(([href, label]) => `<a href="${rel}${href}">${esc(label)}</a>`).join('')}</nav>` : ''}
 <main id="main" tabindex="-1">
 ${body}
 </main>
@@ -886,7 +891,7 @@ ${body}
   <div class="wrap footer-inner">
     <details class="footer-resource-directory"><summary>Complete site directory</summary><nav class="footer-directory" aria-label="Site directory">${RESOURCE_GROUPS.map(item => `<div><h2><a href="${rel}${item.href}">${esc(item.label)}</a></h2><ul>${item.links.map(([href, label]) => `<li><a href="${rel}${href}">${esc(label)}</a></li>`).join('')}</ul></div>`).join('')}</nav></details>
     <p><strong>${esc(cfg.title)}</strong> v${esc(cfg.version)} · Data released under <a href="${cfg.license.url}" rel="license">${esc(cfg.license.name)}</a> · Built ${BUILD_DATE}</p>
-    <p><a href="${rel}resources/">All resources</a> · <a href="${rel}contribute/">Contribute</a> · <a href="${rel}contributors/">Contributors</a> · <a href="${rel}sources/occident/review/">Source coverage</a> · <a href="${rel}browse/">Browse all records</a> · <a href="${rel}datasets/">Download the data</a> · <a href="${rel}vocab/">Vocabulary</a> · <a href="${rel}about/#cite">How to cite</a> · <a href="${rel}changelog/">What’s New</a></p>
+    <p><a href="${rel}about/">About</a> · <a href="${rel}about/#cite">How to cite</a> · <a href="${rel}contribute/">Suggest a correction</a> · <a href="${rel}datasets/">Download the data</a> · <a href="${rel}changelog/">What’s new</a> · <a href="${rel}resources/">Site index</a></p>
   </div>
 </footer>
 ${['assets/js/site.js',...scripts].map((s) => `<script src="${rel}${s}" defer></script>`).join('\n')}
@@ -1447,14 +1452,22 @@ const subscriberSearch = [];
 const provisionalIdentifierRows = [];
 const directoryRows = (type, records) => ul([...records].sort((a,b) => a.name.localeCompare(b.name))
   .map(r => `${link('../', type, r.id, r.name)}${r.place ? ` · ${link('../', 'place', r.place, placeLabel(r.place))}` : ''}`));
-await out('sources/index.html', layout({rel:'../', title:'Sources', canonical:`${BASE}sources/`, current:'sources/',
-  body:`<div class="wrap"><header class="page-head"><h1>Sources</h1><p>Work directly with the evidence behind Kehillot’s historical records.</p></header>
+await out('sources/index.html', layout({rel:'../', title:'Sources & data', canonical:`${BASE}sources/`, current:'sources/',
+  body:`<div class="wrap"><header class="page-head"><h1>Sources &amp; data</h1><p>The evidence behind every record, and tools for taking it into your own research.</p></header>
+  <h2>Historical sources</h2>
   <div class="research-grid">
-    <article class="research-card"><h2><a href="../surveys/">Communal surveys and reports</a></h2><p>Read manuscript returns, correspondence, and published statistics. Follow reported names and figures back to their sources.</p></article>
-    <article class="research-card"><h2><a href="../newspapers/">Newspapers</a></h2><p>Explore <a href="occident/">Occident article indexes</a>, <a href="../subscribers/">subscription evidence</a>, and <a href="../database/#type=advertisements">advertisement records</a>.</p></article>
-    <article class="research-card"><h2><a href="../collections/">Pictures and archives</a></h2><p>Find photographs, family papers, synagogue records, and business documents.</p></article>
-    <article class="research-card"><h2><a href="../database/#type=sources">Cited sources and bibliography</a></h2><p>Find cited editions, archives, and reference works.</p></article>
-    ${listsExplorer ? `<article class="research-card"><h2><a href="../lists-explorer/">Historical lists</a></h2><p>Follow source observations through the reviewed Lists Explorer links.</p></article>` : ''}
+    <article class="research-card"><h3><a href="../surveys/">Communal surveys and reports</a></h3><p>Read manuscript returns, correspondence, and published statistics. Follow reported names and figures back to their sources.</p></article>
+    <article class="research-card"><h3><a href="../newspapers/">Newspapers</a></h3><p>Explore <a href="occident/">Occident article indexes</a>, <a href="../subscribers/">subscription evidence</a>, and <a href="../database/#type=advertisements">advertisement records</a>.</p></article>
+    <article class="research-card"><h3><a href="../collections/">Pictures and archives</a></h3><p>Find photographs, family papers, synagogue records, and business documents.</p></article>
+    <article class="research-card"><h3><a href="../database/#type=sources">Cited sources and bibliography</a></h3><p>Find cited editions, archives, and reference works.</p></article>
+    ${listsExplorer ? `<article class="research-card"><h3><a href="../lists-explorer/">Historical lists</a></h3><p>Follow source observations through the reviewed Lists Explorer links.</p></article>` : ''}
+  </div>
+  <h2>Work with the data</h2>
+  <div class="research-grid">
+    <article class="research-card"><h3><a href="../network/">Connections network</a></h3><p>See how people, congregations, places, and sources link to one another.</p></article>
+    <article class="research-card"><h3><a href="../visualizations/">Charts and timelines</a></h3><p>Congregational growth, rites, clergy tenures, and newspaper subscriptions.</p></article>
+    <article class="research-card"><h3><a href="../datasets/">Download the data</a></h3><p>CSV tables, GeoJSON, and linked data (JSON-LD), with citations.</p></article>
+    <article class="research-card"><h3><a href="../resources/">Site index</a></h3><p>Every page, tool, and collection on the site in one list.</p></article>
   </div></div>`}));
 await out('research-tools/index.html', layout({rel:'../', title:'Research tools', canonical:`${BASE}research-tools/`, current:'research-tools/',
   body:`<div class="wrap"><header class="page-head"><h1>Research tools</h1><p>Compare evidence, trace relationships, and take the data into your own research.</p></header>
@@ -2137,11 +2150,11 @@ await out('atlas/index.html', layout({ rel: '../', title: 'Atlas', canonical: `$
 </div>
 <noscript><div class="wrap"><p>The interactive atlas needs JavaScript. Every record is also available as a plain page from <a href="../browse/">Browse</a>.</p></div></noscript>` }));
 
-await out('database/index.html', layout({ rel: '../', title: 'Find a record', canonical: `${BASE}database/`, current: 'database/',
+await out('database/index.html', layout({ rel: '../', title: 'Search records', canonical: `${BASE}database/`, current: 'database/',
   description: 'Search and filter every congregation, person, cemetery, synagogue site, periodical, institution, event and place in the Kehillot dataset.',
   scripts: [viewExport, 'assets/js/database.js'],
   body: `<div class="wrap">
-  <h1>Search historical records</h1>
+  <h1>Search records</h1>
   <p class="lede">Find places, people and institutions, then follow their dated records and related locations. Citations stay attached to each record.</p>
   <p class="small">Looking for an article title or a historical survey? <a href="../sources/">Explore historical sources</a>. For a complete list of tools, <a href="../resources/">browse all resources</a>.</p>
   <p>${exportButton('record-search', 'Download matching records with sources (JSON)')}</p>
@@ -2674,7 +2687,7 @@ for (const placeId of CITY_IDS) {
     [chronology, '#h-tl', 'Chronology'],
   ].filter(([available]) => available);
   const body = `<div class="city wrap">
-  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${rel}">Home</a></li><li><a href="${rel}cities/">City guides</a></li><li aria-current="page">${esc(p.name)}</li></ol></nav>
+  <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${rel}">Home</a></li><li><a href="${rel}cities/">Communities</a></li><li aria-current="page">${esc(p.name)}</li></ol></nav>
   <header class="city-head">
     <p class="kicker">City guide · ${esc(p.state)}</p>
     <h1>${esc(p.name)}</h1>
@@ -2799,7 +2812,7 @@ for (const place of READ_PLACES.filter(p => !p.own)) {
   await out(`city/${place.cityId}/index.html`, layout({ rel, title: label, alternate:'index.jsonld', jsonld:localityLD, canonical: `${BASE}city/${place.cityId}/`, current: 'cities/',
     description: `Jewish newspaper subscribers recorded in ${label}, with names, dates and source datasets.`,
     styles: ['assets/vendor/leaflet/leaflet.css'], scripts: ['assets/vendor/leaflet/leaflet.js', 'assets/js/subscriber-city.js'],
-    body: `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${rel}cities/">Cities and towns</a></li><li aria-current="page">${esc(place.name)}</li></ol></nav><header class="city-head" id="locality"><p class="kicker">Place guide · subscription evidence</p><h1>${esc(place.name)}</h1><p class="lede">${esc(place.state || '')}${place.state && place.country ? ' · ' : ''}${esc(place.country || '')}</p><p>${subscriptionCount(place).toLocaleString('en-US')} subscriptions across ${papers.length} newspaper${papers.length === 1 ? '' : 's'}.</p></header>
+    body: `<div class="wrap"><nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${rel}">Home</a></li><li><a href="${rel}cities/">Communities</a></li><li aria-current="page">${esc(place.name)}</li></ol></nav><header class="city-head" id="locality"><p class="kicker">Place guide · subscription evidence</p><h1>${esc(place.name)}</h1><p class="lede">${esc(place.state || '')}${place.state && place.country ? ' · ' : ''}${esc(place.country || '')}</p><p>${subscriptionCount(place).toLocaleString('en-US')} subscriptions across ${papers.length} newspaper${papers.length === 1 ? '' : 's'}.</p></header>
     <p><a href="subscriptions.json" download>Download subscriptions for this locality (JSON)</a> · <a href="index.jsonld" download>Download place data (JSON-LD)</a></p>
     <div class="plate"><div id="subscriber-city-map" class="city-map subscriber-city-map" role="region" aria-label="Street map of ${esc(label)}"></div></div><p class="section-note">The marker identifies the locality recorded in the source, not a subscriber’s home or business address. Modern streets and optional terrain relief show today’s geography. No congregation or institution is inferred from a subscription.</p>
     <p class="cta"><a class="btn btn-small btn-ghost" href="${rel}contribute/?type=location&amp;record=${encodeURIComponent(`${BASE}city/${place.cityId}/`)}&amp;title=${encodeURIComponent(place.name)}&amp;place=${encodeURIComponent(label)}&amp;lat=${place.lat}&amp;lon=${place.lon}">Help locate a historical address ↗</a><a class="btn btn-small" href="${rel}subscribers/#place=${encodeURIComponent(place.k)}">See this place on the subscriber map ↗</a><a class="btn btn-small btn-ghost" href="${esc(suggestUrl('add-site',{title:`[Place] ${place.name}`}))}">Add a sourced local site</a></p>
@@ -2836,7 +2849,7 @@ const cityCards = CITY_IDS.map((id) => {
   const cover = pics.find((m) => m.feature) || pics[0];
   return { id, p, n, pics, cover, score: n * 3 + pics.length };
 }).sort((a, b) => b.score - a.score || a.p.name.localeCompare(b.p.name));
-await out('cities/index.html', layout({ rel: '../', title: 'City guides', canonical: `${BASE}cities/`, current: 'cities/',
+await out('cities/index.html', layout({ rel: '../', title: 'Communities', canonical: `${BASE}cities/`, current: 'cities/',
   description: 'Explore Jewish sites city by city: synagogues, cemeteries and other places on street maps, with pictures and documents from libraries and museums.',
   scripts: [viewExport, 'assets/js/city-directory.js'],
   body: `<div class="wrap"><h1>Communities</h1>
