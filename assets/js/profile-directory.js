@@ -5,7 +5,10 @@
   const controls = document.querySelector('#profile-filter');
   if (!search || !directory || !status || !controls) return;
   const group = document.querySelector('#resource-group');
-  const entries = Array.from(directory.children, element => ({
+  // A plain list filters its items; a grouped index filters the items inside each section.
+  const items = directory.tagName === 'UL' ? Array.from(directory.children) : Array.from(directory.querySelectorAll('li[data-resource-group]'));
+  const sections = Array.from(directory.querySelectorAll('section[data-group-section]'));
+  const entries = items.map(element => ({
     element,
     group: element.dataset.resourceGroup || '',
     text: element.textContent.toLowerCase(),
@@ -37,6 +40,7 @@
       item.element.hidden = !(terms.every(term => item.text.includes(term)) && (!group?.value || group.value === item.group));
       if (!item.element.hidden) count++;
     }
+    sections.forEach(section => { section.hidden = !section.querySelector('li:not([hidden])'); });
     const url = new URL(location.href);
     if (search.value.trim()) url.searchParams.set('q', search.value.trim());
     else url.searchParams.delete('q');

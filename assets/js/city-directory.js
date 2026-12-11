@@ -4,26 +4,6 @@
   const rows = [...document.querySelectorAll('#locality-table tbody tr')];
   const more = document.querySelector('#locality-more');
   if (!input) return;
-  const guideForm=document.querySelector('#guide-open-form');
-  if(guideForm){
-    const cityInput=document.querySelector('#guide-city'), choices=document.querySelector('#guide-city-choices'), message=document.querySelector('#guide-open-status'), suggestions=document.querySelector('#guide-matches');
-    const records=rows.map(row=>({name:row.cells[0].textContent.trim(),label:row.cells[0].textContent.trim()+', '+row.cells[1].textContent.trim(),href:row.querySelector('a').getAttribute('href')}));
-    records.forEach(record=>{const option=document.createElement('option');option.value=record.label;choices.append(option);});
-    cityInput.disabled=false;guideForm.querySelector('button').disabled=false;
-    cityInput.addEventListener('input',()=>{suggestions.hidden=true;});
-    guideForm.addEventListener('submit',event=>{
-      event.preventDefault();const query=cityInput.value.trim().toLocaleLowerCase();
-      const exact=records.filter(record=>record.label.toLocaleLowerCase()===query);
-      const names=records.filter(record=>record.name.toLocaleLowerCase()===query);
-      const matches=exact.length ? exact : names.length ? names : records.filter(record=>record.label.toLocaleLowerCase().includes(query));
-      if(matches.length===1)location.assign(matches[0].href);
-      else {
-        message.textContent=matches.length ? 'Choose a city, or add a state to narrow the search:' : 'No matching city found. Try another name or state.';
-        suggestions.replaceChildren();suggestions.hidden=!matches.length;
-        matches.slice(0,10).forEach(record=>{const li=document.createElement('li'),link=document.createElement('a');link.href=record.href;link.textContent=record.label;li.append(link);suggestions.append(li);});
-      }
-    });
-  }
   let limit = 50;
   let matchingRows = [];
   window.KehillotExport.bind('locality-selection', () => ({
@@ -36,9 +16,21 @@
       url: row.querySelector('a').href,
     })),
   }));
+  // With an empty search the long A–Z table stays folded away until asked for.
+  const browse = document.querySelector('#locality-browse');
+  const tableWrap = document.querySelector('#locality-table').closest('.table-wrap');
+  const downloads = document.querySelector('#all-places .page-downloads');
+  let browsing = false;
   function render() {
     const query = input.value.trim().toLocaleLowerCase();
     const url=new URL(location.href);if(query)url.searchParams.set('q',input.value.trim());else url.searchParams.delete('q');history.replaceState(null,'',url);
+    if (!query && !browsing && browse) {
+      matchingRows = rows;
+      tableWrap.hidden = true; more.hidden = true; browse.hidden = false; if (downloads) downloads.hidden = true;
+      document.querySelector('#locality-count').textContent = `${rows.length.toLocaleString('en-US')} recorded places and references.`;
+      return;
+    }
+    tableWrap.hidden = false; if (browse) browse.hidden = true; if (downloads) downloads.hidden = false;
     matchingRows = rows.filter(row => row.textContent.toLocaleLowerCase().includes(query));
     const matches = matchingRows.length;
     const shown = Math.min(matches, limit);
@@ -49,6 +41,7 @@
   }
   input.addEventListener('input', () => {limit = 50; render();});
   more.addEventListener('click', () => {limit += 50; render();});
+  browse?.addEventListener('click', () => {browsing = true; render(); tableWrap.querySelector('a')?.focus();});
   input.value=new URLSearchParams(location.search).get('q') || '';
   render();
 })();

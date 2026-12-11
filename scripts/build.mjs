@@ -2852,21 +2852,28 @@ await out('cities/index.html', layout({ rel: '../', title: 'Communities', canoni
   description: 'Explore Jewish sites city by city: synagogues, cemeteries and other places on street maps, with pictures and documents from libraries and museums.',
   scripts: [viewExport, 'assets/js/city-directory.js'],
   body: `<div class="wrap"><h1>Communities</h1>
-  <p class="lede">Search across community records, newspaper subscription localities, and unresolved place references. Each identified place has a guide; uncertain or unnamed references remain visible as source evidence. Subscriptions are not counts of readers.</p>
-  <nav class="record-actions" aria-label="Community research options"><a href="#all-places">Browse all places</a><a href="../maps/all/">Map recorded places</a><a href="../subscribers/">Explore subscription localities</a></nav><form id="guide-open-form" class="guide-open-form"><label for="guide-city">Which city?</label><div><input id="guide-city" type="search" list="guide-city-choices" placeholder="New York, Cincinnati, San Francisco…" required autocomplete="off" disabled><datalist id="guide-city-choices"></datalist><button class="btn" type="submit" disabled>Open city guide ↗</button></div><p id="guide-open-status" class="small" role="status" aria-live="polite">Choose from all recorded cities and subscriber localities.</p><ul id="guide-matches" class="guide-matches" hidden></ul></form>
-
-
-  <section class="locality-directory" id="all-places"><h2>All places &amp; source references</h2><label for="locality-search">Find a city, town, state, or country</label><input id="locality-search" type="search" placeholder="Search all recorded places…" autocomplete="off"><p id="locality-count" role="status">${data.place.length + READ_PLACES.filter(isSeparateLocality).length} places</p><p>${exportButton('locality-selection', 'Download matching places and references (JSON)')}</p>
+  <p class="lede">Each community guide gathers a city’s congregations, people, institutions, buildings, and sources in one place.</p>
+  <section class="locality-directory" id="all-places"><h2 class="visually-hidden">Find a place</h2><label for="locality-search">Find a city, town, state, or country</label><input id="locality-search" type="search" placeholder="New York, Cincinnati, Georgia…" autocomplete="off"><p class="locality-status"><span id="locality-count" role="status">${data.place.length + READ_PLACES.filter(isSeparateLocality).length} places</span> <button class="link-button" id="locality-browse" type="button" hidden>Browse all places A–Z</button></p>
   <div class="table-wrap"><table id="locality-table"><thead><tr><th scope="col">Place</th><th scope="col">State or country</th><th scope="col">Evidence recorded</th></tr></thead><tbody>
   ${[...data.place.map(p=>({id:p.id,name:p.name,region:p.state,sites:(siteByPlace.get(p.id)||[]).length+(cemByPlace.get(p.id)||[]).length, subscriptions:readersFor(p.id).reduce((n,x)=>n+x.n,0),guide:CITY_IDS.includes(p.id)})),...READ_PLACES.filter(isSeparateLocality).map(p=>({id:p.cityId,name:p.name,region:[p.state,p.country].filter(Boolean).join(' · '),sites:0,subscriptions:subscriptionCount(p),guide:true}))].sort((a,b)=>a.name.localeCompare(b.name)||a.region.localeCompare(b.region)).map(p=>`<tr><th scope="row"><a href="../${p.guide?'city':'place'}/${p.id}/">${esc(p.name)}</a></th><td>${esc(p.region)}</td><td>${[p.sites ? `${p.sites} mapped sites` : '',p.subscriptions ? `${p.subscriptions.toLocaleString('en-US')} subscriptions` : '',communityMentions.some(m=>m.guide===p.id)?'Survey reference':''].filter(Boolean).join(' · ') || 'Community records'}</td></tr>`).join('')}
-  ${unresolvedPlaces.map(ad=>`<tr data-reference="true"><th scope="row"><a href="../place-references/${ad.id}/">${esc(ad.placeAsRead || 'Place not stated')}</a></th><td>Not reconciled</td><td>Unresolved source reference · ${esc(ad.name)}</td></tr>`).join('')}</tbody></table></div><button class="btn btn-small btn-ghost" id="locality-more" type="button" hidden>Show more places</button></section>
-<details><summary>Browse illustrated and community guide cards</summary>  <h2>Explore the city guides</h2>
-  <ul class="city-cards">${cityCards.map((c) => `<li><a class="city-card" href="../city/${c.id}/">
+  ${unresolvedPlaces.map(ad=>`<tr data-reference="true"><th scope="row"><a href="../place-references/${ad.id}/">${esc(ad.placeAsRead || 'Place not stated')}</a></th><td>Not reconciled</td><td>Unresolved source reference · ${esc(ad.name)}</td></tr>`).join('')}</tbody></table></div><button class="btn btn-small btn-ghost" id="locality-more" type="button" hidden>Show more places</button>
+  <details class="page-downloads"><summary>Download these places</summary><p>${exportButton('locality-selection', 'Matching places and references (JSON)')}</p></details></section>
+  <section aria-labelledby="featured-guides"><h2 id="featured-guides">Start with a city guide</h2>
+  <ul class="city-cards">${cityCards.slice(0,8).map((c) => `<li><a class="city-card" href="../city/${c.id}/">
     ${c.cover ? `<img src="${esc(c.cover.image.thumb)}" alt="" loading="lazy">` : '<span class="city-card-blank" aria-hidden="true">'+(c.n || 'Guide')+'<small>'+(c.n?'mapped places':'community records')+'</small></span>'}
     <span class="city-card-body"><strong>${esc(c.p.name)}</strong><span class="muted">${esc(c.p.state)}</span>
     <span class="small">${[c.n && `${c.n} mapped site${c.n === 1 ? '' : 's'}`, c.pics.length && `${c.pics.length} picture${c.pics.length === 1 ? '' : 's'}`].filter(Boolean).join(' · ') || (readersFor(c.id).length ? `${readersFor(c.id).reduce((n,x)=>n+x.n,0)} subscriptions recorded` : 'Community records · street locations not yet mapped')}</span><span class="guide-open-label">Open city guide ↗</span></span></a></li>`).join('')}</ul>
-</details>
 
+  <details class="more-guides"><summary>All ${cityCards.length} city guides</summary>
+  <ul class="city-cards">${cityCards.slice(8).map((c) => `<li><a class="city-card" href="../city/${c.id}/">
+    ${c.cover ? `<img src="${esc(c.cover.image.thumb)}" alt="" loading="lazy">` : '<span class="city-card-blank" aria-hidden="true">'+(c.n || 'Guide')+'<small>'+(c.n?'mapped places':'community records')+'</small></span>'}
+    <span class="city-card-body"><strong>${esc(c.p.name)}</strong><span class="muted">${esc(c.p.state)}</span>
+    <span class="small">${[c.n && `${c.n} mapped site${c.n === 1 ? '' : 's'}`, c.pics.length && `${c.pics.length} picture${c.pics.length === 1 ? '' : 's'}`].filter(Boolean).join(' · ') || (readersFor(c.id).length ? `${readersFor(c.id).reduce((n,x)=>n+x.n,0)} subscriptions recorded` : 'Community records · street locations not yet mapped')}</span><span class="guide-open-label">Open city guide ↗</span></span></a></li>`).join('')}</ul>
+
+  </details>
+  <p class="home-browse"><a href="../maps/all/">See communities on the map →</a></p></section>
+  <details class="about-data"><summary>About these places</summary>
+  <p>The list includes places with community records, places named in newspaper subscription lists, and place names from sources that have not yet been matched to a single location. Subscriptions are not counts of readers. <a href="../subscribers/">Explore subscription localities</a>.</p></details>
 </div>` }));
 
 
@@ -3210,12 +3217,17 @@ await out('changelog/index.html', layout({rel:'../',title:'What’s New',canonic
   ${changes.length ? [...changelogGroups].map(([month,entries]) => `<section aria-label="${esc(monthName(month))}"><h2>${esc(monthName(month))}</h2><ol class="resource-list">${entries.map(c => `<li><p class="small muted"><time datetime="${esc(c.date)}">${esc(c.date)}</time> · ${esc(c.category)}</p><h3>${esc(c.subject)}</h3><p class="small"><a href="https://github.com/judaicadh/kehillot/commit/${c.sha}" rel="noopener noreferrer">View change on GitHub</a></p></li>`).join('')}</ol></section>`).join('') : '<p>The build did not include Git history. See <a href="https://github.com/judaicadh/kehillot/commits/main">the project’s GitHub history</a> for recent changes.</p>'}
   <p><a href="https://github.com/judaicadh/kehillot/commits/main">Browse complete Git history</a> · <a href="../contribute/">Suggest a correction or improvement</a></p></div>`}));
 
-await out('resources/index.html', layout({rel:'../', title:'All resources', canonical:`${BASE}resources/`, scripts:[viewExport, 'assets/js/profile-directory.js'],
-  body:`<div class="wrap"><header class="page-head"><h1>All resources</h1><p>Find research tools, datasets, maps, and historical sources. Search across the directory or choose a research area.</p></header>
-  <div id="profile-filter" hidden><label for="profile-search">Filter resources by title, subject, or coverage</label>
-  <input id="profile-search" type="search" placeholder="For example: clergy, newspapers, education"><label for="resource-group">Research area</label><select id="resource-group"><option value="">All research areas</option>${[...new Set([...resourceItems.values()].map(item=>item.group || 'Other resources'))].sort().map(group=>`<option>${esc(group)}</option>`).join('')}</select><p id="profile-count" role="status"></p>${exportButton('profile-selection', 'Download matching resources (JSON)')}</div>
-  <ul id="profile-entries" class="resource-list">${[...resourceItems].sort(([,a],[,b]) => a.title.localeCompare(b.title)).map(([href,item]) =>
-    `<li data-resource-group="${esc(item.group || 'Other resources')}"><p class="small muted">${esc(item.group || 'Other resources')}</p><h2><a href="../${esc(href)}">${esc(item.title)}</a></h2>${item.description ? `<p>${esc(item.description)}</p>` : ''}${item.coverage ? `<p class="small">${esc(item.coverage)}</p>` : ''}</li>`).join('')}</ul></div>`}));
+// Grouped in the same order as the header, so the index reads like the site.
+const RESOURCE_ORDER = ['Communities', 'People', 'Institutions', 'Maps', 'Sources', 'Research tools', 'Open data', 'Project resources'];
+const resourceGroupsInOrder = [...new Set([...resourceItems.values()].map(item => item.group || 'Other resources'))]
+  .sort((a, b) => (RESOURCE_ORDER.indexOf(a) + 1 || 99) - (RESOURCE_ORDER.indexOf(b) + 1 || 99) || a.localeCompare(b));
+await out('resources/index.html', layout({rel:'../', title:'Site index', canonical:`${BASE}resources/`, current:'resources/', scripts:[viewExport, 'assets/js/profile-directory.js'],
+  body:`<div class="wrap"><header class="page-head"><h1>Site index</h1><p>Every page, map, tool, and dataset on Kehillot.</p></header>
+  <div id="profile-filter" class="resource-filter" hidden><label for="profile-search">Filter the index</label>
+  <input id="profile-search" type="search" placeholder="For example: clergy, newspapers, education"><label for="resource-group">Area</label><select id="resource-group"><option value="">All areas</option>${resourceGroupsInOrder.map(group=>`<option>${esc(group)}</option>`).join('')}</select><p id="profile-count" role="status"></p></div>
+  <div id="profile-entries">${resourceGroupsInOrder.map(group => `<section data-group-section><h2>${esc(group)}</h2><ul class="resource-list">${[...resourceItems].filter(([,item]) => (item.group || 'Other resources') === group).sort(([,a],[,b]) => a.title.localeCompare(b.title)).map(([href,item]) =>
+    `<li data-resource-group="${esc(group)}"><h3><a href="../${esc(href)}">${esc(item.title)}</a></h3>${item.description ? `<p>${esc(item.description)}</p>` : ''}${item.coverage ? `<p class="small">${esc(item.coverage)}</p>` : ''}</li>`).join('')}</ul></section>`).join('')}</div>
+  <details class="page-downloads"><summary>Download this index</summary><p>${exportButton('profile-selection', 'Matching entries (JSON)')}</p></details></div>`}));
 const htmlPages = written.filter((f) => f.endsWith('index.html'));
 await out('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>\n<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n${htmlPages
   .map((f) => `  <url><loc>${BASE}${f.replace(/index\.html$/, '')}</loc><lastmod>${BUILD_DATE}</lastmod></url>`).join('\n')}\n</urlset>\n`);

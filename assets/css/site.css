@@ -1409,3 +1409,19 @@ input[type=search],textarea { font-family:var(--sans); border:1px solid var(--ru
   .record-connections { grid-area:connections; }
   .record-aside { grid-area:record-map; }
 }
+
+/* Hub pages: main action first; downloads and caveats folded below. */
+.link-button { border:0; background:none; padding:0; color:var(--accent); font:inherit; text-decoration:underline; text-underline-offset:.2em; cursor:pointer; }
+.locality-status { margin:.5rem 0 1rem; }
+.page-downloads, .about-data, .more-guides { margin:1rem 0; font-family:var(--sans); }
+.page-downloads > summary, .about-data > summary, .more-guides > summary { cursor:pointer; color:var(--accent); font:600 .875rem/1.5 var(--sans); padding:.4rem 0; }
+.page-downloads[open] .btn[hidden] { display:none; }
+.about-data p { max-width:65ch; font-size:.9rem; }
+.locality-directory { margin-bottom:2.5rem; }
+.resource-filter { display:flex; flex-wrap:wrap; align-items:end; gap:.5rem 1rem; margin-bottom:1.5rem; font-family:var(--sans); }
+.resource-filter label { width:100%; font-weight:600; font-size:.875rem; }
+.resource-filter label[for="resource-group"] { width:auto; }
+.resource-filter #profile-search { flex:1 1 18rem; }
+.resource-filter #profile-count { width:100%; margin:0; }
+#profile-entries > section > h2 { margin:2rem 0 .25rem; padding-bottom:.4rem; border-bottom:2px solid var(--ink); }
+.resource-list > li h3 { margin:0 0 .3rem; font:600 1.05rem/1.4 var(--sans); }

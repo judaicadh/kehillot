@@ -198,7 +198,13 @@
     rows:function(){return Object.keys(LABELS).flatMap(function(kind){return TYPES[kind].rows().map(function(r){return Object.assign({},r,{_kind:kind});});});},
     text:function(r){return TYPES[r._kind].text(r);},facets:{place:{label:'Place',get:recordPlace}},
     cols:[{key:'name',label:'Record',val:function(r){return r.name||r.title;},html:function(r){return a(PATHS[r._kind],r.id,r.name||r.title);}},{key:'kind',label:'Type',val:function(r){return r.provisional ? 'Person · provisional' : LABELS[r._kind];}},{key:'place',label:'Place',val:recordPlace},{key:'date',label:'Date',val:recordDate}],sort:'name',
-    rank:function(r){return r.provisional ? 2 : r._kind==='advertisements' ? 1 : 0;}
+    // With no column chosen, lead with congregations, then institutions and dated people; catalogue numbers, provisional leads last.
+    rank:function(r){
+      var tier={congregations:0,institutions:1,periodicals:1,people:1,places:2,events:2,cemeteries:2,sites:2,sources:4,media:4,advertisements:5}[r._kind];
+      if(r._kind==='people' && !(r.born||r.died))tier=3;
+      if(r.provisional)tier=6;
+      return tier*2 + (/^\p{L}/u.test(r.name||r.title||'') ? 0 : 1);
+    }
   };
 
   var S = { type: 'all', q: '', f: {}, sort: null, dir: 1 };
