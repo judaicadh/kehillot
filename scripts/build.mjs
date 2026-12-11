@@ -879,7 +879,7 @@ ${jsonld ? `<script type="application/ld+json">\n${jsonForScript(jsonld)}\n</scr
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="${rel || './'}"${pagePath === '' && canonical === BASE ? ' aria-current="page"' : ''}><span><strong>${esc(cfg.title)}</strong><small>${esc(cfg.subtitle)}</small></span></a>
-    <div class="header-utilities"><form class="header-search" role="search" action="${rel}database/"><label for="site-search" class="visually-hidden">Search records</label><input id="site-search" type="search" name="q" placeholder="Search people, places, congregations…" autocomplete="off"><button type="submit">Search</button></form><button id="nav-toggle" class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>Menu</button></div><nav id="primary-nav" aria-label="Primary"><ul>
+    <div class="header-utilities"><form class="header-search" role="search" action="${rel}database/"><label for="site-search" class="visually-hidden">Search records</label><input id="site-search" type="search" name="q" placeholder="Search people, places…" autocomplete="off"><button type="submit">Search</button></form><button id="nav-toggle" class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>Menu</button></div><nav id="primary-nav" aria-label="Primary"><ul>
       ${PRIMARY_NAV.map(item => `<li><a href="${rel}${item.href}"${section === item ? ` aria-current="${pagePath === item.href ? 'page' : 'true'}"` : ''}>${esc(item.label)}</a></li>`).join('')}
     </ul></nav>
   </div>
@@ -2155,20 +2155,19 @@ await out('database/index.html', layout({ rel: '../', title: 'Search records', c
   scripts: [viewExport, 'assets/js/database.js'],
   body: `<div class="wrap">
   <h1>Search records</h1>
-  <p class="lede">Find places, people and institutions, then follow their dated records and related locations. Citations stay attached to each record.</p>
-  <p class="small">Looking for an article title or a historical survey? <a href="../sources/">Explore historical sources</a>. For a complete list of tools, <a href="../resources/">browse all resources</a>.</p>
-  <p>${exportButton('record-search', 'Download matching records with sources (JSON)')}</p>
+  <p class="lede">Search every person, place, congregation, institution, and source in Kehillot.</p>
   <div class="db" id="db">
     <div class="record-type-control"><label for="record-type">Record type</label><select id="record-type" disabled><option value="all">All record types</option><option value="advertisements">Advertised places and institutions</option><option value="congregations">Congregations</option><option value="people">People</option><option value="clergy">Clergy</option><option value="cemeteries">Cemeteries</option><option value="sites">Sites and buildings</option><option value="periodicals">Periodicals</option><option value="events">Events</option><option value="institutions">Institutions</option><option value="places">Places</option><option value="sources">Sources</option><option value="media">Pictures and documents</option></select></div>
     <div id="db-panel" role="region" aria-label="Search results">
       <form class="db-controls" role="search" onsubmit="return false">
         <label class="db-search">Search <input type="search" id="q" disabled autocomplete="off" placeholder="Name, place, note…"></label>
         <details class="search-filters"><summary>Refine results</summary><div id="facets" class="facets"></div><button class="btn btn-small btn-ghost" id="db-reset" type="button">Reset refinements</button></details>
-        <button type="button" id="export" disabled class="btn btn-small btn-ghost">Download these results (CSV)</button>
       </form>
-      <p id="db-count" class="db-count" aria-live="polite">Loading records…</p><p class="search-help small">Filter by People to narrow your search to person profiles. <a href="../browse/">Browse curated records by type</a>.</p>
+      <p id="db-count" class="db-count" aria-live="polite">Loading records…</p>
       <div class="table-wrap"><table id="db-table" class="db-table"></table></div>
       <button type="button" id="db-more" class="btn btn-small btn-ghost" hidden>Show more results</button>
+      <details class="page-downloads"><summary>Download these results</summary><p><button type="button" id="export" disabled class="btn btn-small btn-ghost">Spreadsheet (CSV)</button> ${exportButton('record-search', 'Records with sources (JSON)')}</p></details>
+      <p class="small muted">Looking for newspaper articles or communal reports? See <a href="../sources/">Sources &amp; data</a>.</p>
     </div>
   </div>
   <noscript><p>The search interface needs JavaScript. All records are listed on <a href="../browse/">Browse</a> and downloadable from <a href="../datasets/">Datasets</a>.</p></noscript>
