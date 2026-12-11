@@ -80,9 +80,10 @@ await checkLinks('people/index.html', people);
 console.log('Verified the People search entry and retained browsing links.');
 
 assert.match(home,/Follow the connections/);
-assert.match(home,/Available historical materials/);
-assert.match(home,/Open data for your own research/);
+assert.match(home,/For researchers/);
+for (const hub of ['cities/','people/','institutions/','maps/']) assert.match(home, new RegExp(`<ul class="door-list">[\\s\\S]*href="${hub}"`), `Home is missing the ${hub} door`);
 assert.match(home,/Complete site directory/);
+assert.match(await read('visualizations/index.html'),/id="growth"/);
 const guide=await read('city/philadelphia/index.html');
 assert.match(guide,/id="community-evidence"/);
 assert.match(guide,/Community research shortcuts/);

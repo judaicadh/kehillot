@@ -81,7 +81,6 @@
   }
   fitCity();
   $('#city-fit').addEventListener('click', fitCity);
-  $('#city-center').addEventListener('click', function () { map.setView(C.center, 14); });
   L.control.scale({ imperial: true, metric: false }).addTo(map);
 
   // ── selection: list ⇄ map ──
@@ -132,9 +131,8 @@
     if ($('#city-map-selection').hidden) window.KehillotExport.bind('city-map-selection', () => selection);
     var showAll=allDates && allDates.checked;
     var y = !showAll && yearInput ? +yearInput.value : Infinity;
-    if (yearOut) yearOut.textContent = isFinite(y) ? y : 'All dates';
-    if(yearInput)yearInput.disabled=!!showAll;
-    $('.explorer-controls summary').textContent=(isFinite(y)?'Map year '+y:'All recorded dates') + ' · filters';
+    if (yearOut) yearOut.textContent = isFinite(y) ? y : 'All';
+    $('.city-timeline').classList.toggle('is-all', !!showAll);
     var groups = $$('input[name=group]:checked').map(function (i) { return i.value; });
     var shown = 0;
     const records = [];
@@ -164,9 +162,9 @@
     if (showPics && !map.hasLayer(photoLayer)) photoLayer.addTo(map);
     if (!showPics && map.hasLayer(photoLayer)) map.removeLayer(photoLayer);
     var total = entries.filter(function (li) { return !li.hidden; }).length;
-    $('#city-count').textContent = isFinite(y)
-      ? shown + ' of ' + total + ' places shown for ' + y + (shown < total ? '; other dates are greyed in the list.' : '.')
-      : shown + ' places across all recorded dates.';
+    $('#city-count').textContent = !total ? 'No dated places mapped here yet.'
+      : isFinite(y) ? shown + ' of ' + total + ' places existed by ' + y + '.'
+      : 'All ' + shown + ' places, every recorded date.';
     refreshJourney();
     if (!tourRunning && selected && !map.hasLayer(markers[selected])) {select(null);map.closePopup();}
     saveView();
@@ -311,7 +309,7 @@
   var defaultYear = yearInput ? yearInput.value : null;
   function restoreView(params, fragment) {
     tourRunning=false;selected=null;
-    if(allDates)allDates.checked=params.get('when')==='all' || (!params.has('year') && C.hasAdvertisements);
+    if(allDates)allDates.checked=params.get('when')==='all';
     if (yearInput) yearInput.value = params.has('year') && /^\d{4}$/.test(params.get('year')) ? Math.max(+yearInput.min,Math.min(+yearInput.max,+params.get('year'))) : defaultYear;
     var wanted=params.has('groups') ? params.get('groups').split(',') : null;
     $$('input[name=group]').forEach(function(input){input.checked=!wanted || wanted.indexOf(input.value)>-1;});

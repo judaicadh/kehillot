@@ -2010,58 +2010,33 @@ await out('index.html', layout({ rel: '', title: '', canonical: BASE, current: '
   body: `<section class="hero"><div class="wrap hero-inner">
     <div class="hero-copy"><p class="kicker"><span class="kicker-line"></span> Jewish communal life · ${Y0}–${Y1}</p>
     <h1>Jewish America.<br><em>1840–1870.</em></h1>
-    <p class="hero-subtitle">An open research environment for American Jewish history.</p>
-    <p class="lede">Explore congregations, people, institutions, businesses, and newspapers across the United States. Each record links back to its historical sources.</p>
-    <form class="home-search" role="search" action="database/"><label for="home-query">Search the collection</label><div><input id="home-query" type="search" name="q" placeholder="Name, place, institution or source"><button class="btn" type="submit">Search</button></div></form>
-    <p class="home-browse"><a href="cities/">Browse communities</a><a href="atlas/">Open the atlas</a><a href="sources/">Browse historical sources</a></p>
+    <p class="lede">The congregations, people, institutions, and newspapers of Jewish America, with every record linked to its historical sources.</p>
+    <form class="home-search" role="search" action="database/"><label for="home-query">Search the collection</label><div><input id="home-query" type="search" name="q" placeholder="A name, city, or congregation"><button class="btn" type="submit">Search</button></div></form>
     </div>
     <figure class="hero-plate"><div class="plate-heading"><span>KEHILLOT / LOCATIONS</span><span>1840–1870</span></div>${homeMap()}<figcaption><span>Recorded cities</span><a href="atlas/">View congregations over time</a></figcaption></figure>
   </div></section>
+  <section class="wrap home-doors" aria-labelledby="doors-heading">
+    <h2 id="doors-heading" class="visually-hidden">Start exploring</h2>
+    <ul class="door-list">
+      <li><a href="cities/"><strong>Communities</strong><span>${CITY_IDS.length} city guides to local congregations, people, and buildings</span></a></li>
+      <li><a href="people/"><strong>People</strong><span>${counts.person.toLocaleString('en-US')} rabbis, hazzanim, leaders, and subscribers</span></a></li>
+      <li><a href="institutions/"><strong>Institutions</strong><span>${counts.congregation} congregations, plus schools, societies, and hospitals</span></a></li>
+      <li><a href="maps/"><strong>Maps</strong><span>Watch congregations appear year by year</span></a></li>
+    </ul>
+  </section>
   <section class="wrap home-tools" aria-labelledby="explore-heading">
     <h2 id="explore-heading">Follow the connections</h2>
+    <p>Every record links to the people, places, and sources around it. Three places to start:</p>
     <div class="research-grid">
       <article class="research-card"><h3><a href="person/isaac-leeser/">Isaac Leeser in Philadelphia</a></h3><p>Trace Leeser’s work as hazan at <a href="congregation/mikveh-israel-phl/">Mikveh Israel</a> and as founder and editor of <a href="periodical/occident/"><i>The Occident</i></a>.</p></article>
       <article class="research-card"><h3><a href="city/boston/#h-surveys">Boston’s congregational reports</a></h3><p>Go from <a href="congregation/ohabei-shalom-bos/">Ohabei Shalom</a> to its <a href="surveys/boston-ohabei-shalom-return-1860/">1860 return</a> to the Board of Delegates of American Israelites.</p></article>
       <article class="research-card"><h3><a href="city/sacramento/#community-evidence">Jewish life in Sacramento</a></h3><p>Find <a href="congregation/bnai-israel-sac/">B’nai Israel</a> in the city guide and explore the local records.</p></article>
     </div>
-    <p><a href="network/">Explore the connections network</a> · <a href="research-tools/">Browse charts and research tools</a></p>
   </section>
-  <section class="wrap home-evidence" aria-labelledby="home-evidence-heading">
-    <h2 id="home-evidence-heading">Available historical materials</h2>
-    <ul><li><a href="surveys/">Board and UAHC collections</a> · historical reports on congregations, education, and community life</li>
-    <li><a href="subscribers/">Newspaper subscriber lists</a> · documented subscriptions and their geography</li>
-    <li><a href="sources/occident/">The Occident article index</a> · find article titles and links to published transcriptions</li><li><a href="collections/">Pictures and archives</a> · explore linked historical images and documents</li></ul><p><a href="sources/">Browse all sources</a> · <a href="resources/">All research resources</a></p>
-  </section>
-  <section class="wrap home-tools" aria-labelledby="home-data-heading"><h2 id="home-data-heading">Open data for your own research</h2><p>Download structured historical data, explore the linked-data vocabulary, and consult the documentation and licensing for reuse.</p><p><a class="btn" href="datasets/">Explore open data</a> · <a href="datasets/#download-files">Download files</a> · <a href="vocab/">Linked-data vocabulary</a></p></section>
-  <div class="wrap">
-    <details class="collection-totals"><summary>${counts.congregation} congregations · ${counts.person} people · ${READ_TOTAL.toLocaleString('en-US')} subscriptions. View collection totals</summary><ul class="stats" aria-label="Dataset contents">
-      <li><a href="browse/#congregation"><strong>${counts.congregation}</strong> congregations</a></li>
-      <li><a href="browse/#place"><strong>${counts.place}</strong> places</a></li>
-      <li><a href="browse/#person"><strong>${counts.person}</strong> people</a></li>
-      <li><a href="browse/#cemetery"><strong>${counts.cemetery}</strong> cemeteries</a></li>
-      <li><a href="browse/#site"><strong>${counts.site}</strong> sites in cities</a></li>
-      <li><a href="browse/#periodical"><strong>${counts.periodical}</strong> periodicals</a></li>
-      <li><a href="subscribers/"><strong>${READ_TOTAL.toLocaleString('en-US')}</strong> subscriptions recorded</a></li>
-      <li><a href="browse/#institution"><strong>${counts.institution}</strong> institutions</a></li>
-      <li><a href="browse/#event"><strong>${counts.event}</strong> events</a></li>
-      <li><a href="datasets/"><strong>${triples.length.toLocaleString('en-US')}</strong> RDF triples</a></li>
-    </ul></details>
-    <section class="split">
-      <figure class="chart-fig">${growthChart()}<figcaption>Congregations active in each year, by region. Counts reflect the records in this dataset, not a complete census. Newport's Touro Synagogue, without a resident congregation for most of the period, is excluded while dormant.</figcaption>${chartTable}</figure>
-      <div class="prose">
-        <p class="kicker">A growing, connected collection</p><h2>The collection in numbers</h2>
-        <p>Explore how the communities represented in the collection changed over time. These counts describe the records gathered so far; they are not a complete census of Jewish America.</p><p>For your own analysis, <a href="datasets/">download the data</a> and read about its coverage and structure.</p>
-        <p>Each claim is cited. Dates whose sources disagree are flagged as <em>medium</em> certainty so you know what to verify before citing.</p>
-        <h3>National population estimates</h3>
-        <table class="mini"><caption class="visually-hidden">Estimated U.S. Jewish population</caption><thead><tr><th scope="col">Year</th><th scope="col">Estimate</th></tr></thead><tbody>${population.series.map((p) => `<tr><th scope="row">${p.year}</th><td>c. ${p.estimate.toLocaleString('en-US')}</td></tr>`).join('')}</tbody></table>
-        <p class="muted small">${esc(population.note)}</p>
-      </div>
-    </section>
-    <section class="explore"><p class="kicker">From the collection</p><h2>Selected records</h2><div class="cards">
-      ${['emanu-el-ny', 'beth-elohim-chs', 'bnai-yeshurun-cin', 'emanu-el-sf'].map((id) => { const c = index.congregation.get(id); return `<a class="card" href="${docPath('congregation', id)}"><span class="kicker">${esc(index.place.get(c.place).name)} · ${c.founded}</span><strong>${esc(c.name)}</strong><span>${esc(c.note || '')}</span></a>`; }).join('')}
-      ${['general-orders-11', 'cleveland-conference-1855'].map((id) => { const e = index.event.get(id); return `<a class="card" href="${docPath('event', id)}"><span class="kicker">${formatDate(e.date)}</span><strong>${esc(e.name)}</strong><span>${esc(e.description)}</span></a>`; }).join('')}
-    </div></section>
-  </div>` }));
+  <section class="wrap home-research" aria-labelledby="home-research-heading">
+    <h2 id="home-research-heading">For researchers</h2>
+    <p>Read the communal reports, newspaper indexes, and archival pictures behind the records, or download the full dataset. <a href="sources/">Sources &amp; data →</a></p>
+  </section>` }));
 
 await out('newspapers/index.html', layout({ rel: '../', title: 'Newspapers', canonical: `${BASE}newspapers/`, current: 'newspapers/',
   description: 'Explore the nineteenth-century Jewish press through the Occident article index, newspaper subscribers, and periodical records.',
@@ -2697,25 +2672,27 @@ for (const placeId of CITY_IDS) {
   <div class="historical-research"><h3>Historical maps</h3><p>Compare period maps and directories before placing a historical address. Street names, numbering, and shorelines may have changed.</p><ul>${(C.historicalMap ? [{title:C.historicalMap.label,url:C.historicalMap.sourceUrl}] : []).concat(C.mapSources || []).map(m=>`<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a>${m.date ? ` · ${esc(m.date)}` : ''}</li>`).join('')}<li><a href="https://www.davidrumsey.com/view/georeferencer" target="_blank" rel="noopener">Find and compare georeferenced maps at David Rumsey</a></li><li><a href="https://atlascope.leventhalmap.org/" target="_blank" rel="noopener">Atlascope: Boston and Massachusetts city atlases</a></li></ul></div>
     </details>
   </header>
-  <div class="city-map-actions" id="local-map"><button class="btn btn-small" type="button" id="tour-launch" disabled>Take a city journey</button><button class="btn btn-small btn-ghost" type="button" id="city-fit">See the whole city</button></div>
+  <div class="city-map-actions" id="local-map"><button class="btn btn-small" type="button" id="tour-launch" disabled${entries.length ? '' : ' hidden'}>Take a city journey</button><button class="btn btn-small btn-ghost" type="button" id="city-fit">See the whole city</button></div>
+  <div class="city-timeline" role="group" aria-labelledby="city-year-label">
+    <label for="city-year" id="city-year-label" class="city-timeline-label"><span class="city-timeline-word">Year</span> <output id="city-year-out" for="city-year">${yMax}</output></label>
+    <div class="city-timeline-track"><input type="range" id="city-year" min="${yMin}" max="${yMax}" value="${yMax}" step="1"><div class="city-timeline-ticks" aria-hidden="true"><span>${yMin}</span><span>${yMax}</span></div></div>
+    <label class="all-dates-choice"><input type="checkbox" id="city-all-dates"> All dates</label>
+    <p id="city-count" class="city-count" aria-live="polite"></p>
+  </div>
   <div class="explorer">
     <div class="plate explorer-map"><div id="tour-map-controls" class="tour-map-controls" hidden><button type="button" data-tour-action="prev" aria-label="Previous stop on map">←</button><span id="tour-map-progress"></span><button type="button" data-tour-action="next" aria-label="Next stop on map">→</button><button type="button" data-tour-action="end" aria-label="End city journey on map">×</button></div><div id="tour-map-caption" class="tour-map-caption" hidden></div><div id="city-map" class="city-map" role="region" aria-label="Map of Jewish sites in ${esc(p.name)}"></div></div>
     <section class="explorer-panel" aria-labelledby="h-places">
       <h2 id="h-places" class="visually-hidden">Places on the map</h2>
-      <details class="explorer-controls"><summary>Year &amp; map filters</summary>
-        <label class="all-dates-choice"><input type="checkbox" id="city-all-dates"> All recorded dates</label>
-        ${yMin < yMax ? `<label class="yr"><span>Map year</span> <output id="city-year-out" for="city-year">${yMax}</output><input type="range" id="city-year" min="${yMin}" max="${yMax}" value="${yMax}" step="1"></label>` : ''}
-        <fieldset class="filters"><legend class="visually-hidden">Show</legend>
+      <details class="explorer-controls"><summary>Show on map</summary>
+        <fieldset class="filters"><legend class="visually-hidden">Show on map</legend>
           ${groups.filter((g) => counts[g]).map((g) => `<label><input type="checkbox" name="group" value="${g}" checked> <span class="f-sym">${groupIcon(g)}</span>${g} <span class="muted">${counts[g]}</span></label>`).join('')}
-          ${geoPics.length ? `<label><input type="checkbox" name="group" value="Pictures" checked> Pictures <span class="muted">${geoPics.length}</span></label>` : ''}
+          ${geoPics.length ? `<label><input type="checkbox" name="group" value="Pictures" checked> <span class="f-sym" aria-hidden="true">▣</span>Pictures <span class="muted">${geoPics.length}</span></label>` : ''}
         </fieldset>
-        <p id="city-count" class="city-count" aria-live="polite"></p>
-        ${groups.some((g) => !counts[g]) ? `<p class="not-yet-recorded">Not yet recorded here: ${groups.filter((g) => !counts[g]).map((g) => `<span class="nyr"><span class="f-sym">${groupIcon(g)}</span>${g.toLowerCase()}</span>`).join(', ')}. <a href="${esc(suggestUrl('add-site', { title: `[Place] … in ${p.name}` }))}">Suggest one</a> · <a href="${rel}about/#contribute">how to contribute</a>.</p>` : ''}
-        <button class="btn btn-small btn-ghost" id="city-center" type="button">City center</button>
+        <p class="suggest-place">Know of a synagogue, cemetery, or business that’s missing? <a href="${esc(suggestUrl('add-site', { title: `[Place] … in ${p.name}` }))}">Suggest a place</a>.</p>
       </details>
-      <section class="city-tour" id="journey" aria-labelledby="tour-heading">
+      <section class="city-tour" id="journey" aria-labelledby="tour-heading"${entries.length ? '' : ' hidden'}>
         <p class="kicker">City journey</p><h2 id="tour-heading">${esc(p.name)} · selected stops</h2>
-        <p class="tour-intro">Explore the recorded places in date order. Adjust the year and categories under Map filters.</p>
+        <p class="tour-intro">Visit the recorded places in date order. Change the year above the map to see a different moment.</p>
         <div class="tour-controls"><button class="btn btn-small" id="tour-start" type="button" disabled>Start city journey</button></div>
         <p class="tour-progress" id="tour-progress" role="status" aria-live="polite">${entries.length ? 'Loading the city journey…' : 'No address-level stops recorded yet. Explore the subscribers below or help locate a site.'}</p>
         <div id="tour-active" hidden><h3 id="tour-title"></h3><div class="tour-story" id="tour-story" aria-labelledby="tour-title"></div>
@@ -2724,7 +2701,7 @@ for (const placeId of CITY_IDS) {
           <details><summary>All stops</summary><ol class="tour-stop-list" id="tour-stops"></ol></details><details class="tour-data"><summary>Linked data</summary><p><a id="tour-entity-link">Permanent place identifier</a> · <a id="tour-jsonld-link">JSON-LD record</a> · <a href="index.jsonld">Journey metadata</a></p></details>
         </div>
       </section>
-      <details class="city-records" id="city-records"><summary>Browse all ${entries.length} mapped places</summary>
+      <details class="city-records" id="city-records"${entries.length ? '' : ' hidden'}><summary>Browse all ${entries.length} mapped places</summary>
       <ol class="entries" id="city-list">${entries.map((e) => e.html).join('')}</ol>
       ${!entries.length ? '<p class="muted">No address-level sites are mapped yet. This does not mean there was no Jewish community here; explore the linked records and sources below.</p>' : ''}
       </details>
@@ -3119,7 +3096,7 @@ await out('cities/index.html', layout({ rel: '../', title: 'Communities', canoni
   const body = `<div class="wrap viz-page">
   <h1>Networks &amp; charts</h1><p><a class="btn" href="../network/">Explore the full knowledge network →</a></p>
   <p class="lede">Choose a view of the collection. Each chart includes a table of its underlying data.</p>
-  <nav class="toc viz-view-tabs" aria-label="Chart view"><ul><li><a href="#network">Network</a></li><li><a href="#rites">Rites and reform</a></li><li><a href="#decades">Foundings by decade</a></li><li><a href="#tenures">Clergy tenures</a></li><li><a href="#subs">Subscriptions</a></li></ul></nav>
+  <nav class="toc viz-view-tabs" aria-label="Chart view"><ul><li><a href="#network">Network</a></li><li><a href="#growth">Growth over time</a></li><li><a href="#rites">Rites and reform</a></li><li><a href="#decades">Foundings by decade</a></li><li><a href="#tenures">Clergy tenures</a></li><li><a href="#subs">Subscriptions</a></li></ul></nav>
 
   <section id="network" class="viz-block" aria-labelledby="net-h">
     <h2 id="net-h">Network of people and institutions</h2><p><a href="../data/network.json" download>Download network nodes and edges (JSON)</a></p>
@@ -3129,6 +3106,15 @@ await out('cities/index.html', layout({ rel: '../', title: 'Communities', canoni
       <label><input type="checkbox" id="net-labels"> Show all names</label></div>
     <div class="plate net-plate"><svg id="net" class="net-svg" role="group" aria-labelledby="net-h"></svg><div id="net-info" class="net-info" aria-live="polite"><p class="gaz-note">Select a circle.</p></div></div>
     ${tableView('Network connections', ['From', 'Connection', 'To'], links.map((l) => [esc(nodes.get(l.source).name), esc(l.kind === 'role' ? l.label : l.kind === 'split' ? `formed from (${l.label.replace('formed from, ', '')})` : `both in: ${l.label}`), esc(nodes.get(l.target).name)]))}
+  </section>
+
+  <section id="growth" class="viz-block" aria-labelledby="growth-h">
+    <h2 id="growth-h">Congregations active each year, by region</h2>
+    <p class="section-note">Counts reflect the records gathered so far, not a complete census of Jewish America. Newport's Touro Synagogue, without a resident congregation for most of the period, is excluded while dormant.</p>
+    <figure class="chart-fig">${growthChart()}${chartTable}</figure>
+    <h3>National population estimates</h3>
+    <table class="mini"><caption class="visually-hidden">Estimated U.S. Jewish population</caption><thead><tr><th scope="col">Year</th><th scope="col">Estimate</th></tr></thead><tbody>${population.series.map((p) => `<tr><th scope="row">${p.year}</th><td>c. ${p.estimate.toLocaleString('en-US')}</td></tr>`).join('')}</tbody></table>
+    <p class="muted small">${esc(population.note)}</p>
   </section>
 
   <section id="rites" class="viz-block" aria-labelledby="rites-h">
