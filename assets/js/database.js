@@ -197,7 +197,8 @@
   TYPES.all = {
     rows:function(){return Object.keys(LABELS).flatMap(function(kind){return TYPES[kind].rows().map(function(r){return Object.assign({},r,{_kind:kind});});});},
     text:function(r){return TYPES[r._kind].text(r);},facets:{place:{label:'Place',get:recordPlace}},
-    cols:[{key:'name',label:'Record',val:function(r){return r.name||r.title;},html:function(r){return a(PATHS[r._kind],r.id,r.name||r.title);}},{key:'kind',label:'Type',val:function(r){return r.provisional ? 'Person · provisional' : LABELS[r._kind];}},{key:'place',label:'Place',val:recordPlace},{key:'date',label:'Date',val:recordDate}],sort:'name'
+    cols:[{key:'name',label:'Record',val:function(r){return r.name||r.title;},html:function(r){return a(PATHS[r._kind],r.id,r.name||r.title);}},{key:'kind',label:'Type',val:function(r){return r.provisional ? 'Person · provisional' : LABELS[r._kind];}},{key:'place',label:'Place',val:recordPlace},{key:'date',label:'Date',val:recordDate}],sort:'name',
+    rank:function(r){return r.provisional ? 2 : r._kind==='advertisements' ? 1 : 0;}
   };
 
   var S = { type: 'all', q: '', f: {}, sort: null, dir: 1 };
@@ -227,7 +228,10 @@
       return Object.keys(S.f).every(function (k) { return !S.f[k] || [].concat(T.facets[k].get(r)).indexOf(S.f[k]) > -1; });
     });
     var col = T.cols.filter(function (c) { return c.key === (S.sort || T.sort); })[0];
+    // Until a visitor picks a column, show documented records before provisional leads.
+    var rank = !S.sort && T.rank ? T.rank : function () { return 0; };
     if (col) rows = rows.slice().sort(function (x, y) {
+      var r1 = rank(x) - rank(y); if (r1) return r1;
       var a1 = col.val(x), b1 = col.val(y);
       if (a1 === '' || a1 == null) return 1; if (b1 === '' || b1 == null) return -1;
       return (col.num ? a1 - b1 : String(a1).localeCompare(String(b1))) * S.dir;
