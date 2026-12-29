@@ -112,20 +112,23 @@ const occident = await read('periodical/occident/index.html');
 const subscriberTable = occident.match(/<table class="mini readers-top"[\s\S]*?<\/table>/)[0];
 assert.match(subscriberTable, /href="\.\.\/\.\.\/city\/[^\"]+"/);
 await checkLinks('periodical/occident/index.html', subscriberTable);
-const network = JSON.parse(await read('data/triple-network.json'));
-for (const [page, related] of [
+const connectionIndex = JSON.parse(await read('data/connections.json'));
+for (const [page, related, report] of [
  ['person/isaac-leeser/index.html', '../../congregation/mikveh-israel-phl/'],
  ['periodical/occident/index.html', '../../person/isaac-leeser/'],
- ['congregation/ohabei-shalom-bos/index.html', '../../surveys/boston-ohabei-shalom-return-1860/'],
+ ['congregation/ohabei-shalom-bos/index.html', '../../city/boston/', '../../surveys/boston-ohabei-shalom-return-1860/'],
 ]) {
  const markup = await read(page);
- const connections = markup.match(/<aside class="record-connections"[\s\S]*?<\/aside>/)[0];
+ const connections = markup.match(/<section class="cx" id="connections"[\s\S]*?<p class="cx-foot">[\s\S]*?<\/section>/)[0];
  await checkLinks(page, connections);
  assert(connections.includes(`href="${related}"`));
- const hash = connections.match(/network\/#([^"]+)/)[1].replaceAll('&amp;', '&');
- const params = new URLSearchParams(hash);
- assert.equal(params.get('focus'), '1');
- assert(network.nodes.some(node => node.id === params.get('node')));
+ const aside = markup.match(/<aside class="record-connections"[\s\S]*?<\/aside>/)[0];
+ await checkLinks(page, aside);
+ if (report) assert(aside.includes(`href="${report}"`));
+ for (const block of [connections, aside]) {
+  const params = new URLSearchParams(block.match(/network\/#([^"]+)/)[1].replaceAll('&amp;', '&'));
+  assert(connectionIndex.nodes.some(node => node[0] === params.get('node')));
+ }
 }
 console.log('Verified shortcuts and direct links between people, congregations, periodicals, and historical reports.');
 

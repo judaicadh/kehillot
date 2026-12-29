@@ -117,6 +117,17 @@ All feature maps share `data/features.json`, written by the build, and `assets/j
 
 The charts are SVG generated at build time, each with a table view and keyboard-accessible tooltips. Their colors are validated for colorblind separation and contrast in both light and dark mode.
 
+## Connections and the Knowledge Network
+
+Every person, community, institution and newspaper page has a **Connections** section: a grouped list printed in the HTML, and an interactive graph that loads when needed. `/network/` uses the same data, starting from one record or a prepared view.
+
+- `scripts/connections.mjs` builds the relationship index, `data/connections.json`, from the curated records and subscriber lists. Repeated observations become one link that cites them all.
+- `assets/js/connections-core.js` holds the link types, filters and list markup. The build and the browser both use it.
+- `assets/js/connections.js` draws the graph (d3-force, SVG); `assets/js/network.js` runs the network page.
+- To add a prepared view, add an entry to `presets` in `scripts/connections.mjs`.
+
+Two kinds of link are not direct evidence, and are always dashed and labelled. **Possible subscriber** (unverified) means a person's name and community exactly match a subscriber-list entry; the matches are listed for review in `data/possible-subscriber-matches.json`. **Served in the same decade** (inferred) is worked out from dated offices and is off by default. Neither is added to the linked-data exports.
+
 ## Research datasets and the subscriber layer
 
 `data/media.json` also lists `datasets`, research data deposited elsewhere. Zenodo is supported:
