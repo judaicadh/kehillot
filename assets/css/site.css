@@ -160,10 +160,18 @@ thead th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transfo
 .model figcaption { font: .85rem var(--sans); color: var(--muted); }
 .m-box { fill: var(--paper-2); stroke: var(--ink-2); stroke-width: 1.2; }
 .m-label { font: 600 15px var(--serif); fill: var(--ink); }
-.m-sub { font: 11px var(--mono); fill: var(--muted); }
+.m-sub { font: 12px var(--mono); fill: var(--muted); }
 .m-edge { stroke: var(--muted); stroke-width: 1.2; }
 .m-arrow { fill: var(--muted); }
-.m-elabel { font: 11px var(--sans); fill: var(--ink-2); paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.m-elabel { font: 12.5px var(--sans); fill: var(--ink-2); paint-order: stroke; stroke: var(--card); stroke-width: 4px; }
+.m-edge { fill: none; }
+.m-match { stroke: var(--accent); stroke-width: 2; stroke-dasharray: 6 4; }
+.m-frame { fill: none; stroke: var(--rule); stroke-width: 1.2; }
+.m-lists { stroke: var(--ink-2); }
+.m-group { font: 600 13px var(--sans); fill: var(--ink-2); }
+.model-scroll { overflow-x: auto; }
+.model-svg { display: block; width: 100%; min-width: 40rem; height: auto; }
+.model-links > summary { min-height: 2.75rem; padding: .7rem 0; color: var(--accent); font: 600 .875rem/1.5 var(--sans); cursor: pointer; }
 
 /* atlas — styled as an engraved, hand-tinted atlas plate */
 :root {
@@ -1306,6 +1314,9 @@ input[type=search],textarea { font-family:var(--sans); border:1px solid var(--ru
 .board-record>section { margin:2.5rem 0; scroll-margin-top:1rem; }
 .board-record .survey-reader { grid-template-columns:minmax(0,1fr) minmax(0,1.1fr); padding-top:1.5rem; }
 .board-image { position:sticky; top:1rem; }
+.survey-page { margin:0 0 1rem; }
+.survey-page figcaption a { display:inline-flex; align-items:center; min-height:2.75rem; font:.875rem/1.5 var(--sans); }
+.survey .survey-scan { max-width:40rem; }
 .board-image .survey-scan { max-height:75vh; object-fit:contain; background:var(--paper-2); }
 .board-context { padding:1.5rem; background:var(--paper-2); border-left:3px solid var(--accent); }
 .board-source-placeholder { padding:2rem; border:1px solid var(--rule); background:var(--card); }
