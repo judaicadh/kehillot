@@ -1,6 +1,6 @@
 // City guide: a street map of a city's Jewish sites, kept in step with the list beside it.
 // The list is plain HTML (works without JavaScript); this script adds the map, the year
-// slider, the filters, and the link between list entries and map markers.
+// slider, the filters, the section tabs, and the link between list entries and map markers.
 (function () {
   'use strict';
   var $ = function (s, el) { return (el || document).querySelector(s); };
@@ -10,7 +10,8 @@
   var C = JSON.parse($('#city-data').textContent);
   var mapEl = $('#city-map');
   var list = $('#city-list');
-  var yearInput = $('#city-year'), yearOut = $('#city-year-out'), allDates=$('#city-all-dates');
+  var yearInput = $('#city-year'), yearOut = $('#city-year-out'), allDates = $('#city-all-dates'), byYear = $('#city-by-year');
+  function showAllYears(on) { allDates.checked = on; byYear.checked = !on; }
   function viewParams() {
     var params = new URLSearchParams(location.search), legacy = new URLSearchParams(location.hash.slice(1));
     ['year','when','groups','tour','stop'].forEach(function(key){if(!params.has(key) && legacy.has(key)) params.set(key,legacy.get(key));});
@@ -53,7 +54,7 @@
         var body = $('.entry-body', li).cloneNode(true);
         return '<h3>' + esc(name) + '</h3>' + body.innerHTML;
       }, { maxWidth: 300, className: 'kh-popup' });
-    m.on('click', function () { if(tourStops.some(function(entry){return entry.dataset.id===d.id;}))startJourney(d.id);else select(d.id,false); });
+    m.on('click', function () { if(tourRunning && tourStops.some(function(entry){return entry.dataset.id===d.id;}))startJourney(d.id);else select(d.id,false); });
     markers[d.id] = m;
   });
 
@@ -79,7 +80,70 @@
     if (pts.length > 1) map.fitBounds(L.latLngBounds(pts).pad(0.12), { maxZoom: 16 });
     else map.setView(pts[0] || C.center, 15);
   }
-  fitCity();
+  // The map can start inside a closed tab, where it has no size, so it is framed when first shown.
+  var framed = false;
+  function mapShown() {
+    if (!mapEl.offsetWidth) return;
+    map.invalidateSize();
+    if (!framed) { framed = true; fitCity(); }
+  }
+  map.setView(pts[0] || C.center, 15);
+
+  // ── tabs: the section links become tabs, each showing one panel ──
+  var tabs = $$('.community-nav a');
+  var panelOf = function (el) { return el && el.closest('.city-panel'); };
+  var tabPanels = tabs.map(function (tab) { return panelOf($(tab.getAttribute('href'))); });
+  function showTab(panel, focus) {
+    var index = tabPanels.indexOf(panel);
+    if (index < 0) return;
+    tabs.forEach(function (tab, i) {
+      tab.setAttribute('aria-selected', String(i === index));
+      tab.tabIndex = i === index ? 0 : -1;
+      tabPanels[i].hidden = i !== index;
+    });
+    var bar = tabs[index].closest('ul'), box = tabs[index].getBoundingClientRect(), frame = bar.getBoundingClientRect();
+    if (box.left < frame.left || box.right > frame.right) bar.scrollLeft += box.left - frame.left - 16;
+    if (focus) tabs[index].focus({ preventScroll: true });
+    if (panel.contains(mapEl)) mapShown();
+  }
+  function chooseTab(index, focus) {
+    var isMap = tabPanels[index].contains(mapEl);
+    history.replaceState(null, '', location.pathname + location.search + (isMap ? '' : tabs[index].getAttribute('href')));
+    showTab(tabPanels[index], focus);
+  }
+  function targetOf(hash) { try { return document.getElementById(decodeURIComponent(hash.slice(1))); } catch (e) { return null; } }
+  function openHashTab(scroll) {
+    var target = targetOf(location.hash), panel = panelOf(target);
+    if (!panel) return false;
+    showTab(panel);
+    if (scroll && !panel.contains(mapEl)) {
+      var isTab = tabs.some(function (tab) { return tab.getAttribute('href') === location.hash; });
+      (isTab ? $('.community-nav') : target).scrollIntoView();
+    }
+    return true;
+  }
+  $('.community-nav ul').setAttribute('role', 'tablist');
+  $('.community-nav ul').setAttribute('aria-label', 'City guide sections');
+  tabs.forEach(function (tab, i) {
+    var panel = tabPanels[i];
+    tab.id = 'city-tab-' + i;
+    tab.parentNode.setAttribute('role', 'presentation');
+    tab.setAttribute('role', 'tab');
+    if (!panel.id) panel.id = 'city-panel-' + i;
+    tab.setAttribute('aria-controls', panel.id);
+    panel.setAttribute('role', 'tabpanel');
+    panel.removeAttribute('aria-label');
+    panel.setAttribute('aria-labelledby', tab.id);
+    tab.addEventListener('click', function (e) { e.preventDefault(); chooseTab(i, true); });
+    tab.addEventListener('keydown', function (e) {
+      var next = { ArrowRight: i + 1, ArrowLeft: i - 1, Home: 0, End: tabs.length - 1 }[e.key];
+      if (e.key === ' ') next = i;
+      if (next === undefined) return;
+      e.preventDefault(); chooseTab((next + tabs.length) % tabs.length, true);
+    });
+  });
+  // Open on the map, or on the first tab with records when nothing is mapped here.
+  if (!openHashTab(true)) showTab(!entries.length && tabPanels[1] ? tabPanels[1] : tabPanels[0]);
   $('#city-fit').addEventListener('click', fitCity);
   L.control.scale({ imperial: true, metric: false }).addTo(map);
 
@@ -96,7 +160,6 @@
     var li = $('#e-' + id);
     var m = markers[id];
     if (!li || !m) return;
-    if (!tourRunning) $('#city-records').open=true;
     if(tourRunning)map.closePopup();
     if (fromList) {
       if (reduceMotion) map.setView(m.getLatLng(),Math.max(map.getZoom(),15));
@@ -104,7 +167,7 @@
       if (!tourRunning) m.openPopup(); else map.closePopup();
     } else {
       var panel = list.closest('.explorer-panel');
-      var top = li.offsetTop - panel.offsetTop - 8;
+      var top = panel.scrollTop + li.getBoundingClientRect().top - panel.getBoundingClientRect().top - 8;
       panel.scrollTo({ top: top, behavior: reduceMotion ? 'auto' : 'smooth' });
     }
   }
@@ -120,7 +183,9 @@
     if (!a) return;
     e.preventDefault();
     var linkedEntry=$('#e-'+a.dataset.goto);
-    if(linkedEntry && linkedEntry.dataset.advertised==='1' && allDates && !map.hasLayer(markers[a.dataset.goto])){allDates.checked=true;render();}
+    if (!linkedEntry) return;
+    chooseTab(0);
+    if (!map.hasLayer(markers[a.dataset.goto])) { showAllYears(true); render(); }
     mapEl.scrollIntoView({ behavior: reduceMotion ? 'auto' : 'smooth', block: 'center' });
     select(a.dataset.goto, true);
   });
@@ -129,9 +194,10 @@
   var selection;
   function render() {
     if ($('#city-map-selection').hidden) window.KehillotExport.bind('city-map-selection', () => selection);
-    var showAll=allDates && allDates.checked;
+    var showAll = allDates.checked;
     var y = !showAll && yearInput ? +yearInput.value : Infinity;
-    if (yearOut) yearOut.textContent = isFinite(y) ? y : 'All';
+    yearOut.textContent = yearInput.value;
+    $('#h-places').textContent = showAll ? 'Places, all years' : 'Places in ' + y;
     $('.city-timeline').classList.toggle('is-all', !!showAll);
     var groups = $$('input[name=group]:checked').map(function (i) { return i.value; });
     var shown = 0;
@@ -164,7 +230,8 @@
     var total = entries.filter(function (li) { return !li.hidden; }).length;
     $('#city-count').textContent = !total ? 'No dated places mapped here yet.'
       : isFinite(y) ? shown + ' of ' + total + ' places existed by ' + y + '.'
-      : 'All ' + shown + ' places, every recorded date.';
+      : (shown === 1 ? '1 place' : 'All ' + shown + ' places') + ', every recorded date.';
+    yearInput.setAttribute('aria-valuetext', yearInput.value + (showAll ? ', all years shown, ' : ', ') + shown + ' of ' + total + ' places');
     refreshJourney();
     if (!tourRunning && selected && !map.hasLayer(markers[selected])) {select(null);map.closePopup();}
     saveView();
@@ -231,21 +298,21 @@
       return !entry.hidden && !entry.classList.contains('not-yet') && entry.dataset.precision !== 'city';
     }).sort(function(a,b){return (Number(a.dataset.from) || Infinity) - (Number(b.dataset.from) || Infinity) || $('.entry-name',a).textContent.localeCompare($('.entry-name',b).textContent);});
     tourStart.disabled = !tourStops.length;
-    $('#tour-launch').disabled = !tourStops.length;
-    tourStart.textContent = 'Explore' + (allDates && allDates.checked ? ' all dates' : yearInput ? ' in ' + yearInput.value : '') + ' · ' + tourStops.length + ' stop' + (tourStops.length === 1 ? '' : 's');
+    tourStart.textContent = 'Take the guided tour · ' + tourStops.length + ' stops';
     $('#tour-stops').innerHTML = tourStops.map(function(entry){return '<li><button type="button" data-tour-id="' + esc(entry.dataset.id) + '">' + esc($('.entry-name',entry).textContent) + '</button></li>';}).join('');
     if (!tourStops.length) {
       tourRunning = false; tourIndex = -1;
-      tourProgress.textContent = 'No address-level stops match this year and these categories. Change the filters, explore the subscribers below, or help locate a site.';
+      tourProgress.textContent = entries.some(function (entry) { return !entry.hidden && !entry.classList.contains('not-yet'); }) ? '' : 'No mapped places match this year and these filters.';
     } else if (tourRunning) {
       var position = tourStops.findIndex(function(entry){return entry.dataset.id === previousId;});
       showStop(position < 0 ? 0 : position,position < 0);
     } else {
-      tourProgress.textContent = tourStops.length + ' stops available. Choose Explore to begin a journey through the recorded places.';
+      tourProgress.textContent = '';
     }
     document.body.classList.toggle('journey-running',tourRunning);
     $('#tour-map-caption').hidden=!tourRunning;
-    tourStart.hidden = tourRunning;
+    // One stop is already shown in the list, so a tour is offered only when there is somewhere to go next.
+    tourStart.hidden = tourRunning || tourStops.length < 2;
     tourEnd.hidden = !tourRunning;
     tourActive.hidden = !tourRunning;
     $('#tour-map-controls').hidden = !tourRunning;
@@ -275,9 +342,8 @@
   });
   $('#tour-show-map').addEventListener('click',function(){showStop(tourIndex,true);});
   tourStart.addEventListener('click',function(){startJourney();});
-  function endJourney() {tourRunning=false;refreshJourney();map.closePopup();saveView();tourStart.focus({preventScroll:true});}
+  function endJourney() {tourRunning=false;refreshJourney();map.closePopup();saveView();(tourStart.hidden ? $('#h-places') : tourStart).focus({preventScroll:true});}
   tourEnd.addEventListener('click',endJourney);
-  $('#tour-launch').addEventListener('click',function(){startJourney();});
   $('[data-tour-action="end"]').addEventListener('click',endJourney);
   tourPrev.addEventListener('click',function(){showStop(tourIndex-1,true);});
   tourNext.addEventListener('click',function(){showStop(tourIndex+1,true);});
@@ -303,13 +369,13 @@
   }
   map.on('zoomend moveend', declutter);
 
-  if (yearInput) yearInput.addEventListener('input', function () { if(allDates)allDates.checked=false;render(); declutter(); });
-  if(allDates)allDates.addEventListener('change',function(){render();declutter();});
+  yearInput.addEventListener('input', function () { showAllYears(false); render(); declutter(); });
+  [allDates, byYear].forEach(function (input) { input.addEventListener('change', function () { render(); declutter(); }); });
   $$('input[name=group]').forEach(function (i) { i.addEventListener('change', function () { render(); declutter(); }); });
   var defaultYear = yearInput ? yearInput.value : null;
   function restoreView(params, fragment) {
     tourRunning=false;selected=null;
-    if(allDates)allDates.checked=params.get('when')==='all';
+    showAllYears(params.get('when')==='all');
     if (yearInput) yearInput.value = params.has('year') && /^\d{4}$/.test(params.get('year')) ? Math.max(+yearInput.min,Math.min(+yearInput.max,+params.get('year'))) : defaultYear;
     var wanted=params.has('groups') ? params.get('groups').split(',') : null;
     $$('input[name=group]').forEach(function(input){input.checked=!wanted || wanted.indexOf(input.value)>-1;});
@@ -324,6 +390,6 @@
     setTimeout(declutter,0);
   }
   restoreView(initial,initialHash);
-  window.addEventListener('hashchange',function(){restoreView(viewParams(),location.hash);});
+  window.addEventListener('hashchange',function(){openHashTab(true);restoreView(viewParams(),location.hash);});
   window.addEventListener('popstate',function(){restoreView(viewParams(),location.hash);});
 })();
