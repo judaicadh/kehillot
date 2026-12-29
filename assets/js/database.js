@@ -259,23 +259,35 @@
   }
 
   var pageSize = 100, shown = pageSize;
+  // Columns that read clearly without their heading when rows are stacked on small screens.
+  var PLAIN = ['name', 'kind', 'place', 'state', 'category', 'adKind', 'date'];
+  function renderSortOptions() {
+    $('#db-sort').innerHTML = '<option value="">Default order</option>' + TYPES[S.type].cols.map(function (c) { return '<option value="' + c.key + '">' + esc(c.label) + '</option>'; }).join('');
+  }
+  function renderStatus() {
+    var active = Object.keys(S.f).filter(function (k) { return S.f[k]; }).length;
+    $('#db-active').textContent = active ? ' (' + active + ' active)' : '';
+    $('#db-sort').value = S.sort || '';
+    $('#db-dir').innerHTML = '<span class="visually-hidden">Sort direction: </span>' + (S.dir > 0 ? 'Ascending' : 'Descending');
+  }
   function renderTable(expand) {
     if (expand !== true) shown = pageSize;
     var T = TYPES[S.type], rows = filtered(), sortKey = S.sort || T.sort;
-    var head = '<thead><tr>' + T.cols.map(function (c) {
+    var head = '<thead role="rowgroup"><tr role="row">' + T.cols.map(function (c) {
       var sorted = c.key === sortKey;
-      return '<th scope="col" aria-sort="' + (sorted ? (S.dir > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-sort="' + c.key + '">' + esc(c.label) + (sorted ? (S.dir > 0 ? ' ▲' : ' ▼') : '') + '</button></th>';
+      return '<th scope="col" role="columnheader" aria-sort="' + (sorted ? (S.dir > 0 ? 'ascending' : 'descending') : 'none') + '"><button type="button" data-sort="' + c.key + '">' + esc(c.label) + (sorted ? '<span aria-hidden="true">' + (S.dir > 0 ? '▲' : '▼') + '</span>' : '') + '</button></th>';
     }).join('') + '</tr></thead>';
-    var body = '<tbody>' + rows.slice(0, shown).map(function (r) {
-      return '<tr>' + T.cols.map(function (c) { return '<td' + (c.cls ? ' class="' + c.cls + '"' : '') + '>' + (c.html ? c.html(r) : esc(c.val(r))) + '</td>'; }).join('') + '</tr>';
+    var body = '<tbody role="rowgroup">' + rows.slice(0, shown).map(function (r) {
+      return '<tr role="row">' + T.cols.map(function (c) { return '<td role="cell" class="' + (c.key === 'name' ? 'db-name' : c.cls || '') + '"' + (PLAIN.indexOf(c.key) < 0 ? ' data-label="' + esc(c.label) + '"' : '') + '>' + (c.html ? c.html(r) : esc(c.val(r))) + '</td>'; }).join('') + '</tr>';
     }).join('') + '</tbody>';
     $('#db-more').hidden = rows.length <= shown;
+    renderStatus();
     $('#db-table').innerHTML = '<caption class="visually-hidden">' + esc(S.type) + ' matching the current filters</caption>' + head + body;
     $('#db-count').textContent = rows.length + ' of ' + T.rows().length + ' ' + (S.type==='all' ? 'records' : S.type) + (S.q || Object.keys(S.f).some(function (k) { return S.f[k]; }) ? ' match' : '') + (rows.length > shown ? ' · showing ' + shown : '');
   }
 
   function renderTabs() {$('#record-type').value=S.type;}
-  function renderAll() { renderTabs(); $('#q').value = S.q; renderFacets(); renderTable(); writeHash(); }
+  function renderAll() { renderTabs(); $('#q').value = S.q; renderFacets(); renderSortOptions(); renderTable(); writeHash(); }
 
   function exportCsv() {
     var T = TYPES[S.type], rows = filtered();
@@ -302,6 +314,17 @@
     renderTable(); writeHash();
     var again = document.querySelector('button[data-sort="' + b.dataset.sort + '"]'); if (again) again.focus();
   });
+  $('#db-sort').addEventListener('change', function (e) { S.sort = e.target.value || null; S.dir = 1; renderTable(); writeHash(); });
+  $('#db-dir').addEventListener('click', function () { S.sort = S.sort || TYPES[S.type].sort; S.dir = -S.dir; renderTable(); writeHash(); });
+  // Results update while typing; submitting closes a touch keyboard and moves to the results.
+  $('.db-controls').addEventListener('submit', function (e) {
+    e.preventDefault(); clearTimeout(debounce); S.q = $('#q').value; renderTable(); writeHash();
+    $('#db-results-h').focus();
+  });
+  $('#db-filters').addEventListener('keydown', function (e) {
+    if (e.key !== 'Escape' || !this.open) return;
+    this.open = false; this.querySelector('summary').focus();
+  });
   $('#db-more').addEventListener('click', function () { shown += pageSize; renderTable(true); });
   $('#export').addEventListener('click', exportCsv);
   window.KehillotExport.bind('record-search', function () {
@@ -322,6 +345,6 @@
     [['congregations', 'congregation'], ['institutions', 'institution'], ['periodicals', 'periodical']].forEach(function (t) {
       d[t[0]].forEach(function (o) { O[o.id] = { name: o.name, type: t[1], place: o.place }; });
     });
-    readHash(); renderAll();$('#record-type').disabled=false;$('#q').disabled=false;$('#export').disabled=false;document.getElementById('record-search').disabled=false;
+    readHash(); renderAll();$('#record-type').disabled=false;$('#q').disabled=false;$('#db-submit').disabled=false;$('#db-sort-bar').hidden=false;$('#export').disabled=false;document.getElementById('record-search').disabled=false;
   }).catch(function () { $('#db-count').textContent = 'The records could not be loaded. Reload this page or use Browse every record.'; });
 })();

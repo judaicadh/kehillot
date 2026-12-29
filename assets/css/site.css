@@ -292,17 +292,6 @@ thead th { font-weight: 600; color: var(--muted); font-size: .8rem; text-transfo
 .tabs { display: flex; flex-wrap: wrap; gap: .25rem; border-bottom: 1px solid var(--rule); font-family: var(--sans); }
 .tabs button { font: 600 .92rem var(--sans); background: none; border: 1px solid transparent; border-bottom: none; padding: .6rem .9rem; border-radius: var(--radius) var(--radius) 0 0; color: var(--muted); cursor: pointer; margin-bottom: -1px; }
 .tabs button[aria-selected="true"] { background: var(--card); color: var(--ink); border-color: var(--rule); }
-.db-controls { display: flex; flex-wrap: wrap; gap: .75rem 1rem; align-items: end; padding: 1rem 0; font: .9rem var(--sans); }
-.db-search { display: flex; flex-direction: column; gap: .2rem; font-weight: 600; flex: 1 1 16rem; }
-.db-controls input[type="search"], .db-controls select { font: 1rem var(--sans); padding: .5rem .6rem; border: 1px solid var(--rule); border-radius: var(--radius); background: var(--card); color: var(--ink); width: 100%; }
-.facets { display: flex; flex-wrap: wrap; gap: .75rem; }
-.facets label { display: flex; flex-direction: column; gap: .2rem; font-weight: 600; min-width: 9rem; }
-.db-count { font: .9rem var(--sans); color: var(--muted); }
-.db-table { width: 100%; }
-.db-table th button { all: unset; cursor: pointer; display: inline-flex; gap: .25rem; }
-.db-table th button:focus-visible { outline: 3px solid var(--focus); }
-.db-table td { vertical-align: top; }
-.db-table td.desc { color: var(--ink-2); max-width: 32rem; }
 
 @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto !important; transition: none !important; animation: none !important; } }
 @media print { .site-header nav, .minimap, .site-footer, .skip { display: none; } body { background: #fff; color: #000; } }
@@ -1003,18 +992,6 @@ main>.wrap>h1, .page-head h1 { font-size:clamp(2rem,3vw,2.7rem); font-weight:500
 .readers-cols { grid-template-columns:minmax(0,.8fr) minmax(0,1.2fr); gap:2rem; margin-top:1.5rem; }
 .r-detail { border-color:var(--rule); background:var(--card); }
 .r-about { margin-top:2.5rem; border-top:1px solid var(--rule); padding:1rem 0; }
-.record-type-control { display:block; max-width:20rem; font:600 .75rem var(--sans); margin:1.5rem 0 1rem; }
-.record-type-control select { display:block; width:100%; margin-top:.4rem; padding:.7rem; border:1px solid var(--rule); background:var(--card); color:var(--ink); font:.9rem var(--sans); }
-.db-controls { background:transparent; border:0; padding:0; gap:1rem; }
-.db-search { flex:1; min-width:16rem; }
-.db-search input { font-size:1rem; border:1px solid var(--rule); padding:.75rem; background:var(--card); color:var(--ink); }
-.search-filters { flex-basis:100%; order:3; border-bottom:1px solid var(--rule); padding:.7rem 0; }
-.search-filters summary { cursor:pointer; font:.75rem var(--sans); color:var(--muted); }
-.search-filters .facets { margin-top:1rem; }
-.search-help { color:var(--muted); font-size:.75rem; }
-.db-table th { background:var(--paper-2); }
-.db-table td { padding:.8rem .65rem; font-size:.85rem; }
-.db-table tbody tr:hover { background:var(--paper-2); }
 .download-choices { margin:2rem 0; }
 .download-choices>div { display:grid; grid-template-columns:13rem 1fr; gap:1.5rem; border-top:1px solid var(--rule); padding:1.2rem 0; }
 .download-choices dt { font:500 1.2rem var(--serif); }
@@ -1054,7 +1031,6 @@ main>.wrap>h1, .page-head h1 { font-size:clamp(2rem,3vw,2.7rem); font-weight:500
 @media(prefers-color-scheme:dark){ :root:not([data-theme="light"]) .street-tiles{filter:none;} :root:not([data-theme="light"]) .city-map .leaflet-tile-pane, :root:not([data-theme="light"]) .location-map .leaflet-tile-pane{filter:grayscale(1) invert(1) hue-rotate(180deg) brightness(.75);} }
 :root[data-theme="dark"] .street-tiles{filter:none;}
 :root[data-theme="dark"] .city-map .leaflet-tile-pane, :root[data-theme="dark"] .location-map .leaflet-tile-pane{filter:grayscale(1) invert(1) hue-rotate(180deg) brightness(.75);}
-.search-filters #db-reset{margin-top:.8rem;}
 @media(min-width:900px){#tour-show-map{display:none;}}
 
 /* Research stays available without crowding the map or journey. */
@@ -1547,6 +1523,69 @@ input[type=search],textarea { font-family:var(--sans); border:1px solid var(--ru
   .year-mode { width:100%; }
   .year-mode label { flex:1 1 auto; }
   .year-mode span { flex:1; justify-content:center; padding-inline:.4rem; }
+}
+
+/* Record search: one search field leads; results stack on small screens. */
+.db { font-family:var(--sans); }
+main > .wrap > .lede:has(+ .db) { margin:0 0 1rem; }
+.db-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:1rem .5rem; align-items:end; }
+.db-field { min-width:0; }
+.db-field label, .facets label { display:block; font:600 .875rem/1.4 var(--sans); }
+.db-field label { margin-bottom:.35rem; }
+.db input[type="search"], .db select { width:100%; min-height:2.75rem; padding:.5rem .7rem; border:1px solid var(--muted); border-radius:var(--radius); background:var(--card); color:var(--ink); font:1rem/1.4 var(--sans); }
+.db .btn { min-height:2.75rem; }
+.db .link-button { min-height:2.75rem; margin-top:.5rem; font-size:.875rem; }
+.db .db-search input { min-height:3.25rem; border-width:2px; font-size:1.125rem; }
+#db-submit { min-height:3.25rem; }
+.record-type-control, .search-filters { grid-column:1 / -1; }
+.search-filters > summary, .db .page-downloads > summary { width:fit-content; min-height:2.75rem; padding:.7rem 0; cursor:pointer; color:var(--accent); font:600 .875rem/1.5 var(--sans); }
+.facets { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,13rem),1fr)); gap:1rem; margin-top:.5rem; }
+.facets select { margin-top:.35rem; }
+.db-results { margin-top:0; padding-top:.75rem; border-top:1px solid var(--rule); }
+.db-results h2 { margin:0; }
+.db-count { margin:.15rem 0 .75rem; color:var(--muted); font-size:.875rem; }
+.db-sort { display:flex; gap:.5rem; align-items:center; margin-bottom:0; }
+.db-sort[hidden] { display:none; }
+.db-sort .db-field { display:flex; flex:1; gap:.5rem; align-items:center; }
+.db-sort label { flex:none; margin:0; }
+.db-sort select { flex:1; min-width:0; }
+.db-table { display:block; width:100%; }
+.db-table thead { display:none; }
+.db-table tbody { display:block; }
+.db-table tr { display:flex; flex-direction:column; padding:.5rem 0 .75rem; border-bottom:1px solid var(--rule); }
+.db-table td { padding:0; border:0; color:var(--muted); font-size:.875rem; line-height:1.5; overflow-wrap:anywhere; }
+.db-table td:empty { display:none; }
+.db-table td[data-label]::before { content:attr(data-label) ": "; }
+.db-table .db-name { order:-1; margin-bottom:.25rem; font-size:1rem; font-weight:600; }
+.db-table a { display:inline-flex; align-items:center; min-width:2.75rem; min-height:2.75rem; }
+.db-table td:not(.db-name) a { margin:.25rem .5rem .25rem 0; }
+#db-more { margin-top:1.25rem; }
+.db-after { margin-top:2.5rem; padding-top:.75rem; border-top:1px solid var(--rule); }
+.db-after .btn { margin:0 .5rem .5rem 0; }
+.db-after p a { display:inline-flex; align-items:center; min-height:2.75rem; }
+@media (min-width:700px) {
+  .db-sort { display:none; }
+  .db-results { margin-top:1rem; padding-top:1.5rem; }
+  .db-table { display:table; }
+  .db-table thead { display:table-header-group; }
+  .db-table tbody { display:table-row-group; }
+  .db-table tr { display:table-row; }
+  .db-table td, .db-table td:empty { display:table-cell; padding:.25rem .65rem; border-bottom:1px solid var(--rule); vertical-align:middle; overflow-wrap:normal; }
+  .db-table td[data-label]::before { content:none; }
+  .db-table td:has(a) { min-width:9.5rem; }
+  .db-table td.desc { min-width:16rem; max-width:32rem; }
+  .db-table th { padding:0 .65rem; background:var(--paper-2); }
+  .db-table th button { display:inline-flex; gap:.25rem; align-items:center; min-width:2.75rem; min-height:2.75rem; margin-inline:-.4rem; padding:0 .4rem; border:0; background:none; color:inherit; font:inherit; letter-spacing:inherit; text-transform:inherit; white-space:nowrap; cursor:pointer; }
+  .db-table th button:hover { color:var(--ink); }
+  .db-table th button:focus-visible { outline-offset:-3px; }
+  .db-table td:first-child, .db-table th:first-child { position:sticky; left:0; z-index:1; }
+  .db-table td:first-child { background:var(--paper); }
+  .db-table tbody tr:hover td { background:var(--paper-2); }
+}
+@media (min-width:1100px) {
+  .db-controls { grid-template-columns:minmax(0,1fr) auto 18rem; }
+  .record-type-control { grid-column:auto; margin-left:1rem; }
+  .record-type-control select { min-height:3.25rem; }
 }
 
 /* Connections: the grouped list and graph on record pages and the Knowledge Network. */
