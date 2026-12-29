@@ -55,6 +55,11 @@ const mediaCache = existsSync(path.join(ROOT, 'data/media-cache.json')) ? await 
 const claimEvidence = await readJSON('data/evidence.json');
 const communityMentions = await readJSON('data/community-mentions.json');
 const surveys = existsSync(path.join(ROOT, 'data/congregation-surveys.json')) ? await readJSON('data/congregation-surveys.json') : [];
+// Page images are either full URLs or files in this repository; exports always carry a full URL.
+for (const sv of surveys) if (sv.image?.startsWith('assets/')) {
+  if (!existsSync(path.join(ROOT, sv.image))) throw new Error(`congregation-surveys/${sv.id}: missing page image ${sv.image}`);
+  sv.image = BASE + sv.image;
+}
 // Survey observations remain dated evidence, separate from the atlas's adopted chronology.
 for (const c of data.congregation) {
   const returns = surveys.filter(sv => sv.congregation === c.id);
@@ -850,7 +855,7 @@ const resourceDetails = {
 const exportButton = (id, label) => `<button type="button" id="${id}" class="btn btn-small btn-ghost" hidden>${label}</button>`;
 const viewExport = 'assets/js/research-export.js';
 const projectContact = 'https://www.library.upenn.edu/kislak/judaicadh/about-us';
-function layout({ rel, title, description, canonical, body, jsonld, scripts = [], styles = [], current = '', alternate }) {
+function layout({ rel, title, description, canonical, body, jsonld, scripts = [], styles = [], current = '', alternate, headerSearch = true }) {
   if (scripts.includes('assets/vendor/leaflet/leaflet.js')) scripts = scripts.flatMap(s => s === 'assets/vendor/leaflet/leaflet.js' ? [s, 'assets/js/terrain.js'] : [s]);
   const section = PRIMARY_NAV.find(item => item.sections.includes(current));
   const pagePath = canonical.startsWith(BASE) ? canonical.slice(BASE.length) : '';
@@ -879,7 +884,7 @@ ${jsonld ? `<script type="application/ld+json">\n${jsonForScript(jsonld)}\n</scr
 <header class="site-header">
   <div class="wrap header-inner">
     <a class="brand" href="${rel || './'}"${pagePath === '' && canonical === BASE ? ' aria-current="page"' : ''}><span><strong>${esc(cfg.title)}</strong><small>${esc(cfg.subtitle)}</small></span></a>
-    <div class="header-utilities"><form class="header-search" role="search" action="${rel}database/"><label for="site-search" class="visually-hidden">Search records</label><input id="site-search" type="search" name="q" placeholder="Search people, places…" autocomplete="off"><button type="submit">Search</button></form><button id="nav-toggle" class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>Menu</button></div><nav id="primary-nav" aria-label="Primary"><ul>
+    <div class="header-utilities">${headerSearch ? `<form class="header-search" role="search" action="${rel}database/"><label for="site-search" class="visually-hidden">Search records</label><input id="site-search" type="search" name="q" placeholder="Search people, places…" autocomplete="off"><button type="submit">Search</button></form>` : ''}<button id="nav-toggle" class="nav-toggle" type="button" aria-controls="primary-nav" aria-expanded="false" hidden>Menu</button></div><nav id="primary-nav" aria-label="Primary"><ul>
       ${PRIMARY_NAV.map(item => `<li><a href="${rel}${item.href}"${section === item ? ` aria-current="${pagePath === item.href ? 'page' : 'true'}"` : ''}>${esc(item.label)}</a></li>`).join('')}
     </ul></nav>
   </div>
@@ -889,7 +894,7 @@ ${body}
 </main>
 <footer class="site-footer">
   <div class="wrap footer-inner">
-    <details class="footer-resource-directory"><summary>Complete site directory</summary><nav class="footer-directory" aria-label="Site directory">${RESOURCE_GROUPS.map(item => `<div><h2><a href="${rel}${item.href}">${esc(item.label)}</a></h2><ul>${item.links.map(([href, label]) => `<li><a href="${rel}${href}">${esc(label)}</a></li>`).join('')}</ul></div>`).join('')}</nav></details>
+    <details class="footer-resource-directory"><summary>Complete site directory</summary><nav class="footer-directory" aria-label="Site directory">${RESOURCE_GROUPS.map(item => `<details class="footer-group"><summary>${esc(item.label)}</summary><ul><li><a href="${rel}${item.href}">${esc(item.label)} overview</a></li>${item.links.map(([href, label]) => `<li><a href="${rel}${href}">${esc(label)}</a></li>`).join('')}</ul></details>`).join('')}</nav></details>
     <p><strong>${esc(cfg.title)}</strong> v${esc(cfg.version)} · Data released under <a href="${cfg.license.url}" rel="license">${esc(cfg.license.name)}</a> · Built ${BUILD_DATE}</p>
     <p><a href="${rel}about/">About</a> · <a href="${rel}about/#cite">How to cite</a> · <a href="${rel}contribute/">Suggest a correction</a> · <a href="${rel}datasets/">Download the data</a> · <a href="${rel}changelog/">What’s new</a> · <a href="${rel}resources/">Site index</a></p>
   </div>
@@ -924,6 +929,14 @@ const PUBLISHED_FORMS = new Set(['statistics-1880', 'uahc-abstract']);
 const surveyKind = sv => sv.form === 'statistics-1880' ? 'Published statistics' : sv.form === 'uahc-abstract' ? 'Published UAHC abstract' : sv.form === 'letter' ? 'Correspondence' : 'Manuscript return';
 const surveyDateLabel = sv => sv.form === 'statistics-1880' ? `${sv.date} figures · published 1880` : formatDate(sv.date);
 const surveyName = sv => sv.congregation ? nameOf('congregation', sv.congregation) : sv.nameAsWritten;
+// `sourcePage` opens the holding library's page viewer, which is a link and never a picture.
+const surveyScans = (rel, sv) => [sv.image, ...(sv.moreImages || [])].filter((u) => /\.(?:jpe?g|png)$/.test(u || ''))
+  .map((u) => u.startsWith(BASE) ? rel + u.slice(BASE.length) : u);
+const surveyScanFigure = (rel, sv) => surveyScans(rel, sv).map((u, i, all) => {
+  const page = all.length > 1 ? `, page ${i + 1} of ${all.length}` : '';
+  return `<figure class="survey-page"><a href="${esc(u)}"><img class="survey-scan" src="${esc(u)}" alt="Source page for ${esc(sv.nameAsWritten)}, ${esc(sv.date)}${page}" loading="lazy" decoding="async"></a><figcaption><a href="${esc(u)}">Open full-size image${page}</a>${sv.sourcePage ? `<p class="small">Original from the University of Michigan, digitized by Google, via HathiTrust. Public domain in the United States. ${surveyPageLink(sv)}</p>` : ''}</figcaption></figure>`;
+}).join('');
+const surveyPageLink = (sv) => sv.sourcePage ? `<a href="${esc(sv.sourcePage)}">View this page at HathiTrust ↗</a>` : '';
 function surveyBlock(rel, sv, withCong) {
   const src = index.source.get(sv.source);
   const head = `${esc(sv.formLabel)} · ${formatDate(sv.date)}${withCong ? ` · ${sv.congregation ? link(rel, 'congregation', sv.congregation, nameOf('congregation', sv.congregation)) : esc(sv.nameAsWritten)}` : ''}`;
@@ -933,7 +946,7 @@ function surveyBlock(rel, sv, withCong) {
     <dl class="facts survey-answers">${sv.answers.map((a) => `<div><dt>${esc(a.question)}</dt><dd>${a.answer ? esc(a.answer) : '<span class="muted">(blank)</span>'}</dd></div>`).join('')}</dl>
     ${sv.officers?.length ? `<p><strong>Officers named:</strong> ${sv.officers.map((o) => `${esc(o.name)} <span class="muted">(${esc(o.office)}${o.certainty !== 'certain' ? `, ${esc(o.certainty)} reading` : ''})</span>`).join('; ')}</p>` : ''}
     ${sv.signed ? `<p class="small">Signed: ${esc(sv.signed)}</p>` : ''}${sv.note ? `<p class="small">${esc(sv.note)}</p>` : ''}
-    <p class="small">Source: <a href="${rel}${docPath('source', sv.source)}">${esc(src?.title || sv.source)}</a>, ${esc(sv.locator)}${sv.image ? ` · <a href="${esc(sv.image)}">page image ↗</a>` : ''}. Answers transcribed as written; [?] marks an uncertain reading.</p></details>`;
+    <p class="small">Source: <a href="${rel}${docPath('source', sv.source)}">${esc(src?.title || sv.source)}</a>, ${esc(sv.locator)}. Answers transcribed as written; [?] marks an uncertain reading.</p>${surveyScanFigure(rel, sv)}</details>`;
 }
 const surveySection = (rel, list, withCong = false) => list?.length ? `<section aria-labelledby="h-surveys"><h2 id="h-surveys">Board of Delegates source records</h2>
   <p class="small muted">Manuscript returns, correspondence, and published statistics. Check the source and date of each record; membership and seat-holder figures follow different source definitions.</p>${list.map((sv) => surveyBlock(rel, sv, withCong)).join('')}</section>` : '';
@@ -1483,21 +1496,50 @@ await out('institutions/index.html', layout({rel:'../', title:'Institutions', ca
   <section id="congregations"><h2>Congregations</h2><p>${data.congregation.length} curated congregation records.</p><details><summary>Browse all congregations A–Z</summary>${directoryRows('congregation', data.congregation)}</details></section>
   <section id="other-institutions"><h2>Other institutions</h2><p>${data.institution.length} curated records of schools, societies and other organizations.</p><details><summary>Browse all other institutions A–Z</summary>${directoryRows('institution', data.institution)}</details></section>
   <p><a href="../data/congregations.csv" download>Download congregations (CSV)</a> · <a href="../data/institutions.csv" download>Download other institutions (CSV)</a></p></div>`}));
-await out('people/index.html', layout({rel:'../', title:'People', canonical:`${BASE}people/`, current:'people/',
-  body:`<div class="wrap"><header class="page-head"><h1>People</h1><p>Find a person by name, place, occupation, or newspaper.</p></header>
+// The people index files each name under its surname, ignoring suffixes such as "Jr."
+const surnameOf = (name) => name.replace(/,?\s+(?:Jr|Sr)\.?$/i, '').trim().split(/\s+/).pop();
+const surnameKey = (name) => surnameOf(name).normalize('NFD').replace(/[^A-Za-z]/g, '').toUpperCase();
+const nameWithSurname = (name) => { const s = surnameOf(name), at = name.lastIndexOf(s); return `${esc(name.slice(0, at))}<b>${esc(s)}</b>${esc(name.slice(at + s.length))}`; };
+const personMeta = (r) => {
+  const years = r.roles.flatMap((x) => [x.start, x.end, x.documented]).filter(Boolean).map(yearOf);
+  const decades = [...new Set(years.length ? [Math.min(...years), Math.max(...years)].map((y) => `${Math.floor(y / 10) * 10}s`) : [])];
+  const biography = r.born || r.died;
+  return [biography ? 'Biography' : '', r.places.length ? placeLabel(r.places[0]) : '', biography ? lifespan(r) : decades.join('–')].filter(Boolean).join(' · ');
+};
+const PEOPLE_PREVIEW = 8;
+const peopleByLetter = [...Map.groupBy([...data.person].sort((a, b) => surnameKey(a.name).localeCompare(surnameKey(b.name)) || a.name.localeCompare(b.name)), (r) => surnameKey(r.name)[0] || '#')];
+const personEntries = (rows) => `<ul class="people-list">${rows.map((r) => `<li><a href="../${docPath('person', r.id)}">${nameWithSurname(r.name)}</a> <span>${esc(personMeta(r))}</span></li>`).join('')}</ul>`;
+const letterSection = ([letter, rows]) => {
+  const preview = rows.length > PEOPLE_PREVIEW + 4 ? PEOPLE_PREVIEW : rows.length;
+  return `<section aria-labelledby="people-${letter}"><h3 id="people-${letter}">${letter} <span>${rows.length} ${rows.length === 1 ? 'name' : 'names'}</span></h3>
+    ${personEntries(rows.slice(0, preview))}${preview < rows.length ? `<details class="people-more"><summary><span class="when-closed">Show all ${rows.length} ${letter} names</span><span class="when-open">Show fewer ${letter} names</span></summary>${personEntries(rows.slice(preview))}</details>` : ''}</section>`;
+};
+const newspaperRow = (paper) => {
+  const entries = READERS[paper].subs.filter(isNamedIndividual), years = entries.map((x) => x[2]).filter(Boolean).map(Number);
+  const covered = [...new Set([Math.min(...years), Math.max(...years)])].join('–');
+  return `<li><a href="subscribers/${paper}/">${esc(nameOf('periodical', paper))}</a><span>${entries.length.toLocaleString('en-US')} entries${years.length ? ` · ${covered}` : ''}</span></li>`;
+};
+await out('people/index.html', layout({rel:'../', title:'People', canonical:`${BASE}people/`, current:'people/', headerSearch:false,
+  body:`<div class="wrap people-page"><header class="page-head"><h1>People</h1><p>Biographies, communal records, and newspaper subscribers in one search.</p></header>
   <form class="home-search" role="search" aria-label="Find a person" action="../database/">
     <input type="hidden" name="type" value="people">
-    <label for="people-query">Search people</label>
-    <div><input id="people-query" type="search" name="q" placeholder="Name, place, occupation, or newspaper"><button class="btn" type="submit">Search</button></div>
+    <label for="people-query">Search people by name, place, occupation, or newspaper</label>
+    <div><input id="people-query" type="search" name="q" autocomplete="off" enterkeyhint="search"><button class="btn" type="submit">Search</button></div>
   </form>
-  <p>Search covers both biographies and people documented in subscriber lists. Provisional profiles preserve each source entry separately until an identity is reviewed.</p><p><a href="../data/people.csv" download>Download curated people (CSV)</a> · <a href="../data/subscriber-profiles.jsonld" download>Download subscriber profiles (JSON-LD)</a></p>
-  <p><a href="../database/#type=clergy">Find clergy by title or place</a></p>
-  <details class="research-profile" id="person-records"><summary>Browse curated biographies A–Z</summary>
-    ${directoryRows('person', data.person)}</details>
-  <section id="subscriber-profiles"><h2>Browse people by newspaper</h2>
-    <p>Open a newspaper to browse the people recorded in its subscriber lists. A person profile may contain a single subscription.</p>
-    ${ul(Object.keys(READERS).map(paper => `<a href="subscribers/${paper}/">${esc(nameOf('periodical',paper))}</a>`))}
-    <p><a href="../datasets/subscriptions/">Get the subscription data</a></p></section></div>`}));
+  <nav class="people-tools" aria-label="Data and specialized views"><ul>
+    <li><a href="#subscriber-profiles">Browse by newspaper</a></li>
+    <li><a href="../database/#type=clergy">Find clergy by title or place</a></li>
+    <li><a href="../data/people.csv" download>Curated people (CSV)</a></li>
+    <li><a href="../data/subscriber-profiles.jsonld" download>Subscriber profiles (JSON-LD)</a></li>
+  </ul></nav>
+  <section id="person-records" aria-labelledby="people-az"><h2 id="people-az">Browse by surname</h2>
+    <p class="people-note">${data.person.length.toLocaleString('en-US')} curated records, most of them people named in communal reports. “Biography” marks those with known life dates.</p>
+    <nav class="letter-bar" aria-label="Alphabetical index"><ul>${peopleByLetter.map(([letter]) => `<li><a href="#people-${letter}">${letter}</a></li>`).join('')}</ul></nav>
+    ${peopleByLetter.map(letterSection).join('\n    ')}</section>
+  <section id="subscriber-profiles" aria-labelledby="people-papers"><h2 id="people-papers">Browse people by newspaper</h2>
+    <p class="people-note">Provisional subscriber profiles. Each source entry stays separate until an identity is reviewed.</p>
+    <ul class="paper-list">${Object.keys(READERS).map(newspaperRow).join('')}</ul>
+    <p class="people-note"><a href="../datasets/subscriptions/">Get the subscription data</a></p></section></div>`}));
 
 
 for (const [paper, readershipData] of Object.entries(READERS)) {
@@ -2172,7 +2214,7 @@ for (const sourceId of [...new Set(surveys.map(sv=>sv.source))]) {
     license: cfg.license.url, records,
   }));
   const entities=[...data.congregation.filter(c=>records.some(sv=>sv.congregation===c.id)).map(r=>({type:'congregation',r})),...data.institution.filter(o=>records.some(sv=>(o.surveyIds||[]).includes(sv.id))).map(r=>({type:'institution',r})),...data.person.filter(p=>p.roles.some(role=>records.some(sv=>role.survey===sv.id))).map(r=>({type:'person',r}))];
-  await out(`surveys/collections/${sourceId}/index.html`,layout({rel,title:src.title,canonical:`${BASE}surveys/collections/${sourceId}/`,current:'surveys/',body:`<div class="wrap"><nav class="crumbs"><a href="../../">Board of Delegates collections</a> / Source collection</nav><header class="page-head"><h1>${esc(src.title)}</h1><p>${records.length} source records · evidence dated ${Math.min(...years)}${Math.min(...years)!==Math.max(...years)?`–${Math.max(...years)}`:''}${sourceId==='statistics-jews-us-1880'?' · published September 1880':''}</p><p>${esc(src.note || '')}</p></header><nav class="section-nav" aria-label="Collection tools"><a href="#transcriptions">Read transcriptions</a><a href="#identities">Named entities</a>${src.url?`<a href="${esc(src.url)}">Original source</a>`:''}<a href="${rel}maps/board-sources/#source=${sourceId}&amp;from=${Math.min(...years)}&amp;to=${Math.max(...years)}">Map this collection</a><a href="transcriptions.json" download>Download this collection (JSON)</a><a href="../../#survey-review">Correct names &amp; transcriptions</a></nav><p><a href="${rel}source/${sourceId}/">Full source citation</a> · <a href="../../#survey-downloads">All survey downloads</a></p><section id="transcriptions"><h2>Transcriptions &amp; scans</h2><ul>${records.map(sv=>`<li><a href="../../${sv.id}/">${esc(sv.nameAsWritten)}</a> · ${link(rel,'place',sv.place,placeLabel(sv.place))} · ${surveyDateLabel(sv)}${sv.image?` · <a href="${esc(sv.image)}">Scan</a>`:''}</li>`).join('')}</ul></section><section id="identities"><h2>Linked people, congregations &amp; institutions</h2><p>Provisional identities retain source spellings and need review.</p><ul>${entities.map(({type,r})=>`<li>${link(rel,type,r.id,r.name)} · ${TYPE_INFO[type].label}</li>`).join('')}</ul></section></div>`}));
+  await out(`surveys/collections/${sourceId}/index.html`,layout({rel,title:src.title,canonical:`${BASE}surveys/collections/${sourceId}/`,current:'surveys/',body:`<div class="wrap"><nav class="crumbs"><a href="../../">Board of Delegates collections</a> / Source collection</nav><header class="page-head"><h1>${esc(src.title)}</h1><p>${records.length} source records · evidence dated ${Math.min(...years)}${Math.min(...years)!==Math.max(...years)?`–${Math.max(...years)}`:''}${sourceId==='statistics-jews-us-1880'?' · published September 1880':''}</p><p>${esc(src.note || '')}</p></header><nav class="section-nav" aria-label="Collection tools"><a href="#transcriptions">Read transcriptions</a><a href="#identities">Named entities</a>${src.url?`<a href="${esc(src.url)}">Original source</a>`:''}<a href="${rel}maps/board-sources/#source=${sourceId}&amp;from=${Math.min(...years)}&amp;to=${Math.max(...years)}">Map this collection</a><a href="transcriptions.json" download>Download this collection (JSON)</a><a href="../../#survey-review">Correct names &amp; transcriptions</a></nav><p><a href="${rel}source/${sourceId}/">Full source citation</a> · <a href="../../#survey-downloads">All survey downloads</a></p><section id="transcriptions"><h2>Transcriptions &amp; scans</h2><ul>${records.map(sv=>`<li><a href="../../${sv.id}/">${esc(sv.nameAsWritten)}</a> · ${link(rel,'place',sv.place,placeLabel(sv.place))} · ${surveyDateLabel(sv)}${surveyScans(rel,sv).length?` · <a href="${esc(surveyScans(rel,sv)[0])}">Page image</a>`:''}</li>`).join('')}</ul></section><section id="identities"><h2>Linked people, congregations &amp; institutions</h2><p>Provisional identities retain source spellings and need review.</p><ul>${entities.map(({type,r})=>`<li>${link(rel,type,r.id,r.name)} · ${TYPE_INFO[type].label}</li>`).join('')}</ul></section></div>`}));
 }
 for (const sv of orderedSurveys) {
   const rel='../../', src=index.source.get(sv.source);
@@ -2187,7 +2229,7 @@ for (const sv of orderedSurveys) {
   await out(`surveys/${sv.id}/index.html`, layout({rel,title:`${surveyName(sv)} · ${sv.date}`,canonical:`${BASE}surveys/${sv.id}/`,alternate:'index.jsonld',jsonld:{'@context':CONTEXT,...surveyNode(sv)},current:'surveys/',description:`${sv.formLabel}: ${surveyName(sv)}, ${placeLabel(sv.place)}. Transcription and source context.`,
     body:`<div class="wrap board-record"><nav class="crumbs" aria-label="Breadcrumb"><a href="../">Board of Delegates collections</a> / ${surveyKind(sv)}</nav><header class="page-head"><p class="kicker">${surveyKind(sv)} · ${surveyDateLabel(sv)}</p><h1>${esc(surveyName(sv))}</h1><p>${link(rel,'place',sv.place,placeLabel(sv.place))}${sv.congregation ? ` · ${link(rel,'congregation',sv.congregation,'Congregation record')}` : sv.institution ? ` · ${link(rel,'institution',sv.institution,'Institution record')}` : ' · Grouped or unnamed source evidence'}</p></header>
     <nav class="section-nav" aria-label="Record sections"><a href="../collections/${sv.source}/">Source collection</a><a href="${rel}city/${sv.place}/?year=${sv.date.slice(0,4)}">City guide</a><a href="${rel}maps/board-sources/#city=${sv.place}&amp;from=${sv.date.slice(0,4)}&amp;to=${sv.date.slice(0,4)}&amp;record=${sv.id}">Show on map</a><a href="#source-reading">Read the source</a><a href="#source-context">Source &amp; interpretation</a><a href="#linked-records">People &amp; institutions</a><a href="#related-returns">Related records</a><a href="../#survey-review">Suggest corrections</a></nav>
-    <div id="source-reading" class="survey-reader"><section class="board-image"><h2>${sv.image ? 'Source image' : 'Published source'}</h2>${sv.image ? `<a href="${esc(sv.image)}"><img class="survey-scan" src="${esc(sv.image)}" alt="Source page for ${esc(sv.nameAsWritten)}, ${esc(sv.date)}" loading="lazy"></a><p><a href="${esc(sv.image)}">Open full-size image</a></p>` : `<div class="board-source-placeholder"><p>No separate image is linked to this entry.</p><p><strong>${esc(src?.title || sv.source)}</strong><br>${esc(sv.locator)}</p>${src?.url ? `<a class="btn btn-ghost" href="${esc(src.url)}">Open digitized source</a>` : ''}</div>`}</section>
+    <div id="source-reading" class="survey-reader"><section class="board-image"><h2>${surveyScans(rel,sv).length ? 'Source image' : 'Published source'}</h2>${surveyScanFigure(rel,sv) || `<div class="board-source-placeholder"><p>No page image is linked to this entry.</p><p><strong>${esc(src?.title || sv.source)}</strong><br>${esc(sv.locator)}</p>${src?.url ? `<a class="btn btn-ghost" href="${esc(src.url)}">Open digitized source</a>` : ''}</div>`}</section>
     <section><h2>${PUBLISHED_FORMS.has(sv.form) ? 'Transcribed table entry' : 'Transcription'}</h2><p class="small">Name as written: <strong>${esc(sv.nameAsWritten)}</strong>. Blank responses remain blank; [?] marks an uncertain reading.</p><dl class="facts survey-answers">${sv.answers.map(a=>`<div id="answer-${esc(a.q)}"><dt>${esc(a.question)}</dt><dd>${a.answer ? esc(a.answer) : '<span class="muted">No answer recorded</span>'}</dd></div>`).join('')}</dl>${sv.signed ? `<p><strong>Signed:</strong> ${esc(sv.signed)}</p>` : ''}</section></div>
     <section id="source-context" class="board-context"><h2>Source &amp; interpretation</h2><p>${link(rel,'source',sv.source,src?.title || sv.source)} · ${esc(sv.locator)}</p><p>${sv.form==='statistics-1880' ? 'These are figures for 1878 printed in the 1880 compilation, not a dated manuscript return. Members or seat holders follow the printed column definition. Population estimates concern the place and must not be summed across its entries.' : sv.form==='uahc-abstract' ? 'This is a row in the annual abstract of member congregations printed in the Proceedings of the Union of American Hebrew Congregations. It shows that the congregation reported to the Union that year and names the officers printed for it; it does not date anyone’s term of office.' : 'This record preserves a dated return or letter. Report dates do not establish founding dates or the beginning and end of a person’s tenure.'}</p>${sv.note ? `<p>${esc(sv.note)}</p>` : ''}${sv.integrationNote ? `<p><strong>Identification:</strong> ${esc(sv.integrationNote)}</p>` : ''}<p class="small">Display names and linked identities are editorial identifications; the transcription above retains the source wording.</p></section>
     <section id="linked-records"><h2>People &amp; institutions</h2>${people.length ? `<ul class="board-linked-list">${people.map(p=>`<li>${link(rel,'person',p.id,p.name)}${p.roles.filter(r=>r.survey===sv.id).map(r=>`<p class="small">${esc(r.role)} · ${esc(orgLike(r.org)?.name || r.org)}${r.readingCertainty ? ` · name reading: ${esc(r.readingCertainty)}` : ''}</p>`).join('')}</li>`).join('')}</ul>` : '<p>No person records have been linked to this source yet.</p>'}${sv.officers?.length ? `<details><summary>Names and offices transcribed from this source</summary><ul>${sv.officers.map(o=>`<li>${esc(o.name)} — ${esc(o.office)} (${esc(o.certainty)} reading)</li>`).join('')}</ul></details>` : ''}${institutions.length ? `<h3>Institution records</h3><ul>${institutions.map(o=>`<li>${link(rel,'institution',o.id,o.name)}</li>`).join('')}</ul>` : ''}${communityMentions.filter(m=>m.survey===sv.id).map(m=>`<p><strong>${m.guide?`<a href="${rel}city/${m.guide}/#place-references">${esc(m.placeAsWritten)}</a>`:esc(m.placeAsWritten)}</strong>: ${esc(m.answer)} <span class="muted">${esc(m.status)}.</span></p>`).join('')}</section>
@@ -2383,7 +2425,7 @@ await out('about/index.html', layout({ rel: '../', title: 'About', canonical: `$
     <li>Wikidata matches are proposed by a script (<code>scripts/reconcile.mjs</code>) and accepted by hand; unmatched records carry no <code>sameAs</code> rather than a guessed one.</li>
   </ul>
   <h2 id="model">Data model</h2>
-  <figure class="model">${modelDiagram()}<figcaption>Entities and the properties that link them.</figcaption></figure>
+  ${dataModel()}
   <h2 id="cite">How to cite</h2>
   <p class="cite-text">${esc(cfg.title)}: ${esc(cfg.subtitle)}. Version ${cfg.version}. ${esc(cfg.publisher)}, ${BUILD_DATE.slice(0, 4)}. ${esc(BASE)}</p>
   <p>Each record page has its own citation with a permanent URI.</p>
@@ -2401,33 +2443,115 @@ await out('about/index.html', layout({ rel: '../', title: 'About', canonical: `$
   <p>Basemap © <a href="https://www.esri.com/">Esri</a> and contributors. Mapping with <a href="https://leafletjs.com/">Leaflet</a>.</p>
 </div>` }));
 
-function modelDiagram() {
-  const box = (x, y, label, sub) => `<g><rect x="${x}" y="${y}" width="150" height="54" rx="6" class="m-box"/><text x="${x + 75}" y="${y + 24}" text-anchor="middle" class="m-label">${label}</text><text x="${x + 75}" y="${y + 42}" text-anchor="middle" class="m-sub">${sub}</text></g>`;
-  const edge = (x1, y1, x2, y2, label, lx, ly) => `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="m-edge" marker-end="url(#arr)"/><text x="${lx}" y="${ly}" class="m-elabel" text-anchor="middle">${label}</text>`;
-  return `<svg viewBox="0 0 720 330" class="model-svg" role="img" aria-labelledby="mt md"><title id="mt">Kehillot data model</title>
-  <desc id="md">Person is linked to Congregation and Institution through schema:memberOf Role nodes. Congregation, Institution and Event have schema:location pointing to Place. Event has kh:involves pointing to Person and organizations. All link to Source through schema:citation.</desc>
-  <defs><marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="m-arrow"/></marker></defs>
-  ${edge(160, 57, 285, 57, 'memberOf → Role', 222, 47)}
-  ${edge(160, 75, 285, 162, 'memberOf → Role', 205, 130)}
-  ${edge(435, 57, 560, 150, 'location', 520, 92)}
-  ${edge(435, 175, 560, 175, 'location', 497, 167)}
-  ${edge(435, 270, 560, 195, 'location', 512, 250)}
-  ${edge(285, 262, 160, 75, 'involves', 205, 200)}
-  ${edge(360, 84, 360, 148, 'splitFrom (self)', 398, 120)}
-  ${box(10, 30, 'Person', 'schema:Person')}
-  ${box(285, 30, 'Congregation', 'kh:Congregation')}
-  ${box(285, 148, 'Institution', 'schema:NGO …')}
-  ${box(285, 248, 'Event', 'schema:Event')}
-  ${box(560, 148, 'Place', 'schema:City')}
-  ${box(10, 248, 'Source', 'schema:Book …')}
-  ${box(560, 30, 'Site', 'schema:Synagogue …')}
-  ${box(560, 248, 'Cemetery', 'schema:Cemetery')}
-  ${edge(435, 45, 560, 50, 'occupancy ←', 497, 38)}
-  ${edge(635, 84, 635, 148, 'containedInPlace', 690, 120)}
-  ${edge(635, 248, 635, 202, 'containedInPlace', 690, 230)}
-  ${edge(435, 75, 560, 262, 'maintainedBy ←', 470, 215)}
-  <text x="85" y="320" text-anchor="middle" class="m-elabel">← citation (from every record)</text>
+function dataModel() {
+  const W = 150, H = 54;
+  const box = (x, y, label, sub, cls = '') => `<g><rect x="${x}" y="${y}" width="${W}" height="${H}" rx="6" class="m-box ${cls}"/><text x="${x + W / 2}" y="${y + 24}" text-anchor="middle" class="m-label">${label}</text><text x="${x + W / 2}" y="${y + 42}" text-anchor="middle" class="m-sub">${sub}</text></g>`;
+  const frame = (x, y, w, h, label, cls = '', right = false) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="8" class="m-frame ${cls}"/><text x="${right ? x + w - 14 : x + 14}" y="${y + 21}" text-anchor="${right ? 'end' : 'start'}" class="m-group">${label}</text>`;
+  const bar = (y, label, sub) => `<rect x="45" y="${y}" width="710" height="44" rx="6" class="m-box"/><text x="60" y="${y + 28}" class="m-label">${label}</text><text x="740" y="${y + 27}" text-anchor="end" class="m-elabel">${sub}</text>`;
+  const edge = (d, label, x, y, { cls = '', anchor = 'middle', id = 'm-arr' } = {}) => `<path d="${d}" class="m-edge ${cls}" marker-end="url(#${id})"/>${label ? `<text x="${x}" y="${y}" class="m-elabel" text-anchor="${anchor}">${label}</text>` : ''}`;
+  const marker = (id) => `<defs><marker id="${id}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0L10,5L0,10z" class="m-arrow"/></marker></defs>`;
+  const figure = (label, svg, caption) => `<figure class="model"><div class="model-scroll" role="region" aria-label="${label}" tabindex="0">${svg}</div><figcaption>${caption}</figcaption></figure>`;
+  const X = [65, 238, 411, 584];
+
+  const records = `<svg viewBox="0 0 800 620" class="model-svg" role="img" aria-labelledby="mt md"><title id="mt">Kehillot data model</title>
+  <desc id="md">Evidence records (subscriptions, Board reports, advertisements and pictures) describe people and organizations, and events and locations. People belong to organizations; sites and cemeteries are tied to congregations; events involve people and organizations. Records are set in a place and cite sources. The table below lists every link.</desc>
+  ${marker('m-arr')}
+  ${frame(45, 10, 710, 100, 'Evidence', '', true)}
+  ${frame(45, 160, 710, 130, 'People and organizations', '', true)}
+  ${frame(45, 350, 710, 100, 'Events and locations', '', true)}
+  ${edge('M400,110 L400,157', 'about', 412, 138, { anchor: 'start' })}
+  ${edge('M215,225 L235,225', '', 0, 0)}
+  ${edge('M411,225 L391,225', '', 0, 0)}
+  ${edge('M100,252 L100,272 L659,272 L659,255', 'memberOf, with role and dates', 590, 284)}
+  ${edge('M275,198 L275,182 L350,182 L350,195', 'splitFrom', 312, 178)}
+  ${edge('M140,384 L140,255', 'involves', 132, 322, { anchor: 'end' })}
+  ${edge('M313,384 L313,255', 'occupancy, with dates', 305, 322, { anchor: 'end' })}
+  ${edge('M486,384 L375,255', 'maintainedBy', 452, 322, { anchor: 'start' })}
+  ${edge('M215,411 L235,411', '', 0, 0)}
+  ${box(X[0], 42, 'Subscription', 'CreativeWork')}
+  ${box(X[1], 42, 'Board report', 'CreativeWork')}
+  ${box(X[2], 42, 'Advertisement', 'CreativeWork')}
+  ${box(X[3], 42, 'Picture', 'ImageObject')}
+  ${box(X[0], 198, 'Person', 'Person')}
+  ${box(X[1], 198, 'Congregation', 'kh:Congregation')}
+  ${box(X[2], 198, 'Institution', 'NGO, Hospital …')}
+  ${box(X[3], 198, 'Periodical', 'Periodical')}
+  ${box(X[0], 384, 'Event', 'Event')}
+  ${box(X[1], 384, 'Site', 'Synagogue …')}
+  ${box(X[2], 384, 'Cemetery', 'Cemetery')}
+  ${box(X[3], 384, 'Advertised place', 'Place')}
+  ${edge('M755,60 L778,60 L778,502 L758,502', '', 0, 0)}
+  <path d="M755,225 L778,225 M755,400 L778,400 M45,60 L22,60 M45,225 L22,225 M45,400 L22,400" class="m-edge"/>
+  ${edge('M22,60 L22,572 L42,572', '', 0, 0)}
+  ${bar(480, 'Place', 'location · containedInPlace · homeLocation')}
+  ${bar(550, 'Source', 'citation')}
   </svg>`;
+
+  const count = (type) => listsExplorer ? listsExplorer.records.filter((r) => type.includes(r.type)).length : 0;
+  const matched = (...type) => count(type) ? `same as · ${count(type)}` : 'same as';
+  const y = [48, 132, 216, 300, 400];
+  const lists = `<svg viewBox="0 0 800 480" class="model-svg" role="img" aria-labelledby="mlt mld"><title id="mlt">How Kehillot connects to Lists Explorer</title>
+  <desc id="mld">In Lists Explorer a list is printed in a source, has an organizer and a place, and contains entries; an entry names a person and a place. Its organizations match Kehillot institutions and congregations, its sources match periodicals, its places match places, and its people match people. Its page scans illustrate Kehillot Board reports.</desc>
+  ${marker('m-arr2')}
+  ${frame(10, 10, 510, 460, 'Lists Explorer', 'm-lists')}
+  ${frame(610, 10, 180, 460, 'Kehillot')}
+  ${edge(`M180,108 L347,${y[0] + 27}`, 'organizer', 250, 82, { id: 'm-arr2' })}
+  ${edge(`M180,128 L347,${y[1] + 27}`, 'printed in', 264, 136, { id: 'm-arr2' })}
+  ${edge(`M180,146 L347,${y[2] + 20}`, 'place of list', 258, 192, { id: 'm-arr2' })}
+  ${edge('M105,154 L105,277', 'contains', 97, 220, { anchor: 'end', id: 'm-arr2' })}
+  ${edge(`M180,296 L347,${y[2] + 36}`, 'place recorded', 258, 270, { id: 'm-arr2' })}
+  ${edge(`M180,314 L347,${y[3] + 27}`, 'names', 264, 336, { id: 'm-arr2' })}
+  ${[[0, matched('institution', 'congregation')], [1, matched('periodical')], [2, matched('place')], [3, matched('person')], [4, 'illustrates']].map(([i, label]) => edge(`M500,${y[i] + 27} L622,${y[i] + 27}`, label, 565, y[i] + 19, { cls: 'm-match', id: 'm-arr2' })).join('')}
+  ${box(30, 100, 'List', 'lists.csv')}
+  ${box(30, 280, 'Entry', 'entries.csv')}
+  ${box(350, y[0], 'Organization', 'organizations.csv')}
+  ${box(350, y[1], 'Source', 'sources.csv')}
+  ${box(350, y[2], 'Place', 'places.csv')}
+  ${box(350, y[3], 'Person', 'people.csv')}
+  ${box(350, y[4], 'Page scan', 'images')}
+  ${box(625, y[0], 'Institution', 'or Congregation')}
+  ${box(625, y[1], 'Periodical', 'Periodical')}
+  ${box(625, y[2], 'Place', 'City')}
+  ${box(625, y[3], 'Person', 'Person')}
+  ${box(625, y[4], 'Board report', 'CreativeWork')}
+  </svg>`;
+
+  // The table is read from the published graph, so it cannot drift from the data.
+  const LABELS = { surveys: 'Board report', media: 'Picture', 'advertised-location': 'Advertised place', city: 'Place', collections: 'Picture collection' };
+  const typeLabel = (t) => LABELS[t] || t[0].toUpperCase() + t.slice(1);
+  const typeOf = (u) => typeof u === 'string' && u.startsWith(BASE) ? /^([a-z-]+)\/[^/]+\//.exec(u.slice(BASE.length))?.[1] : null;
+  const term = (k) => { const v = CONTEXT[k]; const id = typeof v === 'object' ? v['@id'] : v; return (id || k).replace('http://www.w3.org/ns/prov#', 'prov:').replace(/^https?:\/\/schema\.org\//, 'schema:'); };
+  const found = new Map();
+  const walk = (from, trail, v) => {
+    if (Array.isArray(v)) return v.forEach((x) => walk(from, trail, x));
+    if (v && typeof v === 'object') return Object.entries(v).forEach(([k, x]) => k === '@id' ? walk(from, trail, x) : k !== '@type' && walk(from, [...trail, k], x));
+    const to = typeOf(v);
+    if (!to || to === 'vocab' || to === 'id' || v.includes('#role-')) return;
+    const key = [typeLabel(from), trail.map(term).filter((t, i, all) => t !== all[i - 1]).join(' → '), typeLabel(to)].join('\t');
+    found.set(key, (found.get(key) || 0) + 1);
+  };
+  for (const n of graph) {
+    const from = typeOf(n['@id']);
+    if (from) for (const [k, v] of Object.entries(n)) if (!['@id', '@type', 'sameAs', 'mainEntityOfPage', 'identifier'].includes(k)) walk(from, [k], v);
+  }
+  found.set(['Person', 'schema:subjectOf', 'Subscription'].join('\t'), subscriberGraph.length);
+  const rows = [...found].map(([k, n]) => [...k.split('\t'), n]).sort((a, b) => a[0].localeCompare(b[0]) || b[3] - a[3]);
+  const table = (head, body) => `<div class="table-wrap" tabindex="0" role="region" aria-label="${head[0]}"><table class="files"><thead><tr>${head[1].map((h) => `<th scope="col">${h}</th>`).join('')}</tr></thead><tbody>${body}</tbody></table></div>`;
+
+  return `<h3 id="model-records">Kehillot records</h3>
+  ${figure('Kehillot data model diagram', records, 'The main record types and links. Small text gives the schema.org type unless marked <code>kh:</code>. The line under People and organizations stands for membership in any congregation, institution or periodical. Unlabelled arrows: an institution can be part of a congregation (<code>isPartOf</code>), and an event can happen at a site (<code>atSite</code>).')}
+  <details class="model-links"><summary>Every link between record types (${rows.length})</summary>
+  <p>Counted from the data published with this build.</p>
+  ${table(['Links between record types', ['From', 'Property', 'To', 'Links']], rows.map(([f, prop, t, n]) => `<tr><th scope="row">${esc(f)}</th><td><code>${esc(prop)}</code></td><td>${esc(t)}</td><td>${n.toLocaleString('en-US')}</td></tr>`).join(''))}</details>
+  <h3 id="model-lists">Connection to Lists Explorer</h3>
+  <p><a href="${LISTS_EXPLORER_SITE}">Lists Explorer</a> is a separate dataset of historical lists: subscribers, donors, officers and others. Kehillot does not copy its records. It matches the two catalogues’ people, places, organizations and periodicals, then links to each list and entry that mentions them.</p>
+  ${figure('Lists Explorer connection diagram', lists, `Dashed lines join the two datasets.${listsExplorer ? ` Numbers count matched records. Through them, ${listsExplorer.lists.length} lists from ${Y0}–${Y1} connect to Kehillot.` : ''}`)}
+  <ul>
+    <li><strong>How records are matched.</strong> A shared Wikidata ID that points to only one record on each side, or a match an editor has reviewed. Unmatched names stay unlinked.</li>
+    <li><strong>What a link says.</strong> Published in this periodical, place of the list, organizer, named in the list, place recorded for an entry, intermediary, or credited role. A list’s place and an entry’s place are kept apart.</li>
+    <li><strong>Where to find it.</strong> ${listsExplorer ? '<a href="../lists-explorer/">Linked source lists</a> and the <a href="../data/lists-explorer.json" download>crosswalk (JSON)</a>. The links are in that file, not in the main RDF graph.' : 'On the Lists Explorer evidence page and in the crosswalk file, not in the main RDF graph.'}</li>
+    <li><strong>Subscriptions are different.</strong> The subscriber records in the first diagram come from the project’s Zenodo deposits, not from Lists Explorer.</li>
+  </ul>`;
 }
 
 await out('vocab/index.html', layout({ rel: '../', title: 'Vocabulary', canonical: `${BASE}vocab/`, current: 'datasets/',
@@ -2541,7 +2665,7 @@ function cityEntries(placeId, rel) {
       : (s.owners || []).map((o) => link(rel, 'congregation', o, nameOf('congregation', o)));
     const evs = e.type === 'site' ? eventsBySite.get(s.id) || [] : [];
     return { ...e, pics, html: `<li class="entry" id="e-${s.id}" data-id="${s.id}" data-type="${e.type}" data-entity-uri="${esc(uri(e.type,s.id))}" data-record-url="${esc(docUri(e.type,s.id))}" data-jsonld-url="${esc(rel+docPath(e.type,s.id))}index.jsonld" data-kind="${e.kind}" data-group="${entryGroup(e)}" data-advertised="${e.type==='advertisedLocation' || advertisedNotices.length ? '1' : '0'}" data-notice-years="${e.type==='advertisedLocation' ? esc(JSON.stringify(s.documentedYears || [])) : ''}" data-lat="${s.lat}" data-lon="${s.lon}" data-from="${e.from || ''}" data-to="${e.type === 'cemetery' ? '' : e.to || ''}" data-precision="${s.precision}" data-pics="${pics.length}">
-      <span id="stop-${e.type}-${s.id}" class="stop-anchor" aria-hidden="true"></span><button type="button" class="entry-head" aria-expanded="false"><span class="entry-sym" title="${esc(SYM.label(e.kind))}">${SYM.svg(e.kind, { size: 18, approx: s.precision === 'approximate' })}</span><span class="entry-name">${esc(s.name)}</span><span class="entry-years">${e.type==='advertisedLocation' ? esc(s.dates?.join(', ') || 'Date unresolved') : e.from ? span(e.from, e.to) : ''}</span></button>
+      <span id="stop-${e.type}-${s.id}" class="stop-anchor" aria-hidden="true"></span><button type="button" class="entry-head" aria-expanded="false"><span class="entry-sym" title="${esc(SYM.label(e.kind))}">${SYM.svg(e.kind, { size: 18, approx: s.precision === 'approximate' })}</span><span class="entry-name">${esc(s.name)}</span><span class="entry-type">${esc(SYM.label(e.kind))}</span><span class="entry-years">${e.type==='advertisedLocation' ? esc(s.dates?.join(', ') || 'Date unresolved') : e.from ? span(e.from, e.to) : ''}</span></button>
       <div class="entry-body">
         <p class="entry-addr">${esc(s.address)}${s.precision === 'approximate' ? ' <span class="muted">(location approximate)</span>' : ''}</p>
         ${s.note ? `<p>${esc(s.note)}</p>` : ''}
@@ -2591,7 +2715,7 @@ function cityAdvertisementSection(placeId,rel) {
   const mapped=[...data.advertisedLocation.filter(l=>l.place===placeId),...new Map(ads.flatMap(a=>(a.knownSites || []).map(id=>[id,index.site.get(id)]))).values()];
   return `<section><h2>Advertised places &amp; services</h2><p>${mapped.length} address locations are on the city map. Other addresses remain listed below for research; city-center points are not used as premises.</p>${ul(ads.map(a=>{const locations=advertisedMapTargets(a.id).map(t=>t.r);return `${link(rel,'advertisement',a.id,a.name)} · ${esc(a.date || 'Date uncertain')}<br><span class="small">${esc(a.addressAsRead || 'Address not supplied')}</span>${locations.length ? `<br>${locations.map(l=>`<a href="#e-${l.id}" data-goto="${l.id}">Show ${esc(l.address)} on map</a> <span class="small muted">(${esc(l.precision)} ${esc(l.extent || 'site')})</span>`).join('<br>')}` : ` <span class="small muted">· Address not located</span>`}`;}))}</section>`;
 }
-function cityTimeline(placeId, rel) {
+function cityTimelineRows(placeId, rel) {
   const rows = [];
   for (const c of congByPlace.get(placeId) || []) rows.push([c.founded ?? c.documented, `${link(rel, 'congregation', c.id, c.name)} ${c.founded != null ? 'founded' : 'documented (founding unknown)'}`]);
   for (const s of siteByPlace.get(placeId) || []) if (s.built) rows.push([s.built, `${link(rel, 'site', s.id, s.name)} built or acquired`]);
@@ -2599,10 +2723,12 @@ function cityTimeline(placeId, rel) {
   for (const o of instByPlace.get(placeId) || []) rows.push([institutionYear(o), `${link(rel, 'institution', o.id, o.name)} ${o.founded != null ? 'founded' : 'documented in sources (founding date unknown)'}`]);
   for (const o of perByPlace.get(placeId) || []) rows.push([o.founded, `<i>${link(rel, 'periodical', o.id, o.name)}</i> begins publication`]);
   for (const e of [...(eventByPlace.get(placeId) || []), ...(eventAlsoByPlace.get(placeId) || [])]) rows.push([yearOf(e.date), link(rel, 'event', e.id, e.name)]);
+  return rows.sort((a, b) => a[0] - b[0]);
+}
+function cityTimeline(rows) {
   if (!rows.length) return '';
-  rows.sort((a, b) => a[0] - b[0]);
   const byYear = rows.reduce((m, [y, h]) => m.set(y, [...(m.get(y) || []), h]), new Map());
-  return `<section class="city-timeline" aria-labelledby="h-tl"><h2 id="h-tl">Chronology</h2><dl class="tl">${[...byYear].map(([y, hs]) => `<div><dt>${y}</dt><dd>${hs.join('<br>')}</dd></div>`).join('')}</dl></section>`;
+  return `<section class="city-chronology" aria-labelledby="h-tl"><h2 id="h-tl">Chronology</h2><dl class="tl">${[...byYear].map(([y, hs]) => `<div><dt>${y}</dt><dd>${hs.join('<br>')}</dd></div>`).join('')}</dl></section>`;
 }
 function archiveMatches(name) {
   const token = name.toLowerCase().replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
@@ -2614,7 +2740,7 @@ function researchProfile(placeId, rel) {
   const sources=[...new Set(records.flatMap(r=>r.sources||[]))], readers=readersFor(placeId), leads=archiveMatches(p.name);
   const approximate=[...sites,...cems].filter(r=>r.precision!=='exact').length;
   const missing=['school','matzah-bakery','lodging','kosher-restaurant'].filter(kind=>!sites.some(r=>r.kind===kind) && !(kind==='school' && insts.some(r=>r.category==='education'))).map(kind=>SYM.label(kind).toLowerCase());
-  return `<details class="research-profile"><summary>Research profile <span class="small muted">· records, evidence &amp; gaps</span></summary><div class="profile-content"><h2>What is recorded here</h2><p>${congs.length} congregations · ${insts.length} institutions · ${sites.length} sites · ${cems.length} ${cems.length === 1 ? 'cemetery' : 'cemeteries'}. These counts describe Kehillot’s current coverage.</p>${readers.length ? `<p>${readers.reduce((n,r)=>n+r.n,0).toLocaleString('en-US')} subscription entries in ${readers.length} newspapers; entries may refer to the same person more than once. <a href="#h-readers">Inspect subscriber records below</a>.</p>` : '<p>Subscriber records are not yet linked to this city.</p>'}<p>${approximate ? `${approximate} mapped locations have approximate precision. ` : ''}Open a full record to check evidence for its dates and coordinates. A linked bibliography alone does not establish every claim.</p>${sources.length ? `<details><summary>Sources behind the local records (${sources.length})</summary><ul>${sources.map(id=>`<li>${link(rel,'source',id,index.source.get(id).title)}</li>`).join('')}</ul></details>` : ''}<h3>Open research questions</h3><p>${missing.length ? `${esc(missing.join(', '))} are not yet recorded here. ` : ''}Which historical addresses can be supported by a directory, advertisement or period map? Missing records do not establish historical absence.</p><p><a href="${esc(suggestUrl('add-site',{place:p.name,title:`Research in ${p.name}`}))}">Contribute a sourced discovery →</a></p>${leads.length ? `<h3>In the Occident archive</h3><p class="small">${leads.length} index links mention this city name. These are reading leads; similarly named places and the contents of each article still need checking.</p><ul>${leads.slice(0,4).map(a=>`<li><a href="${esc(a.url)}">${esc(a.title)}</a> <span class="small muted">${a.date}</span></li>`).join('')}</ul><a href="${rel}sources/occident/?q=${encodeURIComponent(p.name)}">Search all matching article titles →</a>` : `<p><a href="${rel}sources/occident/?q=${encodeURIComponent(p.name)}">Look for this city in the Occident article index →</a></p>`}</div></details>`;
+  return `<details class="research-profile"><summary>Research profile <span class="small muted">· records, evidence &amp; gaps</span></summary><div class="profile-content"><h2>What is recorded here</h2><p>${congs.length} congregations · ${insts.length} institutions · ${sites.length} sites · ${cems.length} ${cems.length === 1 ? 'cemetery' : 'cemeteries'}. These counts describe Kehillot’s current coverage.</p>${readers.length ? `<p>${readers.reduce((n,r)=>n+r.n,0).toLocaleString('en-US')} subscription entries in ${readers.length} newspapers; entries may refer to the same person more than once. <a href="#h-readers">Inspect the subscriber records</a>.</p>` : '<p>Subscriber records are not yet linked to this city.</p>'}<p>${approximate ? `${approximate} mapped locations have approximate precision. ` : ''}Open a full record to check evidence for its dates and coordinates. A linked bibliography alone does not establish every claim.</p>${sources.length ? `<details><summary>Sources behind the local records (${sources.length})</summary><ul>${sources.map(id=>`<li>${link(rel,'source',id,index.source.get(id).title)}</li>`).join('')}</ul></details>` : ''}<h3>Open research questions</h3><p>${missing.length ? `${esc(missing.join(', '))} are not yet recorded here. ` : ''}Which historical addresses can be supported by a directory, advertisement or period map? Missing records do not establish historical absence.</p><p><a href="${esc(suggestUrl('add-site',{place:p.name,title:`Research in ${p.name}`}))}">Contribute a sourced discovery →</a></p>${leads.length ? `<h3>In the Occident archive</h3><p class="small">${leads.length} index links mention this city name. These are reading leads; similarly named places and the contents of each article still need checking.</p><ul>${leads.slice(0,4).map(a=>`<li><a href="${esc(a.url)}">${esc(a.title)}</a> <span class="small muted">${a.date}</span></li>`).join('')}</ul><a href="${rel}sources/occident/?q=${encodeURIComponent(p.name)}">Search all matching article titles →</a>` : `<p><a href="${rel}sources/occident/?q=${encodeURIComponent(p.name)}">Look for this city in the Occident article index →</a></p>`}</div></details>`;
 }
 for (const placeId of CITY_IDS) {
   const p = index.place.get(placeId);
@@ -2648,83 +2774,89 @@ for (const placeId of CITY_IDS) {
   const advertisements = cityAdvertisementSection(placeId, rel);
   const subscriptions = readersSection(rel, placeId, { names: true });
   const archives = listsExplorerSection('place', placeId, rel) + cityCollections(placeId, rel) + gallery(rel, pics, { limit: 48 });
-  const chronology = cityTimeline(placeId, rel);
-  const shortcuts = [
-    [entries.length, '#local-map', 'Map & city journey'],
-    [congregations, '#city-congregations', 'Congregations & buildings'],
-    [ps.length || others.length, '#community-evidence', 'People & institutions'],
-    [reports.length, '#h-surveys', 'Board reports'],
-    [subscriptions, '#city-subscribers', 'Newspaper subscriptions'],
-    [advertisements, '#city-advertisements', 'Advertisements'],
-    [archives, '#city-archives', 'Lists, pictures & archives'],
-    [references, '#place-references', 'Other source references'],
-    [chronology, '#h-tl', 'Chronology'],
+  const chronologyRows = cityTimelineRows(placeId, rel);
+  const archiveCount = pics.length + (mediaConfig.collections || []).filter((c) => (c.cityGuides || []).includes(placeId)).length
+    + new Set((listsExplorerRecords.get('place/' + placeId)?.evidence || []).map((x) => x.listId)).size;
+  const referenceCount = (references.match(/<article>|<li>/g) || []).length;
+  // Dots on the year slider mark the years in which a mapped place begins or is documented.
+  const milestones = [...new Set(entries.flatMap((e) => [e.from, ...(e.type === 'advertisedLocation' ? e.r.documentedYears || [] : [])]).filter((y) => y >= yMin && y <= yMax).map(Number))].sort((a, b) => a - b);
+  const milestoneDots = milestones.map((y) => `<i style="--at:${((y - yMin) / (yMax - yMin)).toFixed(4)}"></i>`).join('');
+  const clergyAndEducation = clergySection(placeId, rel) + educationSection(placeId, rel);
+  const communityCount = ps.length + others.length;
+  // Each tab opens one panel. Without JavaScript the tabs are links to sections of one page.
+  const tabs = [
+    [true, entries.length, '#local-map', 'Map & city journey'],
+    [congregations, (congByPlace.get(placeId) || []).length, '#city-congregations', 'Congregations & buildings'],
+    [communityCount, communityCount, '#community-evidence', 'People & institutions'],
+    [reports.length, reports.length, '#h-surveys', 'Board reports'],
+    [subscriptions, readersFor(placeId).reduce((n, r) => n + r.n, 0), '#city-subscribers', 'Newspaper subscriptions'],
+    [advertisements, data.advertisement.filter((a) => a.place === placeId).length, '#city-advertisements', 'Advertisements'],
+    [archives, archiveCount, '#city-archives', 'Lists, pictures & archives'],
+    [references, referenceCount, '#place-references', 'Other source references'],
+    [chronologyRows.length, chronologyRows.length, '#h-tl', 'Chronology'],
   ].filter(([available]) => available);
   const body = `<div class="city wrap">
   <nav class="crumbs" aria-label="Breadcrumb"><ol><li><a href="${rel}">Home</a></li><li><a href="${rel}cities/">Communities</a></li><li aria-current="page">${esc(p.name)}</li></ol></nav>
   <header class="city-head">
     <p class="kicker">City guide · ${esc(p.state)}</p>
     <h1>${esc(p.name)}</h1>
-    ${shortcuts.length ? `<nav class="community-nav" aria-label="Community research shortcuts"><ul>${shortcuts.map(([, href, label]) => `<li><a href="${href}">${esc(label)}</a></li>`).join('')}</ul></nav>` : ''}
     <details class="city-background"><summary>About this city &amp; sources</summary>
     ${(C.intro || []).map((t) => `<p class="city-intro">${esc(t)}</p>`).join('')}
     ${C.sources?.length ? `<p class="small muted">Sources: ${C.sources.map((s) => `<i>${link(rel, 'source', s, index.source.get(s).title.split(/[:(]/)[0].trim())}</i>`).join('; ')}. Underlying place data: <a href="${rel}place/${placeId}/">${esc(p.name)} record</a>.</p>` : `<p class="small"><a href="${rel}place/${placeId}/">Underlying place data for ${esc(p.name)} →</a></p>`}
-  <div class="historical-research"><h3>Historical maps</h3><p>Compare period maps and directories before placing a historical address. Street names, numbering, and shorelines may have changed.</p><ul>${(C.historicalMap ? [{title:C.historicalMap.label,url:C.historicalMap.sourceUrl}] : []).concat(C.mapSources || []).map(m=>`<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a>${m.date ? ` · ${esc(m.date)}` : ''}</li>`).join('')}<li><a href="https://www.davidrumsey.com/view/georeferencer" target="_blank" rel="noopener">Find and compare georeferenced maps at David Rumsey</a></li><li><a href="https://atlascope.leventhalmap.org/" target="_blank" rel="noopener">Atlascope: Boston and Massachusetts city atlases</a></li></ul></div>
+  <div class="historical-research"><h2>Historical maps</h2><p>Compare period maps and directories before placing a historical address. Street names, numbering, and shorelines may have changed.</p><ul>${(C.historicalMap ? [{title:C.historicalMap.label,url:C.historicalMap.sourceUrl}] : []).concat(C.mapSources || []).map(m=>`<li><a href="${esc(m.url)}" target="_blank" rel="noopener">${esc(m.title)}</a>${m.date ? ` · ${esc(m.date)}` : ''}</li>`).join('')}<li><a href="https://www.davidrumsey.com/view/georeferencer" target="_blank" rel="noopener">Find and compare georeferenced maps at David Rumsey</a></li><li><a href="https://atlascope.leventhalmap.org/" target="_blank" rel="noopener">Atlascope: Boston and Massachusetts city atlases</a></li></ul></div>
     </details>
   </header>
-  <div class="city-map-actions" id="local-map"><button class="btn btn-small" type="button" id="tour-launch" disabled${entries.length ? '' : ' hidden'}>Take a city journey</button><button class="btn btn-small btn-ghost" type="button" id="city-fit">See the whole city</button></div>
-  <div class="city-timeline" role="group" aria-labelledby="city-year-label">
-    <label for="city-year" id="city-year-label" class="city-timeline-label"><span class="city-timeline-word">Year</span> <output id="city-year-out" for="city-year">${yMax}</output></label>
-    <div class="city-timeline-track"><input type="range" id="city-year" min="${yMin}" max="${yMax}" value="${yMax}" step="1"><div class="city-timeline-ticks" aria-hidden="true"><span>${yMin}</span><span>${yMax}</span></div></div>
-    <label class="all-dates-choice"><input type="checkbox" id="city-all-dates"> All dates</label>
+  <nav class="community-nav" aria-label="Community research shortcuts"><ul>${tabs.map(([, count, href, label]) => `<li><a href="${href}">${esc(label)} <span class="tab-count">(${count.toLocaleString('en-US')})</span></a></li>`).join('')}</ul></nav>
+  <section class="city-panel" id="local-map" aria-label="Map and city journey">
+  <div class="city-timeline" role="group" aria-label="Years shown">
+    <div class="year-mode">
+      <label><input type="radio" name="year-mode" id="city-by-year" value="year" checked><span>By year (<output id="city-year-out" for="city-year">${yMax}</output>)</span></label>
+      <label><input type="radio" name="year-mode" id="city-all-dates" value="all"><span>All years (${yMin}–${yMax})</span></label>
+    </div>
+    <div class="city-timeline-track"><label for="city-year">Year</label><span class="year-end" aria-hidden="true">${yMin}</span><div class="year-slider"><input type="range" id="city-year" min="${yMin}" max="${yMax}" value="${yMax}" step="1"><div class="year-dots" aria-hidden="true">${milestoneDots}</div></div><span class="year-end" aria-hidden="true">${yMax}</span></div>
     <p id="city-count" class="city-count" aria-live="polite"></p>
   </div>
   <div class="explorer">
-    <div class="plate explorer-map"><div id="tour-map-controls" class="tour-map-controls" hidden><button type="button" data-tour-action="prev" aria-label="Previous stop on map">←</button><span id="tour-map-progress"></span><button type="button" data-tour-action="next" aria-label="Next stop on map">→</button><button type="button" data-tour-action="end" aria-label="End city journey on map">×</button></div><div id="tour-map-caption" class="tour-map-caption" hidden></div><div id="city-map" class="city-map" role="region" aria-label="Map of Jewish sites in ${esc(p.name)}"></div></div>
+    <div class="plate explorer-map"><div id="tour-map-controls" class="tour-map-controls" hidden><button type="button" data-tour-action="prev" aria-label="Previous stop on map">←</button><span id="tour-map-progress"></span><button type="button" data-tour-action="next" aria-label="Next stop on map">→</button><button type="button" data-tour-action="end" aria-label="End city journey on map">×</button></div><div id="tour-map-caption" class="tour-map-caption" hidden></div><div id="city-map" class="city-map" role="region" aria-label="Map of Jewish sites in ${esc(p.name)}"></div><button class="btn btn-ghost map-reset" type="button" id="city-fit">Reset map zoom</button></div>
     <section class="explorer-panel" aria-labelledby="h-places">
-      <h2 id="h-places" class="visually-hidden">Places on the map</h2>
-      <details class="explorer-controls"><summary>Show on map</summary>
-        <fieldset class="filters"><legend class="visually-hidden">Show on map</legend>
-          ${groups.filter((g) => counts[g]).map((g) => `<label><input type="checkbox" name="group" value="${g}" checked> <span class="f-sym">${groupIcon(g)}</span>${g} <span class="muted">${counts[g]}</span></label>`).join('')}
-          ${geoPics.length ? `<label><input type="checkbox" name="group" value="Pictures" checked> <span class="f-sym" aria-hidden="true">▣</span>Pictures <span class="muted">${geoPics.length}</span></label>` : ''}
-        </fieldset>
-        <p class="suggest-place">Know of a synagogue, cemetery, or business that’s missing? <a href="${esc(suggestUrl('add-site', { title: `[Place] … in ${p.name}` }))}">Suggest a place</a>.</p>
-      </details>
-      <section class="city-tour" id="journey" aria-labelledby="tour-heading"${entries.length ? '' : ' hidden'}>
-        <p class="kicker">City journey</p><h2 id="tour-heading">${esc(p.name)} · selected stops</h2>
-        <p class="tour-intro">Visit the recorded places in date order. Change the year above the map to see a different moment.</p>
-        <div class="tour-controls"><button class="btn btn-small" id="tour-start" type="button" disabled>Start city journey</button></div>
-        <p class="tour-progress" id="tour-progress" role="status" aria-live="polite">${entries.length ? 'Loading the city journey…' : 'No address-level stops recorded yet. Explore the subscribers below or help locate a site.'}</p>
+      <div class="places-head"><h2 id="h-places" tabindex="-1">Mapped places</h2>${entries.length ? '<p class="places-note">Select a place to see it on the map.</p>' : ''}</div>
+      <section class="city-tour" id="journey" aria-label="Guided tour"${entries.length ? '' : ' hidden'}>
+        <button class="btn btn-ghost" id="tour-start" type="button" hidden>Take the guided tour</button>
+        <p class="tour-progress" id="tour-progress" role="status" aria-live="polite"></p>
         <div id="tour-active" hidden><h3 id="tour-title"></h3><div class="tour-story" id="tour-story" aria-labelledby="tour-title"></div>
-          <div class="tour-controls"><button class="btn btn-small btn-ghost" id="tour-prev" type="button">← Previous</button><button class="btn btn-small" id="tour-next" type="button">Next stop →</button></div>
-          <div class="tour-share"><button type="button" id="tour-share">Share this stop ↗</button><button id="tour-show-map" type="button">View on map ↑</button><button id="tour-end" type="button" hidden>Exit journey</button><label class="visually-hidden" for="tour-share-url">Link to this stop</label><input id="tour-share-url" type="url" readonly hidden><p id="tour-share-status" class="small" role="status" aria-live="polite"></p></div>
+          <div class="tour-controls"><button class="btn btn-ghost" id="tour-prev" type="button">← Previous</button><button class="btn" id="tour-next" type="button">Next stop →</button></div>
+          <div class="tour-share"><button type="button" id="tour-share">Share this stop ↗</button><button id="tour-show-map" type="button">View on map ↑</button><button id="tour-end" type="button" hidden>Exit tour</button><label class="visually-hidden" for="tour-share-url">Link to this stop</label><input id="tour-share-url" type="url" readonly hidden><p id="tour-share-status" class="small" role="status" aria-live="polite"></p></div>
           <details><summary>All stops</summary><ol class="tour-stop-list" id="tour-stops"></ol></details><details class="tour-data"><summary>Linked data</summary><p><a id="tour-entity-link">Permanent place identifier</a> · <a id="tour-jsonld-link">JSON-LD record</a> · <a href="index.jsonld">Journey metadata</a></p></details>
         </div>
       </section>
-      <details class="city-records" id="city-records"${entries.length ? '' : ' hidden'}><summary>Browse all ${entries.length} mapped places</summary>
-      <ol class="entries" id="city-list">${entries.map((e) => e.html).join('')}</ol>
-      ${!entries.length ? '<p class="muted">No address-level sites are mapped yet. This does not mean there was no Jewish community here; explore the linked records and sources below.</p>' : ''}
+      <details class="explorer-controls"${groups.filter((g) => counts[g]).length + (geoPics.length ? 1 : 0) > 1 ? '' : ' hidden'}><summary>Filter by type</summary>
+        <fieldset class="filters"><legend class="visually-hidden">Types of place to show</legend>
+          ${groups.filter((g) => counts[g]).map((g) => `<label><input type="checkbox" name="group" value="${g}" checked> <span class="f-sym">${groupIcon(g)}</span>${g} <span class="muted">${counts[g]}</span></label>`).join('')}
+          ${geoPics.length ? `<label><input type="checkbox" name="group" value="Pictures" checked> <span class="f-sym" aria-hidden="true">▣</span>Pictures <span class="muted">${geoPics.length}</span></label>` : ''}
+        </fieldset>
       </details>
+      <ol class="entries" id="city-list">${entries.map((e) => e.html).join('')}</ol>
+      ${!entries.length ? '<p class="muted">No address-level sites are mapped yet. This does not mean there was no Jewish community here; explore the linked records and sources in the other tabs.</p>' : ''}
+      <p class="suggest-place">Know of a synagogue, cemetery, or business that’s missing? <a href="${esc(suggestUrl('add-site', { title: `[Place] … in ${p.name}` }))}">Suggest a place</a>.</p>
     </section>
   </div>
   <p class="map-context">Modern streets · historical locations. Hover over a marker for its name.</p>
-  <script type="application/json" id="city-data">${JSON.stringify(cityData).replace(/</g, '\\u003c')}</script>
-  <section class="city-research-sections" id="community-evidence"><h2>Community records</h2>
-  ${congregations ? `<details id="city-congregations"><summary>Congregations and buildings</summary>${congregations}</details>` : ''}
-  <details><summary>Clergy and education</summary>${clergySection(placeId, rel)}${educationSection(placeId, rel)}</details>
-  ${advertisements ? `<details id="city-advertisements"><summary>Businesses and advertised places</summary>${advertisements}</details>` : ''}
-  ${subscriptions ? `<details id="city-subscribers"><summary>Newspaper subscriptions</summary>${subscriptions}</details>` : ''}
-  ${archives ? `<details id="city-archives"><summary>Historical lists, pictures and documents</summary>${archives}</details>` : ''}
-  <div class="city-cols">
-    ${others.length || ps.length ? `<div>
-      ${others.length ? `<section><h3>Institutions and periodicals</h3>${ul(others)}</section>` : ''}
-      ${ps.length ? `<section><h3>People</h3>${ul(ps.map((x) => `${link(rel, 'person', x.id, x.name)} <span class="muted">${lifespan(x)}</span>`))}</section>` : ''}
-    </div>` : ''}
-    ${chronology}
-  </div>
   </section>
-  ${reports.length ? `<section class="city-surveys" aria-labelledby="h-surveys"><h2 id="h-surveys">Board of Delegates collections</h2><div class="research-grid">${reports.map(sv=>`<article class="research-card" id="survey-${esc(sv.id)}"><h3><a href="${rel}surveys/${sv.id}/">${esc(surveyName(sv))}</a></h3><p>${esc(surveyKind(sv))} · ${esc(surveyDateLabel(sv))}</p></article>`).join('')}</div><p><a href="${rel}surveys/?place=${placeId}#survey-results">Browse this community’s reports</a> · <a href="${rel}surveys/#survey-compare">Compare reported figures</a></p></section>` : ''}
-  ${references}${researchProfile(placeId,rel)}
+  <script type="application/json" id="city-data">${JSON.stringify(cityData).replace(/</g, '\\u003c')}</script>
+  ${congregations ? `<div class="city-panel" id="city-congregations">${congregations}</div>` : ''}
+  ${communityCount ? `<section class="city-panel" id="community-evidence" aria-labelledby="h-community"><h2 id="h-community">People and institutions</h2>
+  <div class="city-cols">
+    ${others.length ? `<section><h3>Institutions and periodicals</h3>${ul(others)}</section>` : ''}
+    ${ps.length ? `<section><h3>People</h3>${ul(ps.map((x) => `${link(rel, 'person', x.id, x.name)} <span class="muted">${lifespan(x)}</span>`))}</section>` : ''}
+  </div>${clergyAndEducation}</section>` : ''}
+  ${reports.length ? `<section class="city-panel city-surveys" aria-labelledby="h-surveys"><h2 id="h-surveys">Board of Delegates collections</h2><div class="research-grid">${reports.map(sv=>`<article class="research-card" id="survey-${esc(sv.id)}"><h3><a href="${rel}surveys/${sv.id}/">${esc(surveyName(sv))}</a></h3><p>${esc(surveyKind(sv))} · ${esc(surveyDateLabel(sv))}</p></article>`).join('')}</div><p><a href="${rel}surveys/?place=${placeId}#survey-results">Browse this community’s reports</a> · <a href="${rel}surveys/#survey-compare">Compare reported figures</a></p></section>` : ''}
+  ${subscriptions ? `<div class="city-panel" id="city-subscribers">${subscriptions}</div>` : ''}
+  ${advertisements ? `<div class="city-panel" id="city-advertisements">${advertisements}</div>` : ''}
+  ${archives ? `<div class="city-panel" id="city-archives">${archives}</div>` : ''}
+  ${references ? `<div class="city-panel">${references}</div>` : ''}
+  ${chronologyRows.length ? `<div class="city-panel">${cityTimeline(chronologyRows)}</div>` : ''}
+  ${communityCount ? '' : `<details class="research-profile" id="community-evidence"><summary>Clergy and education</summary>${clergyAndEducation}</details>`}
+  ${researchProfile(placeId,rel)}
   <p class="guide-data"><a href="index.jsonld" download>Download guide data</a> · <a href="${rel}${idPath('place',placeId)}">Persistent identifier</a> ${exportButton('city-map-selection', 'Download mapped sites for this view (JSON)')}</p>
 </div>`;
   const cityPage = `${BASE}city/${placeId}/`;

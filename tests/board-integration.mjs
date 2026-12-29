@@ -26,8 +26,23 @@ for(const sv of surveys){
  if(record.founded==null)assert(record.documentedYears.includes(1878));
 }
 assert.equal(site.yearRange[1],1880);
+
+// Survey pages show real page images; library page viewers are linked, never used as pictures.
+let illustrated=0;
+for(const sv of surveys){
+ const page=await readFile(new URL(`../dist/surveys/${sv.id}/index.html`,import.meta.url),'utf8');
+ const shown=[...page.matchAll(/class="survey-scan" src="([^"]+)"/g)].map(m=>m[1]);
+ const expected=[sv.image,...(sv.moreImages||[])].filter(u=>/\.(?:jpe?g|png)$/.test(u||''));
+ assert.equal(shown.length,expected.length,`Page images missing on ${sv.id}`);
+ for(const src of shown.filter(u=>!u.startsWith('https://')))await readFile(new URL(src,new URL(`../dist/surveys/${sv.id}/`,import.meta.url)));
+ assert(expected.length,`${sv.id} has no page image`);
+ illustrated++;
+ if(sv.form==='uahc-abstract')assert(page.includes('digitized by Google')&&page.includes('View this page at HathiTrust'),`Missing image credit on ${sv.id}`);
+}
+const about=await readFile(new URL('../dist/about/index.html',import.meta.url),'utf8');
+for(const label of ['Board report','Advertisement','Subscription','Periodical','Lists Explorer'])assert(about.includes(`>${label}</text>`),`Data model is missing ${label}`);
 const atlas=await readFile(new URL('../dist/atlas/index.html',import.meta.url),'utf8');
 assert.match(atlas,/id="year"[^>]*max="1880"/);
 const map=await readFile(new URL('../dist/maps/board-sources/index.html',import.meta.url),'utf8');
 assert.match(map,/id="fm-end-year"[^>]*value="1880"/);
-console.log(`Verified ${surveys.length} source nodes and map observations, linked entity exports, aggregate exclusions, and extended timeline.`);
+console.log(`Verified ${surveys.length} source nodes and map observations, ${illustrated} with page images, linked entity exports, aggregate exclusions, and extended timeline.`);

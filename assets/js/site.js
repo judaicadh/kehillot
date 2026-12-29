@@ -7,6 +7,10 @@
     toggle.addEventListener('click',()=>{const open=toggle.getAttribute('aria-expanded')!=='true';toggle.setAttribute('aria-expanded',String(open));document.querySelector('.site-header').classList.toggle('menu-open',open);});
     document.addEventListener('keydown',event=>{if(event.key==='Escape' && toggle.getAttribute('aria-expanded')==='true'){toggle.click();toggle.focus();}});
   }
+  // Footer groups are columns on wide screens and an accordion on small ones.
+  const wide=window.matchMedia('(min-width:900px)');
+  const setFooterGroups=()=>document.querySelectorAll('.footer-group').forEach(group=>{group.open=wide.matches;});
+  wide.addEventListener('change',setFooterGroups);setFooterGroups();
   document.querySelectorAll('[data-map-switch]').forEach(select=>select.addEventListener('change',()=>{
     const target=new URL(select.value,location.href), current=new URLSearchParams(location.hash.slice(1)), next=new URLSearchParams();
     ['city','from','to'].forEach(key=>{if(current.has(key))next.set(key,current.get(key));});
