@@ -16,6 +16,6 @@
     "media": "node scripts/fetch-media.mjs",
     "forms": "node scripts/forms.mjs",
     "identifiers": "node scripts/allocate-identifiers.mjs",
-    "test:research": "node tests/navigation.mjs && node tests/profile-exports.mjs && node tests/identifiers.mjs && node tests/connections.mjs"
+    "test:research": "node tests/navigation.mjs && node tests/profile-exports.mjs && node tests/identifiers.mjs && node tests/changelog.mjs && node tests/connections.mjs"
   }
 }
