@@ -2132,15 +2132,20 @@ await out('database/index.html', layout({ rel: '../', title: 'Search records', c
   <h1>Search records</h1>
   <p class="lede">Search every person, place, congregation, institution, and source in Kehillot.</p>
   <div class="db" id="db">
-    <div class="record-type-control"><label for="record-type">Record type</label><select id="record-type" disabled><option value="all">All record types</option><option value="advertisements">Advertised places and institutions</option><option value="congregations">Congregations</option><option value="people">People</option><option value="clergy">Clergy</option><option value="cemeteries">Cemeteries</option><option value="sites">Sites and buildings</option><option value="periodicals">Periodicals</option><option value="events">Events</option><option value="institutions">Institutions</option><option value="places">Places</option><option value="sources">Sources</option><option value="media">Pictures and documents</option></select></div>
-    <div id="db-panel" role="region" aria-label="Search results">
-      <form class="db-controls" role="search" onsubmit="return false">
-        <label class="db-search">Search <input type="search" id="q" disabled autocomplete="off" placeholder="Name, place, note…"></label>
-        <details class="search-filters"><summary>Refine results</summary><div id="facets" class="facets"></div><button class="btn btn-small btn-ghost" id="db-reset" type="button">Reset refinements</button></details>
-      </form>
+    <form class="db-controls" role="search" onsubmit="return false">
+      <div class="db-field db-search"><label for="q">Name, place, or keyword</label><input type="search" id="q" disabled autocomplete="off" enterkeyhint="search"></div>
+      <button type="submit" id="db-submit" class="btn" disabled>Search</button>
+      <div class="db-field record-type-control"><label for="record-type">Record type</label><select id="record-type" disabled><option value="all">All record types</option><option value="advertisements">Advertised places and institutions</option><option value="congregations">Congregations</option><option value="people">People</option><option value="clergy">Clergy</option><option value="cemeteries">Cemeteries</option><option value="sites">Sites and buildings</option><option value="periodicals">Periodicals</option><option value="events">Events</option><option value="institutions">Institutions</option><option value="places">Places</option><option value="sources">Sources</option><option value="media">Pictures and documents</option></select></div>
+      <details class="search-filters" id="db-filters"><summary>Refine results<span id="db-active"></span></summary><div id="facets" class="facets"></div><button class="link-button" id="db-reset" type="button">Reset refinements</button></details>
+    </form>
+    <section class="db-results" aria-labelledby="db-results-h">
+      <h2 id="db-results-h" tabindex="-1">Results</h2>
       <p id="db-count" class="db-count" aria-live="polite">Loading records…</p>
-      <div class="table-wrap"><table id="db-table" class="db-table"></table></div>
-      <button type="button" id="db-more" class="btn btn-small btn-ghost" hidden>Show more results</button>
+      <div class="db-sort" id="db-sort-bar" hidden><div class="db-field"><label for="db-sort">Sort by</label><select id="db-sort"></select></div><button type="button" id="db-dir" class="btn btn-ghost"></button></div>
+      <div class="table-wrap"><table id="db-table" class="db-table" role="table"></table></div>
+      <button type="button" id="db-more" class="btn btn-ghost" hidden>Show more results</button>
+    </section>
+    <div class="db-after">
       <details class="page-downloads"><summary>Download these results</summary><p><button type="button" id="export" disabled class="btn btn-small btn-ghost">Spreadsheet (CSV)</button> ${exportButton('record-search', 'Records with sources (JSON)')}</p></details>
       <p class="small muted">Looking for newspaper articles or communal reports? See <a href="../sources/">Sources &amp; data</a>.</p>
     </div>
