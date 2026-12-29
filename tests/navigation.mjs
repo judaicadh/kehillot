@@ -76,6 +76,10 @@ assert.doesNotMatch(people, /<nav class="section-nav wrap" aria-label="People"/)
 assert.match(people, /<form [^>]*action="\.\.\/database\/"/);
 assert.match(people, /name="type" value="people"/);
 assert.match(people, /id="subscriber-profiles"/);
+const curatedPeople = JSON.parse(await readFile(new URL('../data/people.json', import.meta.url)));
+const peopleIndex = people.match(/<section id="person-records"[\s\S]*?<section id="subscriber-profiles"/)[0];
+for (const {id} of curatedPeople) assert(peopleIndex.includes(`href="../person/${id}/"`), `Missing from the people index: ${id}`);
+for (const [, letter] of peopleIndex.matchAll(/href="#people-([^"]+)"/g)) assert(peopleIndex.includes(`<h3 id="people-${letter}"`));
 await checkLinks('people/index.html', people);
 console.log('Verified the People search entry and retained browsing links.');
 
@@ -91,6 +95,16 @@ assert.match(guide,/Download guide data/);
 const guideNav = guide.match(/<nav class="community-nav"[\s\S]*?<\/nav>/)[0];
 for (const [, fragment] of guideNav.matchAll(/href="#([^"]+)"/g)) assert(guide.includes(`id="${fragment}"`));
 assert.match(guideNav, /Newspaper subscriptions/);
+const sonora = await read('city/sonora/index.html');
+assert.match(sonora, /href="#local-map">Map &amp; city journey <span class="tab-count">\(1\)</);
+for (const {id} of places) {
+ const page = await read(`city/${id}/index.html`), nav = page.match(/<nav class="community-nav"[\s\S]*?<\/nav>/)[0];
+ const mapped = (page.match(/<li class="entry"/g) || []).length;
+ assert(nav.includes(`Map &amp; city journey <span class="tab-count">(${mapped})</span>`), `Wrong map count for ${id}`);
+ for (const [, fragment] of nav.matchAll(/href="#([^"]+)"/g)) assert(page.includes(`id="${fragment}"`), `${id} has no #${fragment}`);
+ assert.equal((page.match(/class="city-panel/g) || []).length, (nav.match(/<li>/g) || []).length, `Tabs and panels differ for ${id}`);
+ assert.equal((page.match(/name="year-mode"/g) || []).length, 2);
+}
 const boston = await read('city/boston/index.html');
 assert.match(boston, /href="#h-surveys">Board reports/);
 assert.match(boston, /href="\.\.\/\.\.\/surveys\/boston-ohabei-shalom-return-1860\/"/);
@@ -117,7 +131,9 @@ console.log('Verified shortcuts and direct links between people, congregations, 
 
 for(const hub of ['cities','people','institutions','maps','sources','research-tools','datasets']){
  const page=hub+'/index.html', markup=await read(page);
- assert.match(markup,/class="header-search"/);
+ // The People page has its own search, so it leaves out the shared header search.
+ if(hub==='people')assert.equal(markup.match(/type="search"/g).length,1,'People should have one search box');
+ else assert.match(markup,/class="header-search"/);
  assert.doesNotMatch(markup,/<nav class="section-nav wrap"/,hub+' repeats the primary navigation');
  await checkLinks(page,markup);
 }
